@@ -1990,3 +1990,99 @@ select:focus-visible {
     border-color: rgba(167, 139, 250, .4);
     box-shadow: 0 10px 35px rgba(42, 30, 75, .18);
 }
+
+/* =========================================
+   LOGOUT BUTTON - CAMPUSCONNECT THEME
+========================================= */
+
+.nav-logout {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    padding: 10px 20px;
+
+    background: #f3efff;
+    color: #7c3aed;
+
+    border: 1px solid #ddd1ff;
+    border-radius: 10px;
+
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition: all 0.25s ease;
+}
+
+.nav-logout:hover {
+    background: #7c3aed;
+    color: #ffffff;
+    border-color: #7c3aed;
+
+    box-shadow: 0 4px 12px rgba(124, 58, 237, 0.18);
+
+    transform: translateY(-1px);
+}
+
+.nav-logout:active {
+    transform: scale(0.97);
+}
+
+.nav-logout:focus-visible {
+    outline: 3px solid rgba(124, 58, 237, 0.3);
+    outline-offset: 3px;
+}
+
+
+/* =========================================
+   MOBILE LOGOUT LINK
+========================================= */
+
+#mobileLogout {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 13px 18px;
+    margin-top: 8px;
+
+    color: #7c3aed;
+    background: #f3efff;
+
+    border: 1px solid #e5dcff;
+    border-radius: 10px;
+
+    font-size: 15px;
+    font-weight: 600;
+
+    text-decoration: none;
+
+    transition: all 0.25s ease;
+}
+
+#mobileLogout:hover {
+    background: #7c3aed;
+    color: #ffffff;
+}
+
+#mobileLogout[hidden],
+.nav-logout[hidden] {
+    display: none !important;
+}
+
+
+/* =========================================
+   NAVIGATION SPACING
+========================================= */
+
+.desktop-nav .nav-logout {
+    margin-left: 5px;
+}
+
+.desktop-nav .nav-dashboard {
+    margin-left: 8px;
+}

@@ -1,42 +1,119 @@
 
 from flask import Blueprint, request, jsonify, g
 from database import get_connection
-from routes.auth import auth_required, role_required
+from routes.auth import role_required
 import psycopg2
 
 
 events_bp = Blueprint("events", __name__, url_prefix="/api/events")
 
 
-# --------------------------------
-# HELPER: FORMAT EVENT RESPONSE
-# --------------------------------
+# ==========================================
+# COMMON EVENT QUERY
+# ==========================================
+
+EVENT_SELECT = """
+    SELECT
+        e.event_id,
+        e.event_title,
+        e.description,
+        e.venue,
+        e.start_at,
+        e.end_at,
+        e.registration_deadline,
+        e.capacity,
+        e.status,
+        e.image_url,
+        e.category_id,
+        c.category_name,
+        e.organizer_id,
+        u.full_name,
+
+        COALESCE(r.registered_count, 0) AS registered_count,
+
+        GREATEST(
+            COALESCE(e.capacity, 0) - COALESCE(r.registered_count, 0),
+            0
+        ) AS remaining_seats,
+
+        CASE
+            WHEN e.status <> 'Published'
+                THEN 'Closed'
+
+            WHEN e.start_at <= CURRENT_TIMESTAMP
+                THEN 'Closed'
+
+            WHEN e.registration_deadline IS NOT NULL
+                 AND e.registration_deadline <= CURRENT_TIMESTAMP
+                THEN 'Closed'
+
+            WHEN GREATEST(
+                COALESCE(e.capacity, 0) - COALESCE(r.registered_count, 0),
+                0
+            ) = 0
+                THEN 'Full'
+
+            ELSE 'Open'
+        END AS registration_status
+
+    FROM public.events e
+
+    LEFT JOIN public.categories c
+        ON e.category_id = c.category_id
+
+    JOIN public.users u
+        ON e.organizer_id = u.user_id
+
+    LEFT JOIN (
+        SELECT
+            event_id,
+            COUNT(*) AS registered_count
+        FROM public.registrations
+        WHERE approval_status IN ('Pending', 'Approved')
+        GROUP BY event_id
+    ) r
+        ON e.event_id = r.event_id
+"""
+
+
+# ==========================================
+# FORMAT EVENT RESPONSE
+# ==========================================
 
 def format_event(event):
+
     return {
         "event_id": event[0],
         "event_title": event[1],
         "description": event[2],
         "venue": event[3],
+
         "start_at": event[4].isoformat() if event[4] else None,
         "end_at": event[5].isoformat() if event[5] else None,
+
         "registration_deadline": (
             event[6].isoformat() if event[6] else None
         ),
+
         "capacity": event[7],
         "status": event[8],
         "image_url": event[9],
         "category_id": event[10],
         "category_name": event[11],
         "organizer_id": event[12],
-        "organizer_name": event[13]
+        "organizer_name": event[13],
+
+        # Registration information
+        "registered_count": int(event[14] or 0),
+        "remaining_seats": int(event[15] or 0),
+        "registration_status": event[16]
     }
 
 
-# --------------------------------
+# ==========================================
 # GET ORGANIZER'S OWN EVENTS
 # ORGANIZER ONLY
-# --------------------------------
+# ==========================================
 
 @events_bp.route("/my", methods=["GET"])
 @role_required("Organizer")
@@ -53,37 +130,25 @@ def get_my_events():
     try:
         cursor = conn.cursor()
 
-        cursor.execute("""
-            SELECT
-                e.event_id,
-                e.event_title,
-                e.description,
-                e.venue,
-                e.start_at,
-                e.end_at,
-                e.registration_deadline,
-                e.capacity,
-                e.status,
-                e.image_url,
-                e.category_id,
-                c.category_name,
-                e.organizer_id,
-                u.full_name
-            FROM public.events e
-            LEFT JOIN public.categories c
-                ON e.category_id = c.category_id
-            JOIN public.users u
-                ON e.organizer_id = u.user_id
+        query = EVENT_SELECT + """
             WHERE e.organizer_id = %s
             ORDER BY e.start_at DESC
-        """, (g.current_user["user_id"],))
+        """
+
+        cursor.execute(
+            query,
+            (g.current_user["user_id"],)
+        )
 
         events = cursor.fetchall()
 
         return jsonify({
             "success": True,
             "count": len(events),
-            "events": [format_event(event) for event in events]
+            "events": [
+                format_event(event)
+                for event in events
+            ]
         }), 200
 
     except psycopg2.Error as e:
@@ -98,9 +163,10 @@ def get_my_events():
         conn.close()
 
 
-# --------------------------------
+# ==========================================
 # GET EVENT CATEGORIES
-# --------------------------------
+# PUBLIC
+# ==========================================
 
 @events_bp.route("/categories", methods=["GET"])
 def get_event_categories():
@@ -117,7 +183,9 @@ def get_event_categories():
         cursor = conn.cursor()
 
         cursor.execute("""
-            SELECT category_id, category_name
+            SELECT
+                category_id,
+                category_name
             FROM public.categories
             ORDER BY category_name ASC
         """)
@@ -147,9 +215,11 @@ def get_event_categories():
     finally:
         conn.close()
 
-# --------------------------------
+
+# ==========================================
 # GET ALL PUBLISHED EVENTS
-# --------------------------------
+# PUBLIC
+# ==========================================
 
 @events_bp.route("", methods=["GET"])
 def get_events():
@@ -167,38 +237,22 @@ def get_events():
     try:
         cursor = conn.cursor()
 
-        query = """
-            SELECT
-                e.event_id,
-                e.event_title,
-                e.description,
-                e.venue,
-                e.start_at,
-                e.end_at,
-                e.registration_deadline,
-                e.capacity,
-                e.status,
-                e.image_url,
-                e.category_id,
-                c.category_name,
-                e.organizer_id,
-                u.full_name
-            FROM public.events e
-            LEFT JOIN public.categories c
-                ON e.category_id = c.category_id
-            JOIN public.users u
-                ON e.organizer_id = u.user_id
+        query = EVENT_SELECT + """
             WHERE e.status = 'Published'
         """
 
         params = []
 
         if category_id:
+
             try:
                 category_id = int(category_id)
+
                 if category_id <= 0:
                     raise ValueError()
-            except ValueError:
+
+            except (ValueError, TypeError):
+
                 return jsonify({
                     "success": False,
                     "message": "Invalid category_id."
@@ -210,12 +264,16 @@ def get_events():
         query += " ORDER BY e.start_at ASC"
 
         cursor.execute(query, tuple(params))
+
         events = cursor.fetchall()
 
         return jsonify({
             "success": True,
             "count": len(events),
-            "events": [format_event(event) for event in events]
+            "events": [
+                format_event(event)
+                for event in events
+            ]
         }), 200
 
     except psycopg2.Error as e:
@@ -230,9 +288,60 @@ def get_events():
         conn.close()
 
 
-# --------------------------------
+# ==========================================
+# GET UPCOMING PUBLISHED EVENTS
+# PUBLIC - HOMEPAGE
+# ==========================================
+
+@events_bp.route("/upcoming", methods=["GET"])
+def get_upcoming_events():
+
+    conn = get_connection()
+
+    if conn is None:
+        return jsonify({
+            "success": False,
+            "message": "Database connection failed."
+        }), 500
+
+    try:
+        cursor = conn.cursor()
+
+        query = EVENT_SELECT + """
+            WHERE e.status = 'Published'
+              AND e.start_at >= CURRENT_TIMESTAMP
+            ORDER BY e.start_at ASC
+        """
+
+        cursor.execute(query)
+
+        events = cursor.fetchall()
+
+        return jsonify({
+            "success": True,
+            "count": len(events),
+            "events": [
+                format_event(event)
+                for event in events
+            ]
+        }), 200
+
+    except psycopg2.Error as e:
+        print("Get upcoming events error:", e)
+
+        return jsonify({
+            "success": False,
+            "message": "Unable to retrieve upcoming events."
+        }), 500
+
+    finally:
+        conn.close()
+
+
+# ==========================================
 # GET SINGLE EVENT
-# --------------------------------
+# PUBLIC
+# ==========================================
 
 @events_bp.route("/<int:event_id>", methods=["GET"])
 def get_event(event_id):
@@ -248,30 +357,12 @@ def get_event(event_id):
     try:
         cursor = conn.cursor()
 
-        cursor.execute("""
-            SELECT
-                e.event_id,
-                e.event_title,
-                e.description,
-                e.venue,
-                e.start_at,
-                e.end_at,
-                e.registration_deadline,
-                e.capacity,
-                e.status,
-                e.image_url,
-                e.category_id,
-                c.category_name,
-                e.organizer_id,
-                u.full_name
-            FROM public.events e
-            LEFT JOIN public.categories c
-                ON e.category_id = c.category_id
-            JOIN public.users u
-                ON e.organizer_id = u.user_id
+        query = EVENT_SELECT + """
             WHERE e.event_id = %s
               AND e.status = 'Published'
-        """, (event_id,))
+        """
+
+        cursor.execute(query, (event_id,))
 
         event = cursor.fetchone()
 
@@ -298,10 +389,10 @@ def get_event(event_id):
         conn.close()
 
 
-# --------------------------------
+# ==========================================
 # CREATE EVENT
 # ORGANIZER / ADMIN ONLY
-# --------------------------------
+# ==========================================
 
 @events_bp.route("", methods=["POST"])
 @role_required("Organizer", "Admin")
@@ -331,7 +422,9 @@ def create_event():
     ):
         return jsonify({
             "success": False,
-            "message": "Event title, venue, start time and end time are required."
+            "message": (
+                "Event title, venue, start time and end time are required."
+            )
         }), 400
 
     event_title = event_title.strip()
@@ -366,6 +459,7 @@ def create_event():
         }), 400
 
     if category_id is not None:
+
         if isinstance(category_id, bool):
             return jsonify({
                 "success": False,
@@ -374,8 +468,10 @@ def create_event():
 
         try:
             category_id = int(category_id)
+
             if category_id <= 0:
                 raise ValueError()
+
         except (ValueError, TypeError):
             return jsonify({
                 "success": False,
@@ -418,7 +514,9 @@ def create_event():
                 image_url,
                 status
             )
-            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 'Draft')
+            VALUES (
+                %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 'Draft'
+            )
             RETURNING event_id
         """, (
             event_title,
@@ -434,11 +532,14 @@ def create_event():
         ))
 
         event_id = cursor.fetchone()[0]
+
         conn.commit()
 
         return jsonify({
             "success": True,
-            "message": "Event created successfully. It is currently a draft.",
+            "message": (
+                "Event created successfully. It is currently a draft."
+            ),
             "event_id": event_id,
             "status": "Draft"
         }), 201
@@ -449,17 +550,19 @@ def create_event():
 
         return jsonify({
             "success": False,
-            "message": "Unable to create event. Check category and date values."
+            "message": (
+                "Unable to create event. Check category and date values."
+            )
         }), 400
 
     finally:
         conn.close()
 
 
-# --------------------------------
+# ==========================================
 # PUBLISH EVENT
 # ORGANIZER / ADMIN ONLY
-# --------------------------------
+# ==========================================
 
 @events_bp.route("/<int:event_id>/publish", methods=["PATCH"])
 @role_required("Organizer", "Admin")
@@ -499,10 +602,12 @@ def publish_event(event_id):
                 "message": "You can only publish your own events."
             }), 403
 
-        if event[1] == "Cancelled" or event[1] == "Completed":
+        if event[1] in ("Cancelled", "Completed"):
             return jsonify({
                 "success": False,
-                "message": "Cancelled or completed events cannot be published."
+                "message": (
+                    "Cancelled or completed events cannot be published."
+                )
             }), 400
 
         cursor.execute("""

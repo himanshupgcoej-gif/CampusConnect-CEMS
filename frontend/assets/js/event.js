@@ -1,226 +1,181 @@
-
 /* =========================================
-   CEMS - EVENTS PAGE JAVASCRIPT
+   CAMPUSCONNECT - EXPLORE EVENTS
+   Dynamic events from Flask API
 ========================================= */
 
 "use strict";
 
-/* ---------- SAMPLE EVENT DATA ---------- */
-/* Replace these sample events with database data later. */
+/* =========================================
+   1. API CONFIGURATION
+========================================= */
 
-const events = [
-    {
-        id: 1,
-        title: "CodeFest 2026",
-        category: "technical",
-        date: "2026-11-25",
-        time: "10:00 AM onwards",
-        venue: "Computer Department",
-        organizer: "Computer Engineering",
-        type: "offline",
-        seats: 80,
-        totalSeats: 100,
-        status: "open",
-        symbol: "</>",
-        description: "Challenge your coding skills, solve programming problems, collaborate with other developers and compete for exciting prizes.",
-        eligibility: "All interested students",
-        fee: "Free"
-    },
-    {
-        id: 2,
-        title: "Rhythm & Beats",
-        category: "cultural",
-        date: "2026-11-28",
-        time: "4:00 PM onwards",
-        venue: "College Auditorium",
-        organizer: "Cultural Committee",
-        type: "offline",
-        seats: 25,
-        totalSeats: 150,
-        status: "limited",
-        symbol: "♫",
-        description: "Celebrate music, dance and creativity with incredible campus performances, cultural showcases and unforgettable memories.",
-        eligibility: "All students",
-        fee: "Free"
-    },
-    {
-        id: 3,
-        title: "Champions League",
-        category: "sports",
-        date: "2026-12-02",
-        time: "9:00 AM onwards",
-        venue: "College Sports Ground",
-        organizer: "Sports Committee",
-        type: "offline",
-        seats: 0,
-        totalSeats: 64,
-        status: "full",
-        symbol: "⚽",
-        description: "Bring your team spirit and compete in exciting campus sports tournaments. Team slots are currently full.",
-        eligibility: "Registered student teams",
-        fee: "Free"
-    },
-    {
-        id: 4,
-        title: "AI Innovation Workshop",
-        category: "workshop",
-        date: "2026-12-05",
-        time: "11:00 AM onwards",
-        venue: "Innovation Lab",
-        organizer: "Innovation Cell",
-        type: "offline",
-        seats: 12,
-        totalSeats: 60,
-        status: "limited",
-        symbol: "✦",
-        description: "Explore artificial intelligence, understand practical applications and learn how emerging technologies solve real problems.",
-        eligibility: "Beginners and enthusiasts",
-        fee: "₹100"
-    },
-    {
-        id: 5,
-        title: "Startup & Innovation Summit",
-        category: "seminar",
-        date: "2026-12-09",
-        time: "10:30 AM onwards",
-        venue: "Seminar Hall",
-        organizer: "Innovation Cell",
-        type: "hybrid",
-        seats: 110,
-        totalSeats: 150,
-        status: "open",
-        symbol: "↗",
-        description: "Learn from entrepreneurs, explore startup ideas and understand the journey from an innovative idea to a successful venture.",
-        eligibility: "All students",
-        fee: "Free"
-    },
-    {
-        id: 6,
-        title: "Web Development Bootcamp",
-        category: "workshop",
-        date: "2026-12-12",
-        time: "9:30 AM onwards",
-        venue: "Computer Lab 2",
-        organizer: "Computer Engineering",
-        type: "offline",
-        seats: 35,
-        totalSeats: 50,
-        status: "open",
-        symbol: "{ }",
-        description: "Build your web development skills with hands-on HTML, CSS and JavaScript activities and practical mini-projects.",
-        eligibility: "All engineering students",
-        fee: "₹50"
-    },
-    {
-        id: 7,
-        title: "Guest Lecture: Future of AI",
-        category: "seminar",
-        date: "2026-12-15",
-        time: "2:00 PM onwards",
-        venue: "Main Auditorium",
-        organizer: "Training and Placement",
-        type: "online",
-        seats: 200,
-        totalSeats: 250,
-        status: "open",
-        symbol: "AI",
-        description: "Discover emerging artificial intelligence careers, industry applications and the skills students should develop for the future.",
-        eligibility: "All students",
-        fee: "Free"
-    },
-    {
-        id: 8,
-        title: "Photography Exhibition",
-        category: "other",
-        date: "2026-12-18",
-        time: "11:00 AM onwards",
-        venue: "Central Hall",
-        organizer: "Student Council",
-        type: "offline",
-        seats: 70,
-        totalSeats: 100,
-        status: "open",
-        symbol: "◎",
-        description: "Explore student photography, visual storytelling, creative perspectives and an exhibition of campus life.",
-        eligibility: "All students",
-        fee: "Free"
-    },
-    {
-        id: 9,
-        title: "Annual Sports Meet",
-        category: "sports",
-        date: "2026-12-20",
-        time: "8:00 AM onwards",
-        venue: "College Sports Ground",
-        organizer: "Sports Committee",
-        type: "offline",
-        seats: 45,
-        totalSeats: 120,
-        status: "open",
-        symbol: "🏆",
-        description: "Take part in athletic competitions, team challenges and sporting activities that celebrate teamwork and fitness.",
-        eligibility: "All students",
-        fee: "Free"
-    },
-    {
-        id: 10,
-        title: "Campus Talent Night",
-        category: "cultural",
-        date: "2026-12-22",
-        time: "5:00 PM onwards",
-        venue: "College Auditorium",
-        organizer: "Cultural Committee",
-        type: "offline",
-        seats: 0,
-        totalSeats: 200,
-        status: "closed",
-        symbol: "★",
-        description: "An evening of student talent, music, dance and creative performances. Registration for this sample event is closed.",
-        eligibility: "All students",
-        fee: "Free"
-    },
-    {
-        id: 11,
-        title: "Project Expo 2027",
-        category: "technical",
-        date: "2027-01-08",
-        time: "10:00 AM onwards",
-        venue: "Exhibition Centre",
-        organizer: "Computer Engineering",
-        type: "hybrid",
-        seats: 90,
-        totalSeats: 120,
-        status: "open",
-        symbol: "⌘",
-        description: "Showcase innovative student projects, exchange ideas, demonstrate prototypes and discover solutions developed by fellow students.",
-        eligibility: "All departments",
-        fee: "Free"
-    },
-    {
-        id: 12,
-        title: "Career Guidance Session",
-        category: "seminar",
-        date: "2026-10-10",
-        time: "11:00 AM onwards",
-        venue: "Seminar Hall",
-        organizer: "Training and Placement",
-        type: "offline",
-        seats: 0,
-        totalSeats: 100,
-        status: "closed",
-        symbol: "↗",
-        description: "A session covering career planning, interview preparation and professional development. This sample event has already taken place.",
-        eligibility: "All students",
-        fee: "Free"
+const API_BASE = window.CEMS_API_BASE_URL;
+const EVENTS_API = `${API_BASE}/events`;
+
+
+/* =========================================
+   1A. AUTHENTICATION AND DYNAMIC HEADER
+========================================= */
+
+const DASHBOARD_URLS = {
+    Student: "student-dashboard.html",
+    Organizer: "organizer-dashboard.html",
+    Admin: "admin-dashboard.html"
+};
+
+function getAuthToken() {
+    return (
+        localStorage.getItem("cemsToken") ||
+        sessionStorage.getItem("cemsToken")
+    );
+}
+
+function getLoggedInUser() {
+    const userData =
+        localStorage.getItem("cemsUser") ||
+        sessionStorage.getItem("cemsUser");
+
+    if (!userData) return null;
+
+    try {
+        return JSON.parse(userData);
+    } catch (error) {
+        console.error("Unable to read saved user information:", error);
+        return null;
     }
-];
+}
 
-/* ---------- DOM REFERENCES ---------- */
+function clearAuthData() {
+    localStorage.removeItem("cemsToken");
+    localStorage.removeItem("cemsUser");
+    sessionStorage.removeItem("cemsToken");
+    sessionStorage.removeItem("cemsUser");
+}
 
-const $ = (selector) => document.querySelector(selector);
+function logoutUser() {
+    clearAuthData();
+    window.location.reload();
+}
+
+function updateHeaderAuth() {
+    const token = getAuthToken();
+    const user = getLoggedInUser();
+    const isLoggedIn = Boolean(token && user);
+    const dashboardURL = user ? DASHBOARD_URLS[user.role] : null;
+
+    const desktopNav = document.querySelector(".desktop-nav");
+    const mobileLinks = document.querySelector(".mobile-menu .menu-links");
+
+    let desktopLogin = document.getElementById("headerLogin") ||
+        document.querySelector(".desktop-nav .nav-login");
+
+    let desktopDashboard = document.getElementById("headerDashboard");
+    let desktopLogout = document.getElementById("headerLogout");
+
+    if (desktopNav && isLoggedIn && dashboardURL) {
+        if (!desktopDashboard) {
+            desktopDashboard = document.createElement("a");
+            desktopDashboard.id = "headerDashboard";
+            desktopDashboard.className = "nav-dashboard";
+            desktopNav.appendChild(desktopDashboard);
+        }
+
+        if (!desktopLogout) {
+            desktopLogout = document.createElement("button");
+            desktopLogout.type = "button";
+            desktopLogout.id = "headerLogout";
+            desktopLogout.className = "nav-logout";
+            desktopNav.appendChild(desktopLogout);
+        }
+    }
+
+    if (desktopLogin) {
+        desktopLogin.hidden = isLoggedIn;
+    }
+
+    if (desktopDashboard) {
+        desktopDashboard.hidden = !isLoggedIn || !dashboardURL;
+
+        if (dashboardURL) {
+            desktopDashboard.href = dashboardURL;
+            desktopDashboard.textContent =
+                user.full_name || user.name || "Dashboard";
+        }
+    }
+
+    if (desktopLogout) {
+        desktopLogout.hidden = !isLoggedIn;
+        desktopLogout.textContent = "Logout";
+        desktopLogout.onclick = logoutUser;
+    }
+
+    if (mobileLinks) {
+        const originalLoginLinks = [
+            ...mobileLinks.querySelectorAll('a[href="login.html"]')
+        ];
+
+        originalLoginLinks.forEach(link => {
+            link.hidden = isLoggedIn;
+        });
+
+        let mobileDashboard =
+            document.getElementById("mobileDashboard");
+
+        let mobileLogout =
+            document.getElementById("mobileLogout");
+
+        if (isLoggedIn && dashboardURL) {
+            if (!mobileDashboard) {
+                mobileDashboard = document.createElement("a");
+                mobileDashboard.id = "mobileDashboard";
+                mobileLinks.appendChild(mobileDashboard);
+            }
+
+            if (!mobileLogout) {
+                mobileLogout = document.createElement("a");
+                mobileLogout.id = "mobileLogout";
+                mobileLogout.href = "#";
+                mobileLinks.appendChild(mobileLogout);
+            }
+        }
+
+        if (mobileDashboard) {
+            mobileDashboard.hidden = !isLoggedIn || !dashboardURL;
+
+            if (dashboardURL) {
+                mobileDashboard.href = dashboardURL;
+                mobileDashboard.textContent =
+                    `♙  ${user.full_name || user.name || "Dashboard"}`;
+            }
+        }
+
+        if (mobileLogout) {
+            mobileLogout.hidden = !isLoggedIn;
+            mobileLogout.textContent = "↪  Logout";
+            mobileLogout.href = "#";
+
+            mobileLogout.onclick = event => {
+                event.preventDefault();
+                logoutUser();
+            };
+        }
+    }
+}
+
+updateHeaderAuth();
+
+window.addEventListener("pageshow", updateHeaderAuth);
+
+
+/* =========================================
+   2. DOM REFERENCES
+========================================= */
+
+const $ = selector => document.querySelector(selector);
 
 const searchInput = $("#searchInput");
 const clearSearch = $("#clearSearch");
+
 const filtersPanel = $("#filtersPanel");
 const filterToggle = $("#filterToggle");
 const filterBadge = $("#filterBadge");
@@ -229,6 +184,7 @@ const dateFilter = $("#dateFilter");
 const typeFilter = $("#typeFilter");
 const availabilityFilter = $("#availabilityFilter");
 const organizerFilter = $("#organizerFilter");
+
 const fromDate = $("#fromDate");
 const toDate = $("#toDate");
 const sortFilter = $("#sortFilter");
@@ -237,11 +193,13 @@ const eventsGrid = $("#eventsGrid");
 const savedGrid = $("#savedGrid");
 const savedEmpty = $("#savedEmpty");
 const savedCount = $("#savedCount");
+
 const resultsCount = $("#resultsCount");
 const activeFilters = $("#activeFilters");
 const emptyState = $("#emptyState");
 const loadMore = $("#loadMore");
 const viewToggle = $("#viewToggle");
+
 const toast = $("#toast");
 
 const eventModal = $("#eventModal");
@@ -254,13 +212,37 @@ const modalNotice = $("#modalNotice");
 const modalSave = $("#modalSave");
 const modalRegister = $("#modalRegister");
 
+const menuToggle = $("#menuToggle");
+const mobileMenu = $("#mobileMenu");
+const menuOverlay = $("#menuOverlay");
+const menuClose = $("#menuClose");
+
+
+/* =========================================
+   3. STATE
+========================================= */
+
+let events = [];
+let selectedCategory = "all";
+let visibleLimit = 6;
+let listView = false;
+let currentModalId = null;
+let lastFocusedElement = null;
+let toastTimer = null;
+
+
+/* =========================================
+   4. CATEGORY CONFIGURATION
+========================================= */
+
 const categoryNames = {
     technical: "Technical",
     cultural: "Cultural",
     sports: "Sports",
     workshop: "Workshop",
     seminar: "Seminar",
-    other: "Other"
+    other: "Other",
+    general: "General"
 };
 
 const categorySymbols = {
@@ -269,38 +251,14 @@ const categorySymbols = {
     sports: "⚽",
     workshop: "✦",
     seminar: "▤",
-    other: "◈"
+    other: "◈",
+    general: "🎉"
 };
 
-/* ---------- STATE ---------- */
 
-let selectedCategory = "all";
-let visibleLimit = 6;
-let listView = false;
-let currentModalId = null;
-let lastFocusedElement = null;
-let toastTimer;
-
-function loadSavedIds() {
-    try {
-        const value = JSON.parse(
-            localStorage.getItem("cemsSavedEvents") || "[]"
-        );
-
-        return Array.isArray(value)
-            ? value.filter(id =>
-                Number.isInteger(id) &&
-                events.some(event => event.id === id)
-            )
-            : [];
-    } catch {
-        return [];
-    }
-}
-
-let savedIds = loadSavedIds();
-
-/* ---------- HELPERS ---------- */
+/* =========================================
+   5. GENERAL HELPERS
+========================================= */
 
 function localDateString(date = new Date()) {
     const year = date.getFullYear();
@@ -310,30 +268,31 @@ function localDateString(date = new Date()) {
     return `${year}-${month}-${day}`;
 }
 
-function formatDate(dateString) {
-    return new Date(dateString + "T12:00:00").toLocaleDateString(
-        "en-IN",
-        {
-            day: "numeric",
-            month: "short",
-            year: "numeric"
-        }
-    );
+function getCategorySlug(categoryName) {
+    if (!categoryName) return "general";
+
+    return String(categoryName)
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "") || "general";
 }
 
-function formatShortDate(dateString) {
-    const date = new Date(dateString + "T12:00:00");
+function getCategoryName(categorySlug) {
+    if (categoryNames[categorySlug]) {
+        return categoryNames[categorySlug];
+    }
 
-    return {
-        day: String(date.getDate()).padStart(2, "0"),
-        month: date.toLocaleDateString("en-IN", {
-            month: "short"
-        }).toUpperCase()
-    };
+    return categorySlug
+        .split("-")
+        .map(word =>
+            word.charAt(0).toUpperCase() + word.slice(1)
+        )
+        .join(" ");
 }
 
 function escapeHTML(value) {
-    return String(value).replace(/[&<>"']/g, character => ({
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
         "&": "&amp;",
         "<": "&lt;",
         ">": "&gt;",
@@ -342,47 +301,83 @@ function escapeHTML(value) {
     })[character]);
 }
 
-function getEventStatus(event) {
-    if (event.status === "closed") {
+function getEventDate(event) {
+    if (!event.start_at) return null;
+
+    const date = new Date(event.start_at);
+
+    if (Number.isNaN(date.getTime())) return null;
+
+    return localDateString(date);
+}
+
+function formatDate(dateValue) {
+    if (!dateValue) return "To be announced";
+
+    const date = new Date(dateValue);
+
+    if (Number.isNaN(date.getTime())) {
+        return "To be announced";
+    }
+
+    return new Intl.DateTimeFormat("en-IN", {
+        day: "numeric",
+        month: "short",
+        year: "numeric"
+    }).format(date);
+}
+
+function formatDateTime(dateValue) {
+    if (!dateValue) return "To be announced";
+
+    const date = new Date(dateValue);
+
+    if (Number.isNaN(date.getTime())) {
+        return "To be announced";
+    }
+
+    return new Intl.DateTimeFormat("en-IN", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        hour: "numeric",
+        minute: "2-digit"
+    }).format(date);
+}
+
+function formatShortDate(dateValue) {
+    if (!dateValue) {
         return {
-            label: "Registration Closed",
-            className: "status-closed"
+            day: "--",
+            month: "TBA"
         };
     }
 
-    if (event.status === "full" || event.seats <= 0) {
-        return {
-            label: "Fully Booked",
-            className: "status-full"
-        };
-    }
+    const date = new Date(dateValue);
 
-    if (event.seats <= 25 || event.status === "limited") {
+    if (Number.isNaN(date.getTime())) {
         return {
-            label: "Limited Seats",
-            className: "status-limited"
+            day: "--",
+            month: "TBA"
         };
     }
 
     return {
-        label: "Registration Open",
-        className: "status-open"
+        day: new Intl.DateTimeFormat("en-IN", {
+            day: "2-digit"
+        }).format(date),
+
+        month: new Intl.DateTimeFormat("en-IN", {
+            month: "short"
+        }).format(date).toUpperCase()
     };
 }
 
-function getRegistrationAvailability(event) {
-    if (event.status === "closed") return "closed";
-    if (event.seats <= 0 || event.status === "full") return "full";
-
-    if (event.seats <= 25 || event.status === "limited") {
-        return "limited";
-    }
-
-    return "open";
-}
-
 function showToast(message) {
+    if (!toast) return;
+
     clearTimeout(toastTimer);
+
     toast.textContent = message;
     toast.classList.add("show");
 
@@ -391,22 +386,317 @@ function showToast(message) {
     }, 2600);
 }
 
-/* ---------- EVENT CARD TEMPLATE ---------- */
+
+/* =========================================
+   6. NORMALIZE DATABASE EVENTS
+========================================= */
+
+function normalizeEvent(event) {
+    const category = getCategorySlug(event.category_name);
+
+    return {
+        id: Number(event.event_id),
+
+        title: event.event_title || "Untitled Event",
+
+        description:
+            event.description ||
+            "More information about this event will be available soon.",
+
+        category,
+
+        categoryName: event.category_name || "General",
+
+        startAt: event.start_at,
+        endAt: event.end_at,
+        date: getEventDate(event),
+        deadline: event.registration_deadline,
+
+        venue: event.venue || "Venue to be announced",
+
+        organizer: event.organizer_name || "College Organizer",
+
+        capacity: event.capacity,
+
+        registeredCount: Number(event.registered_count || 0),
+
+        remainingSeats: Number(event.remaining_seats || 0),
+
+        registrationStatus: event.registration_status || "Closed",
+
+        imageUrl: event.image_url || null,
+
+        status: event.status || "Published"
+    };
+}
+
+
+/* =========================================
+   7. SAVED EVENTS
+========================================= */
+
+function loadSavedIds() {
+    try {
+        const saved = JSON.parse(
+            localStorage.getItem("cemsSavedEvents") || "[]"
+        );
+
+        return Array.isArray(saved)
+            ? saved.map(Number).filter(Number.isFinite)
+            : [];
+
+    } catch (error) {
+        console.error("Saved events loading error:", error);
+        return [];
+    }
+}
+
+let savedIds = loadSavedIds();
+
+function persistSavedIds() {
+    try {
+        localStorage.setItem(
+            "cemsSavedEvents",
+            JSON.stringify(savedIds)
+        );
+
+        return true;
+
+    } catch (error) {
+        console.error("Unable to save events:", error);
+
+        showToast("Unable to save event in this browser.");
+
+        return false;
+    }
+}
+
+function toggleSavedEvent(id) {
+    const wasSaved = savedIds.includes(id);
+    const previousIds = [...savedIds];
+
+    if (wasSaved) {
+        savedIds = savedIds.filter(savedId => savedId !== id);
+    } else {
+        savedIds.push(id);
+    }
+
+    if (!persistSavedIds()) {
+        savedIds = previousIds;
+        return;
+    }
+
+    renderEvents();
+
+    if (currentModalId === id) {
+        updateModalSaveButton();
+    }
+
+    showToast(
+        wasSaved
+            ? "Event removed from saved events."
+            : "Event added to saved events."
+    );
+}
+
+
+/* =========================================
+   8. REGISTRATION INFORMATION
+========================================= */
+
+function isRegistrationDeadlinePassed(event) {
+    if (!event.deadline) return false;
+
+    const deadline = new Date(event.deadline);
+
+    if (Number.isNaN(deadline.getTime())) return false;
+
+    return deadline < new Date();
+}
+
+
+/* =========================================
+   8A. EVENT REGISTRATION
+========================================= */
+
+async function registerForEvent(eventId) {
+
+    if (!API_BASE) {
+        showToast("API configuration is missing. Please try again later.");
+        return;
+    }
+
+    const selectedEvent = events.find(
+        item => item.id === Number(eventId)
+    );
+
+    if (!selectedEvent) {
+        showToast("Event details could not be found. Please refresh the page.");
+        return;
+    }
+
+    const token = getAuthToken();
+    const user = getLoggedInUser();
+
+    // Redirect logged-out visitors to login.
+    if (!token || !user) {
+        window.location.href =
+            `login.html?event=${encodeURIComponent(selectedEvent.id)}`;
+        return;
+    }
+
+    if (user.role !== "Student") {
+        showToast("Only student accounts can register for events.");
+        return;
+    }
+
+    if (
+        selectedEvent.registrationStatus !== "Open" ||
+        selectedEvent.remainingSeats <= 0
+    ) {
+        showToast("Registration is not available for this event.");
+        return;
+    }
+
+    const originalButtonText = modalRegister
+        ? modalRegister.textContent
+        : "Register";
+
+    if (modalRegister) {
+        modalRegister.textContent = "Registering...";
+        modalRegister.setAttribute("aria-disabled", "true");
+        modalRegister.style.pointerEvents = "none";
+    }
+
+    try {
+        const response = await fetch(
+            `${API_BASE}/registrations/events/${selectedEvent.id}`,
+            {
+                method: "POST",
+
+                headers: {
+                    "Authorization": `Bearer ${token}`,
+                    "Content-Type": "application/json"
+                }
+            }
+        );
+
+        let result;
+
+        try {
+            result = await response.json();
+        } catch {
+            throw new Error("The server returned an invalid response.");
+        }
+
+        if (response.status === 401) {
+            clearAuthData();
+            updateHeaderAuth();
+
+            showToast("Your session has expired. Please log in again.");
+
+            window.location.href =
+                `login.html?event=${encodeURIComponent(selectedEvent.id)}`;
+
+            return;
+        }
+
+        if (response.status === 403) {
+            throw new Error(
+                result.message ||
+                "Only approved student accounts can register."
+            );
+        }
+
+        if (!response.ok || result.success === false) {
+            throw new Error(
+                result.message || "Registration failed. Please try again."
+            );
+        }
+
+        showToast(
+            result.message ||
+            "Registration successful! Your request has been submitted."
+        );
+
+        // Refresh event information and seat availability.
+        await loadEvents();
+
+        if (currentModalId === selectedEvent.id) {
+            openEventModal(selectedEvent.id);
+        }
+
+    } catch (error) {
+        console.error("Event registration error:", error);
+
+        showToast(
+            error.message || "Unable to complete registration."
+        );
+
+    } finally {
+        if (modalRegister) {
+            modalRegister.textContent = originalButtonText;
+            modalRegister.removeAttribute("aria-disabled");
+            modalRegister.style.pointerEvents = "";
+        }
+    }
+}
+
+
+async function handlePendingEventRegistration() {
+
+    const params = new URLSearchParams(window.location.search);
+
+    const eventId = params.get("register_event");
+
+    if (!eventId) return;
+
+    // Remove the parameter before registration.
+    params.delete("register_event");
+
+    const newQuery = params.toString();
+
+    const newURL = newQuery
+        ? `${window.location.pathname}?${newQuery}${window.location.hash}`
+        : `${window.location.pathname}${window.location.hash}`;
+
+    window.history.replaceState({}, document.title, newURL);
+
+    await registerForEvent(eventId);
+}
+
+
+/* =========================================
+   9. CREATE EVENT CARD
+========================================= */
 
 function createEventCard(event) {
-    const date = formatShortDate(event.date);
-    const status = getEventStatus(event);
+
+    const date = formatShortDate(event.startAt);
+
     const isSaved = savedIds.includes(event.id);
+
+    const categorySymbol =
+        categorySymbols[event.category] || "🎉";
+
+    const registrationClass =
+        String(event.registrationStatus || "Closed").toLowerCase();
+
+    const imageStyle = event.imageUrl
+        ? `style="background-image:url('${escapeHTML(event.imageUrl)}');background-size:cover;background-position:center;"`
+        : "";
 
     return `
         <article class="event-card">
-            <div class="event-visual ${event.category}">
+
+            <div class="event-visual ${escapeHTML(event.category)}" ${imageStyle}>
+
                 <span class="event-category">
-                    ${escapeHTML(categoryNames[event.category])}
+                    ${escapeHTML(event.categoryName)}
                 </span>
 
                 <span class="event-symbol" aria-hidden="true">
-                    ${escapeHTML(event.symbol || categorySymbols[event.category])}
+                    ${categorySymbol}
                 </span>
 
                 <div class="event-date">
@@ -420,12 +710,16 @@ function createEventCard(event) {
                     data-save="${event.id}"
                     aria-label="${isSaved ? "Remove saved event" : "Save event"}"
                     aria-pressed="${isSaved}"
-                    title="${isSaved ? "Remove from saved events" : "Save event"}">
+                    title="${isSaved ? "Remove saved event" : "Save event"}">
+
                     ${isSaved ? "♥" : "♡"}
+
                 </button>
+
             </div>
 
             <div class="event-info">
+
                 <p class="event-meta">
                     📍 ${escapeHTML(event.venue)}
                 </p>
@@ -440,58 +734,191 @@ function createEventCard(event) {
                     ✦ Organized by ${escapeHTML(event.organizer)}
                 </p>
 
-                <span class="status-badge ${status.className}">
-                    ${status.label}
+                <span class="status-badge status-${registrationClass}">
+                    ${escapeHTML(event.registrationStatus)}
                 </span>
 
                 <div class="event-bottom">
+
                     <span class="seats-text">
-                        ${event.seats > 0
-                            ? `${event.seats} seats remaining`
-                            : "No seats available"}
+                        ${event.remainingSeats} seats remaining
                     </span>
 
-                    <button type="button"
-                            class="details-btn"
-                            data-details="${event.id}">
+                    <button
+                        type="button"
+                        class="details-btn"
+                        data-details="${event.id}">
+
                         View Details →
+
                     </button>
+
                 </div>
+
             </div>
+
         </article>
     `;
 }
 
-/* ---------- FILTERING ---------- */
+
+/* =========================================
+   10. CATEGORY CHIPS
+========================================= */
+
+function createCategoryChips() {
+
+    const container = $(".category-chips");
+
+    if (!container) return;
+
+    const existingCategories = new Set(
+        [...container.querySelectorAll(".category-chip")]
+            .map(button => button.dataset.category)
+    );
+
+    const databaseCategories = [
+        ...new Set(events.map(event => event.category))
+    ];
+
+    databaseCategories.forEach(category => {
+
+        if (existingCategories.has(category)) return;
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.className = "category-chip";
+        button.dataset.category = category;
+        button.textContent = getCategoryName(category);
+
+        container.appendChild(button);
+    });
+
+    container.querySelectorAll(".category-chip").forEach(button => {
+
+        button.classList.toggle(
+            "active",
+            button.dataset.category === selectedCategory
+        );
+
+    });
+
+    container.querySelectorAll(".category-chip").forEach(button => {
+
+        button.addEventListener("click", () => {
+
+            selectedCategory = button.dataset.category;
+
+            visibleLimit = 6;
+
+            updateCategoryChipSelection();
+
+            renderEvents();
+        });
+
+    });
+}
+
+
+/* =========================================
+   11. DYNAMIC ORGANIZER FILTER
+========================================= */
+
+function populateOrganizerFilter() {
+
+    if (!organizerFilter) return;
+
+    const previousValue = organizerFilter.value;
+
+    organizerFilter.replaceChildren();
+
+    const allOption = document.createElement("option");
+
+    allOption.value = "all";
+    allOption.textContent = "All organizers";
+
+    organizerFilter.appendChild(allOption);
+
+    const organizers = [
+
+        ...new Set(
+            events
+                .map(event => event.organizer)
+                .filter(Boolean)
+        )
+
+    ].sort((a, b) => a.localeCompare(b));
+
+    organizers.forEach(organizer => {
+
+        const option = document.createElement("option");
+
+        option.value = organizer;
+        option.textContent = organizer;
+
+        organizerFilter.appendChild(option);
+    });
+
+    if (organizers.includes(previousValue)) {
+        organizerFilter.value = previousValue;
+    }
+}
+
+
+/* =========================================
+   12. DATE FILTERING
+========================================= */
 
 function matchesDateFilter(event) {
+
     const today = localDateString();
-    const date = event.date;
+    const eventDate = event.date;
+
+    if (!eventDate) return false;
+
     const selected = dateFilter.value;
 
-    if (selected === "today") return date === today;
+    if (selected === "today") {
+        return eventDate === today;
+    }
 
     if (selected === "week") {
+
         const lastDay = new Date();
+
         lastDay.setDate(lastDay.getDate() + 7);
 
-        return date >= today && date <= localDateString(lastDay);
+        return eventDate >= today &&
+            eventDate <= localDateString(lastDay);
     }
 
     if (selected === "month") {
+
         const lastDay = new Date();
+
         lastDay.setDate(lastDay.getDate() + 30);
 
-        return date >= today && date <= localDateString(lastDay);
+        return eventDate >= today &&
+            eventDate <= localDateString(lastDay);
     }
 
-    if (selected === "future") return date >= today;
-    if (selected === "past") return date < today;
+    if (selected === "future") {
+        return eventDate >= today;
+    }
+
+    if (selected === "past") {
+        return eventDate < today;
+    }
 
     return true;
 }
 
+
 function matchesCustomDates(event) {
+
+    if (!event.date) return false;
+
     if (fromDate.value && event.date < fromDate.value) {
         return false;
     }
@@ -503,147 +930,238 @@ function matchesCustomDates(event) {
     return true;
 }
 
+
+/* =========================================
+   13. AVAILABILITY FILTER
+========================================= */
+
+function matchesAvailabilityFilter(event) {
+
+    const availability = availabilityFilter.value;
+
+    const limitedThreshold = Math.max(
+        5,
+        Math.ceil(
+            (Number(event.capacity) || 0) * 0.10
+        )
+    );
+
+    if (availability === "open") {
+        return event.registrationStatus === "Open" &&
+            event.remainingSeats > limitedThreshold;
+    }
+
+    if (availability === "limited") {
+        return event.registrationStatus === "Open" &&
+            event.remainingSeats > 0 &&
+            event.remainingSeats <= limitedThreshold;
+    }
+
+    if (availability === "full") {
+        return event.registrationStatus === "Full";
+    }
+
+    if (availability === "closed") {
+        return event.registrationStatus === "Closed";
+    }
+
+    return true;
+}
+
+
+/* =========================================
+   14. SEARCH AND FILTER EVENTS
+========================================= */
+
 function getFilteredEvents() {
+
     const query = searchInput.value.trim().toLowerCase();
 
     let filtered = events.filter(event => {
+
         const searchableText = [
             event.title,
             event.description,
             event.venue,
             event.organizer,
-            event.category,
-            categoryNames[event.category]
+            event.categoryName
         ].join(" ").toLowerCase();
 
-        const matchesSearch = !query ||
-            searchableText.includes(query);
+        const matchesSearch =
+            !query || searchableText.includes(query);
 
         const matchesCategory =
             selectedCategory === "all" ||
             event.category === selectedCategory;
 
-        const matchesType =
-            typeFilter.value === "all" ||
-            event.type === typeFilter.value;
+        const matchesDate = matchesDateFilter(event);
 
-        const matchesAvailability =
-            availabilityFilter.value === "all" ||
-            getRegistrationAvailability(event) === availabilityFilter.value;
+        const matchesCustomDate = matchesCustomDates(event);
 
         const matchesOrganizer =
             organizerFilter.value === "all" ||
             event.organizer === organizerFilter.value;
 
+        const matchesAvailability =
+            matchesAvailabilityFilter(event);
+
         return matchesSearch &&
             matchesCategory &&
-            matchesDateFilter(event) &&
-            matchesCustomDates(event) &&
-            matchesType &&
-            matchesAvailability &&
-            matchesOrganizer;
+            matchesDate &&
+            matchesCustomDate &&
+            matchesOrganizer &&
+            matchesAvailability;
     });
 
     switch (sortFilter.value) {
+
         case "dateDesc":
-            filtered.sort((a, b) => b.date.localeCompare(a.date));
+
+            filtered.sort((a, b) =>
+                new Date(b.startAt) - new Date(a.startAt)
+            );
+
             break;
 
         case "nameAsc":
-            filtered.sort((a, b) => a.title.localeCompare(b.title));
+
+            filtered.sort((a, b) =>
+                a.title.localeCompare(b.title)
+            );
+
             break;
 
         case "seats":
-            filtered.sort((a, b) => b.seats - a.seats);
+
+            // Fewest remaining seats first.
+            filtered.sort((a, b) =>
+                a.remainingSeats - b.remainingSeats
+            );
+
             break;
 
         default:
-            filtered.sort((a, b) => a.date.localeCompare(b.date));
+
+            filtered.sort((a, b) =>
+                new Date(a.startAt) - new Date(b.startAt)
+            );
     }
 
     return filtered;
 }
 
-/* ---------- ACTIVE FILTER LABELS ---------- */
+
+/* =========================================
+   15. ACTIVE FILTERS
+========================================= */
 
 function updateActiveFilters() {
+
     const filters = [];
 
     if (searchInput.value.trim()) {
+
         filters.push({
+
             label: `Search: ${searchInput.value.trim()}`,
-            clear: () => {
-                searchInput.value = "";
-            }
+
+            clear: () => searchInput.value = ""
+
         });
     }
 
     if (selectedCategory !== "all") {
+
         filters.push({
-            label: categoryNames[selectedCategory],
-            clear: () => {
-                selectedCategory = "all";
-            }
+
+            label: getCategoryName(selectedCategory),
+
+            clear: () => selectedCategory = "all"
+
         });
     }
 
     const selectFilters = [
+
         [dateFilter, "Date"],
-        [typeFilter, "Type"],
-        [availabilityFilter, "Registration"],
+        [availabilityFilter, "Availability"],
         [organizerFilter, "Organizer"]
+
     ];
 
     selectFilters.forEach(([element, label]) => {
+
         if (element.value !== "all") {
+
             filters.push({
-                label: `${label}: ${
-                    element.options[element.selectedIndex].text
-                }`,
-                clear: () => {
-                    element.value = "all";
-                }
+
+                label: `${label}: ${element.options[element.selectedIndex].text}`,
+
+                clear: () => element.value = "all"
+
             });
         }
     });
 
     if (fromDate.value) {
+
         filters.push({
+
             label: `From: ${fromDate.value}`,
-            clear: () => {
-                fromDate.value = "";
-            }
+
+            clear: () => fromDate.value = ""
+
         });
     }
 
     if (toDate.value) {
+
         filters.push({
+
             label: `To: ${toDate.value}`,
-            clear: () => {
-                toDate.value = "";
-            }
+
+            clear: () => toDate.value = ""
+
         });
     }
 
     activeFilters.innerHTML = filters.map((filter, index) => `
+
         <span class="active-filter">
+
             ${escapeHTML(filter.label)}
-            <button type="button" data-remove-filter="${index}"
-                    aria-label="Remove ${escapeHTML(filter.label)}">
+
+            <button
+                type="button"
+                data-remove-filter="${index}"
+                aria-label="Remove filter">
+
                 ×
+
             </button>
+
         </span>
+
     `).join("");
 
     activeFilters.querySelectorAll("[data-remove-filter]")
         .forEach(button => {
-            button.addEventListener("click", () => {
-                const filter = filters[Number(button.dataset.removeFilter)];
 
-                if (filter) {
-                    filter.clear();
-                    renderEvents();
-                }
+            button.addEventListener("click", () => {
+
+                const filter = filters[
+                    Number(button.dataset.removeFilter)
+                ];
+
+                if (!filter) return;
+
+                filter.clear();
+
+                visibleLimit = 6;
+
+                updateCategoryChipSelection();
+
+                renderEvents();
             });
         });
 
@@ -651,15 +1169,33 @@ function updateActiveFilters() {
 
     filterBadge.textContent = activeCount;
     filterBadge.hidden = activeCount === 0;
+
     clearSearch.classList.toggle(
         "visible",
         searchInput.value.length > 0
     );
 }
 
-/* ---------- RENDER EVENT LIST ---------- */
+
+function updateCategoryChipSelection() {
+
+    document.querySelectorAll(".category-chip").forEach(button => {
+
+        button.classList.toggle(
+            "active",
+            button.dataset.category === selectedCategory
+        );
+
+    });
+}
+
+
+/* =========================================
+   16. RENDER EVENTS
+========================================= */
 
 function renderEvents() {
+
     const filtered = getFilteredEvents();
 
     const visibleEvents = filtered.slice(0, visibleLimit);
@@ -668,75 +1204,62 @@ function renderEvents() {
         .map(createEventCard)
         .join("");
 
+    // GRID / LIST VIEW
+
     eventsGrid.classList.toggle("list-view", listView);
 
     viewToggle.textContent = listView ? "▦" : "☷";
-    viewToggle.title = listView ? "Switch to grid view" : "Switch to list view";
+
+    viewToggle.title = listView
+        ? "Switch to grid view"
+        : "Switch to list view";
+
     viewToggle.setAttribute(
         "aria-label",
-        listView ? "Switch to grid view" : "Switch to list view"
+        listView
+            ? "Switch to grid view"
+            : "Switch to list view"
     );
+
+    // RESULTS COUNT
 
     resultsCount.textContent =
         `Showing ${visibleEvents.length} of ${filtered.length} events`;
 
+    // EMPTY STATE
+
     emptyState.hidden = filtered.length !== 0;
 
+    // LOAD MORE
+
     loadMore.hidden = visibleEvents.length >= filtered.length;
+
     loadMore.disabled = visibleEvents.length >= filtered.length;
 
     updateActiveFilters();
+
     renderSavedEvents();
 }
 
-/* ---------- SAVED EVENTS ---------- */
 
-function persistSavedIds() {
-    try {
-        localStorage.setItem(
-            "cemsSavedEvents",
-            JSON.stringify(savedIds)
-        );
-        return true;
-    } catch {
-        showToast("Browser storage is unavailable.");
-        return false;
-    }
-}
-
-function toggleSavedEvent(id) {
-    const wasSaved = savedIds.includes(id);
-
-    if (wasSaved) {
-        savedIds = savedIds.filter(savedId => savedId !== id);
-    } else {
-        savedIds.push(id);
-    }
-
-    if (!persistSavedIds()) {
-        savedIds = loadSavedIds();
-        return;
-    }
-
-    renderEvents();
-
-    if (currentModalId === id) {
-        updateModalSaveButton();
-    }
-
-    showToast(
-        wasSaved ? "Event removed from saved events."
-                 : "Event added to your saved events."
-    );
-}
+/* =========================================
+   17. RENDER SAVED EVENTS
+========================================= */
 
 function renderSavedEvents() {
+
     const savedEvents = savedIds
+
         .map(id => events.find(event => event.id === id))
+
         .filter(Boolean)
-        .sort((a, b) => a.date.localeCompare(b.date));
+
+        .sort((a, b) =>
+            new Date(a.startAt) - new Date(b.startAt)
+        );
 
     savedCount.textContent = savedEvents.length;
+
     savedEmpty.hidden = savedEvents.length > 0;
 
     savedGrid.innerHTML = savedEvents
@@ -744,225 +1267,373 @@ function renderSavedEvents() {
         .join("");
 }
 
-/* ---------- EVENT DETAILS MODAL ---------- */
 
-function openEventModal(id) {
-    const event = events.find(item => item.id === id);
-    if (!event) return;
-
-    currentModalId = id;
-    lastFocusedElement = document.activeElement;
-
-    modalVisual.className = `modal-visual ${event.category}`;
-    modalVisual.innerHTML = `
-        <span class="event-symbol" aria-hidden="true">
-            ${escapeHTML(event.symbol || categorySymbols[event.category])}
-        </span>
-    `;
-
-    modalCategory.textContent = categoryNames[event.category];
-    modalTitle.textContent = event.title;
-    modalDescription.textContent = event.description;
-
-    const details = [
-        ["Date", formatDate(event.date)],
-        ["Time", event.time],
-        ["Venue", event.venue],
-        ["Organizer", event.organizer],
-        ["Event type", event.type.toUpperCase()],
-        ["Eligibility", event.eligibility],
-        ["Entry fee", event.fee],
-        ["Available seats", event.seats]
-    ];
-
-    modalDetails.innerHTML = details.map(([label, value]) => `
-        <div class="detail-item">
-            <span>${escapeHTML(label)}</span>
-            <strong>${escapeHTML(value)}</strong>
-        </div>
-    `).join("");
-
-    const availability = getRegistrationAvailability(event);
-    const isPast = event.date < localDateString();
-
-    if (isPast) {
-        modalNotice.textContent = "This event has already taken place.";
-    } else if (availability === "closed") {
-        modalNotice.textContent = "Registration for this event is closed.";
-    } else if (availability === "full") {
-        modalNotice.textContent = "All seats are currently booked.";
-    } else {
-        modalNotice.textContent =
-            "Sign in to continue to the registration page.";
-    }
-
-    const canRegister =
-        !isPast &&
-        (availability === "open" || availability === "limited");
-
-    modalRegister.hidden = !canRegister;
-    modalRegister.href =
-        `login.html?event=${encodeURIComponent(event.id)}`;
-
-    updateModalSaveButton();
-
-    eventModal.hidden = false;
-    document.body.style.overflow = "hidden";
-    $("#modalClose").focus();
-}
-
-function closeEventModal() {
-    eventModal.hidden = true;
-    document.body.style.overflow = "";
-
-    currentModalId = null;
-
-    if (lastFocusedElement &&
-        typeof lastFocusedElement.focus === "function") {
-        lastFocusedElement.focus();
-    }
-}
+/* =========================================
+   18. MODAL SAVE BUTTON
+========================================= */
 
 function updateModalSaveButton() {
+
     if (currentModalId === null) return;
 
     const isSaved = savedIds.includes(currentModalId);
 
     modalSave.textContent = isSaved
-        ? "♥ Saved Event"
+        ? "♥ Saved"
         : "♡ Save Event";
+
+    modalSave.classList.toggle("saved", isSaved);
+
+    modalSave.setAttribute(
+        "aria-pressed",
+        String(isSaved)
+    );
 }
 
-/* ---------- CATEGORY URL SUPPORT ---------- */
 
-function applyURLCategory() {
-    const params = new URLSearchParams(window.location.search);
-    const requestedCategory = params.get("category");
+/* =========================================
+   19. EVENT DETAILS MODAL
+========================================= */
 
-    if (requestedCategory &&
-        Object.hasOwn(categoryNames, requestedCategory)) {
-        selectedCategory = requestedCategory;
+function openEventModal(id) {
+
+    const event = events.find(item => item.id === id);
+
+    if (!event) return;
+
+    currentModalId = id;
+
+    lastFocusedElement = document.activeElement;
+
+    // EVENT VISUAL
+
+    modalVisual.className =
+        `modal-visual ${event.category}`;
+
+    modalVisual.replaceChildren();
+
+    if (event.imageUrl) {
+
+        modalVisual.style.backgroundImage =
+            `url("${event.imageUrl.replace(/["\\]/g, "")}")`;
+
+        modalVisual.style.backgroundSize = "cover";
+
+        modalVisual.style.backgroundPosition = "center";
+
+    } else {
+
+        modalVisual.style.backgroundImage = "";
+
+        const symbol = document.createElement("span");
+
+        symbol.className = "event-symbol";
+
+        symbol.textContent =
+            categorySymbols[event.category] || "🎉";
+
+        modalVisual.appendChild(symbol);
     }
 
-    document.querySelectorAll(".category-chip").forEach(button => {
-        button.classList.toggle(
-            "active",
-            button.dataset.category === selectedCategory
-        );
+    // BASIC INFORMATION
+
+    modalCategory.textContent = event.categoryName;
+
+    modalTitle.textContent = event.title;
+
+    modalDescription.textContent = event.description;
+
+    // EVENT AND REGISTRATION DETAILS
+
+    const details = [
+
+        ["Category", event.categoryName],
+
+        ["Start", formatDateTime(event.startAt)],
+
+        ["End", formatDateTime(event.endAt)],
+
+        ["Registration Deadline", formatDateTime(event.deadline)],
+
+        ["Venue", event.venue],
+
+        ["Organizer", event.organizer],
+
+        ["Capacity", event.capacity ?? "Not specified"],
+
+        ["Registered Students", event.registeredCount],
+
+        ["Remaining Seats", event.remainingSeats],
+
+        ["Registration Status", event.registrationStatus],
+
+        ["Event Status", event.status]
+
+    ];
+
+    modalDetails.replaceChildren();
+
+    details.forEach(([label, value]) => {
+
+        const item = document.createElement("div");
+
+        item.className = "detail-item";
+
+        const title = document.createElement("span");
+
+        title.textContent = label;
+
+        const content = document.createElement("strong");
+
+        content.textContent = value;
+
+        if (label === "Registration Status") {
+
+            content.classList.add(
+                `registration-${String(event.registrationStatus).toLowerCase()}`
+            );
+
+        }
+
+        item.append(title, content);
+
+        modalDetails.appendChild(item);
     });
+
+    // REGISTRATION INFORMATION
+
+    const canRegister =
+        event.registrationStatus === "Open" &&
+        event.remainingSeats > 0;
+
+    if (event.registrationStatus === "Full") {
+
+        modalNotice.textContent =
+            "This event is fully booked. No seats are currently available.";
+
+    } else if (event.registrationStatus === "Closed") {
+
+        modalNotice.textContent =
+            "Registration for this event is closed.";
+
+    } else {
+
+        modalNotice.textContent =
+            `Registration is open! ${event.remainingSeats} seats remaining. Sign in to register.`;
+    }
+
+    // REGISTRATION BUTTON
+
+    modalRegister.hidden = !canRegister;
+
+    modalRegister.href =
+        `login.html?event=${encodeURIComponent(event.id)}`;
+
+    modalRegister.textContent = getAuthToken() && getLoggedInUser()
+        ? "Register Now →"
+        : "Register to Login →";
+
+    // SAVE BUTTON
+
+    updateModalSaveButton();
+
+    // OPEN MODAL
+
+    eventModal.hidden = false;
+
+    document.body.style.overflow = "hidden";
+
+    $("#modalClose").focus();
 }
 
-/* ---------- FILTER RESET ---------- */
+
+/* =========================================
+   20. CLOSE EVENT MODAL
+========================================= */
+
+function closeEventModal() {
+
+    if (eventModal.hidden) return;
+
+    eventModal.hidden = true;
+
+    document.body.style.overflow = "";
+
+    currentModalId = null;
+
+    if (
+        lastFocusedElement &&
+        document.contains(lastFocusedElement)
+    ) {
+
+        lastFocusedElement.focus();
+    }
+}
+
+
+/* =========================================
+   21. URL CATEGORY SUPPORT
+========================================= */
+
+function applyURLCategory() {
+
+    const params = new URLSearchParams(window.location.search);
+
+    const requestedCategory = params.get("category");
+
+    if (requestedCategory) {
+
+        selectedCategory = getCategorySlug(requestedCategory);
+    }
+}
+
+
+/* =========================================
+   22. RESET FILTERS
+========================================= */
 
 function resetFilters() {
+
     searchInput.value = "";
+
     selectedCategory = "all";
 
     dateFilter.value = "all";
-    typeFilter.value = "all";
+
     availabilityFilter.value = "all";
+
     organizerFilter.value = "all";
 
     fromDate.value = "";
+
     toDate.value = "";
+
+    fromDate.max = "";
+
+    toDate.min = localDateString();
+
     sortFilter.value = "dateAsc";
 
     visibleLimit = 6;
 
-    document.querySelectorAll(".category-chip").forEach(button => {
-        button.classList.toggle(
-            "active",
-            button.dataset.category === "all"
-        );
-    });
+    updateCategoryChipSelection();
 
     renderEvents();
 }
 
-/* ---------- MOBILE NAVIGATION ---------- */
 
-const menuToggle = $("#menuToggle");
-const mobileMenu = $("#mobileMenu");
-const menuOverlay = $("#menuOverlay");
-const menuClose = $("#menuClose");
+/* =========================================
+   23. MOBILE NAVIGATION
+========================================= */
 
 function openMenu() {
+
     mobileMenu.classList.add("open");
+
     menuOverlay.classList.add("open");
+
     document.body.classList.add("menu-open");
 
     mobileMenu.setAttribute("aria-hidden", "false");
+
     menuToggle.setAttribute("aria-expanded", "true");
+
     menuClose.focus();
 }
 
+
 function closeMenu() {
+
     mobileMenu.classList.remove("open");
+
     menuOverlay.classList.remove("open");
+
     document.body.classList.remove("menu-open");
 
     mobileMenu.setAttribute("aria-hidden", "true");
+
     menuToggle.setAttribute("aria-expanded", "false");
+
     menuToggle.focus();
 }
 
+
 menuToggle.addEventListener("click", openMenu);
+
 menuClose.addEventListener("click", closeMenu);
+
 menuOverlay.addEventListener("click", closeMenu);
 
+
 mobileMenu.querySelectorAll("a").forEach(link => {
+
     link.addEventListener("click", () => {
+
         mobileMenu.classList.remove("open");
+
         menuOverlay.classList.remove("open");
+
         document.body.classList.remove("menu-open");
 
         mobileMenu.setAttribute("aria-hidden", "true");
+
         menuToggle.setAttribute("aria-expanded", "false");
     });
 });
 
-/* ---------- EVENT LISTENERS ---------- */
+
+/* =========================================
+   24. EVENT LISTENERS
+========================================= */
+
+// Search
 
 searchInput.addEventListener("input", () => {
+
     visibleLimit = 6;
+
     renderEvents();
 });
+
+
+// Clear search
 
 clearSearch.addEventListener("click", () => {
+
     searchInput.value = "";
+
     searchInput.focus();
+
     renderEvents();
 });
 
-document.querySelectorAll(".category-chip").forEach(button => {
-    button.addEventListener("click", () => {
-        selectedCategory = button.dataset.category;
-        visibleLimit = 6;
 
-        document.querySelectorAll(".category-chip").forEach(chip => {
-            chip.classList.toggle("active", chip === button);
-        });
-
-        renderEvents();
-    });
-});
+// Date, availability, organizer and sorting filters
 
 [
+
     dateFilter,
-    typeFilter,
     availabilityFilter,
     organizerFilter,
     fromDate,
     toDate,
     sortFilter
+
 ].forEach(element => {
+
     element.addEventListener("change", () => {
+
         visibleLimit = 6;
+
         renderEvents();
     });
 });
 
+
+// Advanced filters panel
+
 filterToggle.addEventListener("click", () => {
+
     filtersPanel.hidden = !filtersPanel.hidden;
 
     filterToggle.setAttribute(
@@ -971,114 +1642,330 @@ filterToggle.addEventListener("click", () => {
     );
 });
 
+
+// Reset filters
+
 $("#resetFilters").addEventListener("click", resetFilters);
+
 $("#emptyReset").addEventListener("click", resetFilters);
 
+
+// Load more
+
 loadMore.addEventListener("click", () => {
+
     visibleLimit += 6;
+
     renderEvents();
 });
+
+
+// Grid / list view
 
 viewToggle.addEventListener("click", () => {
+
     listView = !listView;
+
     renderEvents();
 });
 
-/* Event delegation supports dynamically created cards. */
+
+// Event card actions
 
 document.addEventListener("click", event => {
+
     const saveButton = event.target.closest("[data-save]");
+
     const detailsButton = event.target.closest("[data-details]");
 
     if (saveButton) {
+
         toggleSavedEvent(Number(saveButton.dataset.save));
+
         return;
     }
 
     if (detailsButton) {
+
         openEventModal(Number(detailsButton.dataset.details));
     }
 });
 
-savedGrid.addEventListener("click", event => {
-    const detailsButton = event.target.closest("[data-details]");
 
-    if (detailsButton) {
-        openEventModal(Number(detailsButton.dataset.details));
+// Event registration button
+
+modalRegister.addEventListener("click", event => {
+
+    event.preventDefault();
+
+    if (currentModalId !== null) {
+
+        registerForEvent(currentModalId);
     }
 });
+
+
+// Modal close
 
 $("#modalClose").addEventListener("click", closeEventModal);
 
+
 eventModal.addEventListener("click", event => {
+
     if (event.target === eventModal) {
+
         closeEventModal();
     }
 });
 
+
+// Modal save button
+
 modalSave.addEventListener("click", () => {
+
     if (currentModalId !== null) {
+
         toggleSavedEvent(currentModalId);
     }
 });
 
-document.querySelectorAll("[data-footer-category]").forEach(link => {
-    link.addEventListener("click", () => {
-        selectedCategory = link.dataset.footerCategory;
 
-        document.querySelectorAll(".category-chip").forEach(chip => {
-            chip.classList.toggle(
-                "active",
-                chip.dataset.category === selectedCategory
-            );
-        });
+// Footer category links
+
+document.querySelectorAll("[data-footer-category]").forEach(link => {
+
+    link.addEventListener("click", () => {
+
+        selectedCategory = getCategorySlug(
+            link.dataset.footerCategory
+        );
 
         visibleLimit = 6;
+
+        updateCategoryChipSelection();
+
         renderEvents();
     });
 });
 
+
+// Escape key
+
 document.addEventListener("keydown", event => {
+
     if (event.key === "Escape") {
+
         if (!eventModal.hidden) {
+
             closeEventModal();
+
         } else if (mobileMenu.classList.contains("open")) {
+
             closeMenu();
         }
     }
 });
 
-/* ---------- INITIALIZE PAGE ---------- */
 
-function initializePage() {
+/* =========================================
+   25. LOAD EVENTS FROM FLASK API
+========================================= */
+
+async function loadEvents() {
+
+    try {
+
+        if (!API_BASE) {
+
+            throw new Error(
+                "API base URL is not configured in config.js."
+            );
+        }
+
+        eventsGrid.innerHTML = "";
+
+        emptyState.hidden = false;
+
+        emptyState.querySelector("h3").textContent =
+            "Loading events...";
+
+        emptyState.querySelector("p").textContent =
+            "Please wait while we fetch published events.";
+
+        const response = await fetch(EVENTS_API);
+
+        if (!response.ok) {
+
+            throw new Error(
+                `Events API returned HTTP ${response.status}`
+            );
+        }
+
+        const result = await response.json();
+
+        if (!result.success || !Array.isArray(result.events)) {
+
+            throw new Error(
+                "Invalid events response received from server."
+            );
+        }
+
+        // Normalize database events.
+
+        events = result.events
+
+            .map(normalizeEvent)
+
+            .filter(event =>
+
+                Number.isInteger(event.id) &&
+
+                event.startAt &&
+
+                !Number.isNaN(new Date(event.startAt).getTime())
+
+            );
+
+        // Remove saved IDs for unavailable events.
+
+        savedIds = savedIds.filter(id =>
+
+            events.some(event => event.id === id)
+
+        );
+
+        persistSavedIds();
+
+        // Update statistics.
+
+        const today = localDateString();
+
+        $("#totalEvents").textContent = events.length;
+
+        $("#upcomingCount").textContent = events.filter(event =>
+
+            event.date >= today
+
+        ).length;
+
+        // Category chips.
+
+        createCategoryChips();
+
+        // Organizer filter.
+
+        populateOrganizerFilter();
+
+        // Apply URL category.
+
+        updateCategoryChipSelection();
+
+        // Render events.
+
+        renderEvents();
+
+        if (events.length === 0) {
+
+            emptyState.hidden = false;
+
+            emptyState.querySelector("h3").textContent =
+                "No published events";
+
+            emptyState.querySelector("p").textContent =
+                "There are currently no published events available.";
+        }
+
+    } catch (error) {
+
+        console.error("Events loading error:", error);
+
+        events = [];
+
+        eventsGrid.replaceChildren();
+
+        emptyState.hidden = false;
+
+        emptyState.querySelector("h3").textContent =
+            "Unable to load events";
+
+        emptyState.querySelector("p").textContent =
+            "Please check your connection and try again later.";
+
+        resultsCount.textContent = "Events unavailable";
+
+        loadMore.hidden = true;
+
+        $("#totalEvents").textContent = "—";
+
+        $("#upcomingCount").textContent = "—";
+    }
+}
+
+
+/* =========================================
+   26. INITIALIZE PAGE
+========================================= */
+
+async function initializePage() {
+
     $("#footerYear").textContent = new Date().getFullYear();
+
+    // Event mode is not currently provided by the API.
+
+    typeFilter.disabled = true;
+
+    // Availability filter is supported by events.py.
+
+    availabilityFilter.disabled = false;
+
+    // Correct sorting label.
+
+    const seatsOption = sortFilter.querySelector(
+        'option[value="seats"]'
+    );
+
+    if (seatsOption) {
+
+        seatsOption.textContent = "Fewest seats remaining";
+    }
+
+    // Date range restrictions.
 
     const today = localDateString();
 
     fromDate.min = today;
+
     toDate.min = today;
 
     fromDate.addEventListener("change", () => {
+
         toDate.min = fromDate.value || today;
 
         if (toDate.value && toDate.value < fromDate.value) {
+
             toDate.value = fromDate.value;
         }
     });
 
     toDate.addEventListener("change", () => {
+
         fromDate.max = toDate.value || "";
     });
 
+    // Apply URL category.
+
     applyURLCategory();
 
-    $("#totalEvents").textContent = events.length;
+    // Load database events.
 
-    $("#upcomingCount").textContent = events.filter(
-        event => event.date >= today
-    ).length;
+    await loadEvents();
 
-    renderEvents();
+    // Automatically register after returning from login.
+    await handlePendingEventRegistration();
+
+    // Refresh header after authentication.
+    updateHeaderAuth();
 }
+
 
 initializePage();

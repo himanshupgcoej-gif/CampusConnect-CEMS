@@ -1447,3 +1447,90 @@ textarea:focus-visible {
         gap: 30px 15px;
     }
 }
+
+
+/* =========================================
+   AUTHENTICATION NAVIGATION BUTTONS
+========================================= */
+
+.nav-dashboard,
+.nav-logout {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+/* Dashboard */
+.nav-dashboard {
+    color: #ffffff;
+    background: linear-gradient(135deg, #8b5cf6, #6d45d8);
+    border: 1px solid transparent;
+}
+
+.nav-dashboard:hover {
+    background: linear-gradient(135deg, #7c3aed, #5b35c5);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(139, 92, 246, 0.25);
+}
+
+/* Logout */
+.nav-logout {
+    color: #dc2626;
+    background: #fff1f2;
+    border: 1px solid #fecdd3;
+}
+
+.nav-logout:hover {
+    color: #ffffff;
+    background: #dc2626;
+    border-color: #dc2626;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(220, 38, 38, 0.18);
+}
+
+.nav-logout:active,
+.nav-dashboard:active {
+    transform: translateY(0);
+}
+
+/* Keyboard accessibility */
+.nav-logout:focus-visible,
+.nav-dashboard:focus-visible {
+    outline: 3px solid rgba(139, 92, 246, 0.35);
+    outline-offset: 3px;
+}
+
+/* Hidden navigation elements */
+.nav-login[hidden],
+.nav-register[hidden],
+.nav-dashboard[hidden],
+.nav-logout[hidden] {
+    display: none !important;
+}
+
+
+/* Fix Dashboard text and background contrast */
+.nav-dashboard {
+    color: #ffffff !important;
+    background: linear-gradient(135deg, #8b5cf6, #6d45d8);
+    border: 1px solid transparent;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.nav-dashboard:visited {
+    color: #ffffff !important;
+}
+
+.nav-dashboard:hover {
+    color: #ffffff !important;
+    background: linear-gradient(135deg, #7c3aed, #5b35c5);
+}

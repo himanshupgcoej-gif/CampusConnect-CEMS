@@ -1,14 +1,16 @@
-
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#ffffff">
     <title>Explore Events | College Events Management System</title>
     <link rel="stylesheet" href="assets/css/event.css">
+    <script src="assets/js/config.js" defer></script>
     <script src="assets/js/event.js" defer></script>
 </head>
+
 <body>
 
     <!-- HEADER -->
@@ -24,12 +26,22 @@
         <nav class="desktop-nav" aria-label="Main navigation">
             <a href="index.html">Home</a>
             <a href="event.html" class="nav-active">Explore Events</a>
-            <a href="login.html" class="nav-login">Login</a>
+
+            <a href="login.html" class="nav-login" id="headerLogin">
+                Login
+            </a>
+
+            <a href="student-dashboard.html" class="nav-dashboard" id="headerDashboard" hidden>
+                Dashboard
+            </a>
+
+            <button type="button" class="nav-logout" id="headerLogout" hidden>
+                Logout
+            </button>
         </nav>
 
-        <button class="menu-toggle" id="menuToggle"
-                aria-label="Open menu" aria-expanded="false"
-                aria-controls="mobileMenu">
+        <button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false"
+            aria-controls="mobileMenu">
             <span></span><span></span><span></span>
         </button>
     </header>
@@ -42,14 +54,25 @@
                 <h2>College Events</h2>
                 <p>Management System</p>
             </div>
-            <button id="menuClose" class="menu-close"
-                    aria-label="Close menu">&times;</button>
+            <button id="menuClose" class="menu-close" aria-label="Close menu">&times;</button>
         </div>
         <nav class="menu-links">
             <a href="index.html">⌂ &nbsp; Home</a>
             <a href="event.html">▦ &nbsp; Explore Events</a>
-            <a href="login.html">♙ &nbsp; Login</a>
-            <a href="login.html">✦ &nbsp; Create Account</a>
+
+            <a href="login.html" id="mobileLogin">♙ &nbsp; Login</a>
+
+            <a href="login.html" id="mobileRegister">
+                ✦ &nbsp; Create Account
+            </a>
+
+            <a href="student-dashboard.html" id="mobileDashboard" hidden>
+                ♙ &nbsp; Dashboard
+            </a>
+
+            <a href="#" id="mobileLogout" hidden>
+                ↪ &nbsp; Logout
+            </a>
         </nav>
         <a href="#eventList" class="menu-cta">Discover Events →</a>
     </aside>
@@ -104,11 +127,9 @@
             <div class="search-panel">
                 <label class="search-box">
                     <span aria-hidden="true">⌕</span>
-                    <input type="search" id="searchInput"
-                           placeholder="Search events, venues, organizers..."
-                           aria-label="Search events">
-                    <button type="button" id="clearSearch"
-                            class="clear-search" aria-label="Clear search">×</button>
+                    <input type="search" id="searchInput" placeholder="Search events, venues, organizers..."
+                        aria-label="Search events">
+                    <button type="button" id="clearSearch" class="clear-search" aria-label="Clear search">×</button>
                 </label>
                 <button type="button" id="filterToggle" class="filter-toggle">
                     ☷ Filters <span id="filterBadge" hidden>0</span>
@@ -207,9 +228,8 @@
                             <option value="seats">Most seats available</option>
                         </select>
                     </label>
-                    <button type="button" id="viewToggle"
-                            class="view-toggle" aria-label="Switch to list view"
-                            title="Switch view">☷</button>
+                    <button type="button" id="viewToggle" class="view-toggle" aria-label="Switch to list view"
+                        title="Switch view">☷</button>
                 </div>
             </div>
 
@@ -263,10 +283,8 @@
 
     <!-- EVENT DETAILS MODAL -->
     <div class="modal-overlay" id="eventModal" hidden>
-        <section class="event-modal" role="dialog"
-                 aria-modal="true" aria-labelledby="modalTitle">
-            <button type="button" id="modalClose" class="modal-close"
-                    aria-label="Close event details">&times;</button>
+        <section class="event-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+            <button type="button" id="modalClose" class="modal-close" aria-label="Close event details">&times;</button>
             <div id="modalVisual" class="modal-visual"></div>
             <div class="modal-content">
                 <span id="modalCategory" class="event-category"></span>
@@ -279,7 +297,7 @@
                         ♡ Save Event
                     </button>
                     <a href="login.html" id="modalRegister" class="btn btn-primary">
-                        Login to Register →
+                        Register to Login →
                     </a>
                 </div>
             </div>
@@ -327,4 +345,5 @@
 
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </body>
+
 </html>

@@ -107,6 +107,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 /* =========================================
    2. UPCOMING EVENTS FUNCTIONALITY
+   Fetch upcoming published events from Flask
 ========================================= */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -115,18 +116,351 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (!section) return;
 
+    const API_BASE = window.CEMS_API_BASE_URL;
+
+    const eventsGrid = section.querySelector(".events-grid");
     const filterButtons = section.querySelectorAll(".filter-btn");
-    const eventCards = section.querySelectorAll(".event-card");
     const noEventsMessage = section.querySelector(".no-events");
 
-    // CATEGORY FILTERING
-    filterButtons.forEach((button) => {
+    if (!eventsGrid || !noEventsMessage) return;
+
+    // Keep the existing card structure and CSS classes.
+    const originalCard = eventsGrid.querySelector(".event-card");
+
+    if (!originalCard) {
+        console.error("Event card template not found.");
+        return;
+    }
+
+    const eventCardTemplate = originalCard.cloneNode(true);
+
+    // Remove hardcoded cards. They will be replaced by API data.
+    eventsGrid.replaceChildren();
+
+    let allEvents = [];
+    let selectedCategory = "all";
+
+
+    // CATEGORY NORMALIZATION
+    function getCategorySlug(categoryName) {
+
+        const category = String(categoryName || "general")
+            .trim()
+            .toLowerCase();
+
+        const aliases = {
+            "technical": "technical",
+            "cultural": "cultural",
+            "sports": "sports",
+            "sport": "sports",
+            "workshop": "workshop",
+            "seminar": "seminar",
+            "other": "other",
+            "general": "general"
+        };
+
+        return aliases[category] || category.replace(/\s+/g, "-");
+
+    }
+
+
+    // CATEGORY SYMBOLS
+    function getCategorySymbol(category) {
+
+        const symbols = {
+            technical: "💻",
+            cultural: "🎭",
+            sports: "🏆",
+            workshop: "🛠️",
+            seminar: "🎓",
+            other: "🎉",
+            general: "🎉"
+        };
+
+        return symbols[category] || "🎉";
+
+    }
+
+
+    // FORMAT DATE
+    function formatEventDate(dateValue) {
+
+        if (!dateValue) {
+            return {
+                day: "--",
+                month: "TBA"
+            };
+        }
+
+        const date = new Date(dateValue);
+
+        if (Number.isNaN(date.getTime())) {
+            return {
+                day: "--",
+                month: "TBA"
+            };
+        }
+
+        return {
+            day: new Intl.DateTimeFormat("en-IN", {
+                day: "2-digit"
+            }).format(date),
+
+            month: new Intl.DateTimeFormat("en-IN", {
+                month: "short"
+            }).format(date).toUpperCase()
+        };
+
+    }
+
+
+    // FORMAT DATE AND TIME FOR EVENT DETAILS
+    function formatDateTime(dateValue) {
+
+        if (!dateValue) return "To be announced";
+
+        const date = new Date(dateValue);
+
+        if (Number.isNaN(date.getTime())) {
+            return "To be announced";
+        }
+
+        return new Intl.DateTimeFormat("en-IN", {
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+            hour: "numeric",
+            minute: "2-digit"
+        }).format(date);
+
+    }
+
+
+    // CREATE A DETAIL ROW SAFELY
+    function createDetail(label, value) {
+
+        const paragraph = document.createElement("p");
+
+        const strong = document.createElement("strong");
+
+        strong.textContent = `${label}: `;
+
+        const span = document.createElement("span");
+
+        span.textContent = value || "Not available";
+
+        paragraph.append(strong, span);
+
+        return paragraph;
+
+    }
+
+
+    // CREATE EVENT CARD
+    function createEventCard(event) {
+
+        const card = eventCardTemplate.cloneNode(true);
+
+        const categoryName = event.category_name || "General";
+
+        const category = getCategorySlug(categoryName);
+
+        const eventDate = formatEventDate(event.start_at);
+
+        card.dataset.category = category;
+
+        card.hidden = false;
+
+        // CATEGORY VISUAL
+        const visual = card.querySelector(".event-visual");
+
+        if (visual) {
+
+            visual.classList.add(`${category}-visual`);
+
+        }
+
+        // CATEGORY NAME
+        const categoryLabel = card.querySelector(".event-category");
+
+        if (categoryLabel) {
+            categoryLabel.textContent = categoryName;
+        }
+
+        // CATEGORY SYMBOL
+        const symbol = card.querySelector(".event-symbol");
+
+        if (symbol) {
+            symbol.textContent = getCategorySymbol(category);
+        }
+
+        // EVENT DATE
+        const dateContainer = card.querySelector(".event-date");
+
+        if (dateContainer) {
+
+            const day = dateContainer.querySelector("strong");
+
+            if (day) {
+                day.textContent = eventDate.day;
+            }
+
+            const month = dateContainer.querySelector("span");
+
+            if (month) {
+                month.textContent = eventDate.month;
+            }
+
+        }
+
+        // EVENT TITLE
+        const title = card.querySelector(".event-info h3");
+
+        if (title) {
+            title.textContent = event.event_title || "Untitled Event";
+        }
+
+        // EVENT DESCRIPTION
+        const description = card.querySelector(".event-description");
+
+        if (description) {
+
+            description.textContent =
+                event.description || "More information about this event will be available soon.";
+
+        }
+
+        // EVENT META / VENUE
+        const meta = card.querySelector(".event-meta");
+
+        if (meta) {
+            meta.textContent = event.venue || "Venue to be announced";
+        }
+
+        // EVENT DETAILS
+        const extraDetails = card.querySelector(".event-extra");
+
+        if (extraDetails) {
+
+            extraDetails.replaceChildren();
+
+            extraDetails.append(
+                createDetail("Venue", event.venue),
+                createDetail("Starts", formatDateTime(event.start_at)),
+                createDetail("Ends", formatDateTime(event.end_at)),
+                createDetail("Registration Deadline", formatDateTime(event.registration_deadline)),
+                createDetail(
+                    "Available Capacity",
+                    event.capacity !== null && event.capacity !== undefined
+                        ? String(event.capacity)
+                        : "Not specified"
+                ),
+                createDetail("Organizer", event.organizer_name)
+            );
+
+            extraDetails.hidden = true;
+
+        }
+
+        // VIEW DETAILS BUTTON
+        const detailsButton = card.querySelector(".details-btn");
+
+        if (detailsButton) {
+
+            const label = detailsButton.querySelector(".details-label");
+
+            detailsButton.setAttribute("aria-expanded", "false");
+
+            if (label) {
+                label.textContent = "View Details";
+            }
+
+            detailsButton.addEventListener("click", () => {
+
+                const details = card.querySelector(".event-extra");
+
+                if (!details) return;
+
+                const isExpanded =
+                    detailsButton.getAttribute("aria-expanded") === "true";
+
+                details.hidden = isExpanded;
+
+                detailsButton.setAttribute(
+                    "aria-expanded",
+                    String(!isExpanded)
+                );
+
+                if (label) {
+                    label.textContent = isExpanded
+                        ? "View Details"
+                        : "Hide Details";
+                }
+
+            });
+
+        }
+
+        // OPTIONAL EVENT IMAGE
+        // Existing category-themed CSS visuals remain the fallback.
+        if (event.image_url && visual) {
+
+            visual.style.backgroundImage =
+                `url("${event.image_url.replace(/["\\]/g, "")}")`;
+
+            visual.style.backgroundSize = "cover";
+            visual.style.backgroundPosition = "center";
+
+        }
+
+        return card;
+
+    }
+
+
+    // APPLY CATEGORY FILTER
+    function applyEventFilter() {
+
+        const cards = eventsGrid.querySelectorAll(".event-card");
+
+        let visibleCount = 0;
+
+        cards.forEach(card => {
+
+            const matchesCategory =
+                selectedCategory === "all" ||
+                card.dataset.category === selectedCategory;
+
+            card.hidden = !matchesCategory;
+
+            if (matchesCategory) {
+                visibleCount++;
+            }
+
+        });
+
+        if (noEventsMessage) {
+
+            noEventsMessage.hidden = visibleCount !== 0;
+
+            if (visibleCount === 0) {
+                noEventsMessage.textContent =
+                    "No upcoming events found in this category.";
+            }
+
+        }
+
+    }
+
+
+    // CATEGORY FILTER BUTTONS
+    filterButtons.forEach(button => {
 
         button.addEventListener("click", () => {
 
-            const selectedCategory = button.dataset.filter;
+            selectedCategory = button.dataset.filter || "all";
 
-            filterButtons.forEach((filterButton) => {
+            filterButtons.forEach(filterButton => {
 
                 const isActive = filterButton === button;
 
@@ -139,64 +473,93 @@ document.addEventListener("DOMContentLoaded", () => {
 
             });
 
-            let visibleCount = 0;
+            applyEventFilter();
 
-            eventCards.forEach((card) => {
+        });
 
-                const matchesCategory =
-                    selectedCategory === "all" ||
-                    card.dataset.category === selectedCategory;
+    });
 
-                card.hidden = !matchesCategory;
 
-                if (matchesCategory) {
-                    visibleCount++;
-                }
+    // LOAD UPCOMING EVENTS FROM BACKEND
+    async function loadUpcomingEvents() {
+
+        try {
+
+            if (!API_BASE) {
+                throw new Error("API base URL is not configured.");
+            }
+
+            noEventsMessage.hidden = false;
+
+            noEventsMessage.textContent = "Loading upcoming events...";
+
+            const response = await fetch(
+                `${API_BASE}/events/upcoming`
+            );
+
+            if (!response.ok) {
+                throw new Error("Unable to retrieve upcoming events.");
+            }
+
+            const result = await response.json();
+
+            if (
+                !result.success ||
+                !Array.isArray(result.events)
+            ) {
+                throw new Error("Invalid events response from server.");
+            }
+
+            allEvents = result.events;
+
+            // Show only the first four upcoming events on homepage.
+            const homepageEvents = allEvents.slice(0, 4);
+
+            eventsGrid.replaceChildren();
+
+            if (homepageEvents.length === 0) {
+
+                noEventsMessage.hidden = false;
+
+                noEventsMessage.textContent =
+                    "No upcoming events available right now. Please check back later.";
+
+                return;
+
+            }
+
+            homepageEvents.forEach(event => {
+
+                const card = createEventCard(event);
+
+                eventsGrid.appendChild(card);
 
             });
 
-            if (noEventsMessage) {
-                noEventsMessage.hidden = visibleCount !== 0;
-            }
+            // Apply currently selected filter.
+            applyEventFilter();
 
-        });
+        } catch (error) {
 
-    });
+            console.error("Upcoming events loading error:", error);
+
+            eventsGrid.replaceChildren();
+
+            noEventsMessage.hidden = false;
+
+            noEventsMessage.textContent =
+                "Unable to load upcoming events. Please try again later.";
+
+        }
+
+    }
 
 
-    // EXPAND OR COLLAPSE EVENT DETAILS
-    section.querySelectorAll(".details-btn").forEach((button) => {
-
-        button.addEventListener("click", () => {
-
-            const card = button.closest(".event-card");
-
-            if (!card) return;
-
-            const details = card.querySelector(".event-extra");
-            const label = button.querySelector(".details-label");
-
-            if (!details || !label) return;
-
-            const isExpanded =
-                button.getAttribute("aria-expanded") === "true";
-
-            details.hidden = isExpanded;
-
-            button.setAttribute(
-                "aria-expanded",
-                String(!isExpanded)
-            );
-
-            label.textContent = isExpanded
-                ? "View Details"
-                : "Hide Details";
-
-        });
-
-    });
+    // LOAD EVENTS WHEN HOMEPAGE OPENS
+    loadUpcomingEvents();
 
 });
+
 
 
 /* =========================================
@@ -546,124 +909,3 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 
-/* =========================================
-   6. STUDENT ACCOUNT / LOGIN STATUS
-========================================= */
-
-document.addEventListener("DOMContentLoaded", () => {
-
-    const mobileMenu = document.getElementById("mobileMenu");
-
-    if (!mobileMenu) return;
-
-    // READ SAVED AUTHENTICATION DETAILS
-    const token =
-        localStorage.getItem("cemsToken") ||
-        sessionStorage.getItem("cemsToken");
-
-    const userData =
-        localStorage.getItem("cemsUser") ||
-        sessionStorage.getItem("cemsUser");
-
-    let user = null;
-
-    try {
-
-        user = userData ? JSON.parse(userData) : null;
-
-    } catch (error) {
-
-        console.error("Invalid saved user data:", error);
-
-    }
-
-    const accountLinks = mobileMenu.querySelector(".account-links");
-
-    // USE EXISTING ACCOUNT-LINKS SECTION, OR CREATE ONE
-    const accountSection = accountLinks || document.createElement("div");
-
-    if (!accountLinks) {
-
-        accountSection.className = "account-links";
-
-        mobileMenu.appendChild(accountSection);
-
-    }
-
-    // PRESERVE EXISTING LOGIN PAGE URL
-    const existingLoginLink = accountSection.querySelector("a");
-
-    const loginURL = existingLoginLink
-        ? existingLoginLink.getAttribute("href")
-        : "login.html";
-
-    accountSection.replaceChildren();
-
-    if (token && user) {
-
-        // STUDENT'S NAME
-        const welcome = document.createElement("p");
-
-        welcome.className = "account-welcome";
-
-        welcome.textContent =
-            `Welcome, ${user.full_name || "Student"}!`;
-
-        accountSection.appendChild(welcome);
-
-
-        // MY CERTIFICATES LINK (STUDENTS ONLY)
-        if ((user.role || "").toLowerCase() === "student") {
-
-            const certificatesLink = document.createElement("a");
-
-            certificatesLink.href = "my-certificates.html";
-
-            certificatesLink.textContent = "My Certificates";
-
-            certificatesLink.className = "menu-cta";
-
-            accountSection.appendChild(certificatesLink);
-
-        }
-
-
-        // LOGOUT BUTTON
-        const logoutButton = document.createElement("button");
-
-        logoutButton.type = "button";
-
-        logoutButton.className = "menu-cta";
-
-        logoutButton.textContent = "Logout";
-
-        logoutButton.addEventListener("click", () => {
-
-            localStorage.removeItem("cemsToken");
-            localStorage.removeItem("cemsUser");
-
-            sessionStorage.removeItem("cemsToken");
-            sessionStorage.removeItem("cemsUser");
-
-            window.location.reload();
-
-        });
-
-        accountSection.appendChild(logoutButton);
-
-    } else {
-
-        // LOGIN LINK FOR VISITORS
-        const loginLink = document.createElement("a");
-
-        loginLink.href = loginURL;
-
-        loginLink.textContent = "Login";
-
-        loginLink.className = "menu-cta";
-
-        accountSection.appendChild(loginLink);
-
-    }
-
-});

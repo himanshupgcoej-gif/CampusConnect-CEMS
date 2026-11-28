@@ -394,7 +394,24 @@ document.addEventListener("DOMContentLoaded", () => {
                     "success"
                 );
 
-                window.location.replace(dashboardURL);
+                // Check whether the student was redirected here
+                // while trying to register for an event.
+
+                const params = new URLSearchParams(window.location.search);
+
+                const eventId = params.get("event");
+
+                if (eventId && role === "Student") {
+
+                    window.location.replace(
+                        `event.html?register_event=${encodeURIComponent(eventId)}`
+                    );
+
+                } else {
+
+                    window.location.replace(dashboardURL);
+
+                }
 
             } catch (error) {
 

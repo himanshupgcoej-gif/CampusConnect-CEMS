@@ -2596,3 +2596,145 @@ button {
         border-radius: 5px !important;
     }
 }
+
+
+
+/* =========================================
+   HOMEPAGE - MOBILE LOGOUT BUTTON
+   CampusConnect Purple Theme
+========================================= */
+
+.account-links .mobile-logout {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 13px 18px;
+    margin-top: 10px;
+
+    color: #ef4444;
+    background: rgba(239, 68, 68, 0.08);
+    border: 1px solid rgba(239, 68, 68, 0.25);
+    border-radius: 12px;
+
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.account-links .mobile-logout:hover {
+    color: #ffffff;
+    background: #dc2626;
+    border-color: #dc2626;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(220, 38, 38, 0.18);
+}
+
+.account-links .mobile-logout:active {
+    transform: translateY(0);
+}
+
+.account-links .mobile-logout:focus-visible {
+    outline: 3px solid rgba(239, 68, 68, 0.3);
+    outline-offset: 3px;
+}
+.account-links button.mobile-logout {
+    text-decoration: none;
+    appearance: none;
+}
+
+
+/* =========================================
+   HOMEPAGE DESKTOP - LOGOUT BUTTON
+   CampusConnect Theme
+========================================= */
+
+.desktop-nav .nav-logout {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 10px 18px;
+    margin-left: 8px;
+
+    color: #ef4444 !important;
+    background: rgba(239, 68, 68, 0.08) !important;
+    border: 1px solid rgba(239, 68, 68, 0.25) !important;
+    border-radius: 10px;
+
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.desktop-nav .nav-logout:hover {
+    color: #ffffff !important;
+    background: #dc2626 !important;
+    border-color: #dc2626 !important;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(220, 38, 38, 0.2);
+}
+
+.desktop-nav .nav-logout:active {
+    transform: translateY(0);
+}
+
+.desktop-nav .nav-logout:focus-visible {
+    outline: 3px solid rgba(239, 68, 68, 0.3);
+    outline-offset: 3px;
+}
+
+/* Keep hidden buttons hidden */
+.desktop-nav .nav-logout[hidden] {
+    display: none !important;
+}
+
+/* =====================================
+   HOME PAGE - DASHBOARD BUTTON
+===================================== */
+
+.desktop-nav #headerDashboard,
+#headerDashboard.nav-dashboard {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 18px;
+    margin-left: 8px;
+
+    color: #ffffff !important;
+    background: linear-gradient(135deg, #8b5cf6, #6d45d8) !important;
+
+    border: 1px solid transparent !important;
+    border-radius: 10px;
+
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none !important;
+
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.desktop-nav #headerDashboard:hover,
+#headerDashboard.nav-dashboard:hover {
+    color: #ffffff !important;
+    background: linear-gradient(135deg, #7c3aed, #5b35c5) !important;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(139, 92, 246, 0.25);
+}
+
+.desktop-nav #headerDashboard:active {
+    transform: translateY(0);
+}
+
+.desktop-nav #headerDashboard[hidden] {
+    display: none !important;
+}
