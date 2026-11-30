@@ -11,6 +11,7 @@ from routes.registrations import registrations_bp
 from routes.certificates import certificates_bp
 from routes.admin import admin_bp
 from routes.feedback import feedback_bp
+from routes.contact import contact_bp
 
 
 # =====================================================
@@ -82,6 +83,7 @@ app.register_blueprint(registrations_bp)
 app.register_blueprint(certificates_bp)
 app.register_blueprint(admin_bp)
 app.register_blueprint(feedback_bp)
+app.register_blueprint(contact_bp)
 
 
 # =====================================================

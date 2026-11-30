@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -12,6 +13,22 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="assets/css/contact.css">
+
+    <!-- Cloudflare Turnstile Callback -->
+    <script>
+        window.onTurnstileLoad = function () {
+            document.dispatchEvent(new Event("turnstile-ready"));
+        };
+    </script>
+
+    <!-- Cloudflare Turnstile API -->
+    <script
+        src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstileLoad&render=explicit"
+        async
+        defer>
+    </script>
+
+    <!-- Project Scripts -->
     <script src="assets/js/config.js" defer></script>
     <script src="assets/js/auth-header.js" defer></script>
     <script src="assets/js/contact.js" defer></script>
@@ -327,8 +344,14 @@
                     </div>
 
 
+                    <!-- CLOUDFLARE TURNSTILE CAPTCHA -->
+                    <div class="captcha-container">
+                        <div id="contact-captcha"></div>
+                    </div>
+
+
                     <button type="submit" class="btn btn-primary submit-btn" id="submitBtn">
-                        Validate Message <span>↗</span>
+                        Send Message <span>↗</span>
                     </button>
 
                     <p class="form-disclaimer">
