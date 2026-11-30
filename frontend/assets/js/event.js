@@ -1,3 +1,4 @@
+
 /* =========================================
    CAMPUSCONNECT - EXPLORE EVENTS
    Dynamic events from Flask API
@@ -668,6 +669,7 @@ async function handlePendingEventRegistration() {
 
 /* =========================================
    9. CREATE EVENT CARD
+   Entire card is clickable
 ========================================= */
 
 function createEventCard(event) {
@@ -687,7 +689,11 @@ function createEventCard(event) {
         : "";
 
     return `
-        <article class="event-card">
+        <article
+            class="event-card"
+            data-event-card="${event.id}"
+            tabindex="0"
+            aria-label="View details for ${escapeHTML(event.title)}">
 
             <div class="event-visual ${escapeHTML(event.category)}" ${imageStyle}>
 
@@ -1670,13 +1676,22 @@ viewToggle.addEventListener("click", () => {
 });
 
 
-// Event card actions
+/* =========================================
+   24A. ENTIRE EVENT CARD CLICKABLE
+========================================= */
 
 document.addEventListener("click", event => {
 
+    // Find clicked elements.
     const saveButton = event.target.closest("[data-save]");
 
     const detailsButton = event.target.closest("[data-details]");
+
+    const eventCard = event.target.closest("[data-event-card]");
+
+
+    // 1. SAVE BUTTON
+    // Save event without opening the modal.
 
     if (saveButton) {
 
@@ -1685,10 +1700,49 @@ document.addEventListener("click", event => {
         return;
     }
 
+
+    // 2. VIEW DETAILS BUTTON
+    // Open event details modal.
+
     if (detailsButton) {
 
         openEventModal(Number(detailsButton.dataset.details));
+
+        return;
     }
+
+
+    // 3. ENTIRE EVENT CARD
+    // Clicking anywhere else on the card opens details.
+
+    if (eventCard) {
+
+        // Do not open the modal when clicking other interactive elements.
+        if (event.target.closest("a, input, select, textarea, label")) {
+            return;
+        }
+
+        openEventModal(Number(eventCard.dataset.eventCard));
+    }
+
+});
+
+
+// Keyboard accessibility for event cards.
+
+document.addEventListener("keydown", event => {
+
+    const eventCard = event.target.closest("[data-event-card]");
+
+    if (!eventCard || event.target !== eventCard) return;
+
+    if (event.key === "Enter" || event.key === " ") {
+
+        event.preventDefault();
+
+        openEventModal(Number(eventCard.dataset.eventCard));
+    }
+
 });
 
 

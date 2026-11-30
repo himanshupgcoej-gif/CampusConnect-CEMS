@@ -2086,3 +2086,24 @@ select:focus-visible {
 .desktop-nav .nav-dashboard {
     margin-left: 8px;
 }
+
+.filters-panel[hidden] {
+    display: none !important;
+}
+
+.filters-panel:not([hidden]) {
+    display: block;
+    animation: filterSlideDown 0.25s ease;
+}
+
+@keyframes filterSlideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
