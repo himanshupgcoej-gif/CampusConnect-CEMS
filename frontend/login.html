@@ -1,6 +1,7 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,9 +10,26 @@
     <meta name="description" content="Login or register to explore college events and campus activities.">
 
     <link rel="stylesheet" href="assets/css/login.css">
+
+    <!-- Cloudflare Turnstile callback -->
+    <script>
+        window.onTurnstileLoad = function () {
+            document.dispatchEvent(new Event("turnstile-ready"));
+        };
+    </script>
+
+    <!-- Cloudflare Turnstile API -->
+    <script
+        src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstileLoad&render=explicit"
+        async
+        defer>
+    </script>
+
+    <!-- CampusConnect scripts -->
     <script src="assets/js/config.js" defer></script>
     <script src="assets/js/login.js" defer></script>
 </head>
+
 <body>
 
     <div class="background-glow glow-one"></div>
@@ -46,34 +64,20 @@
 
             <div class="auth-tabs" role="tablist" aria-label="Account options">
 
-                <button
-                    type="button"
-                    class="auth-tab active"
-                    id="login-tab"
-                    role="tab"
-                    aria-selected="true"
-                    aria-controls="login-panel">
+                <button type="button" class="auth-tab active" id="login-tab"
+                    role="tab" aria-selected="true" aria-controls="login-panel">
                     Login
                 </button>
 
-                <button
-                    type="button"
-                    class="auth-tab"
-                    id="register-tab"
-                    role="tab"
-                    aria-selected="false"
-                    aria-controls="register-panel">
+                <button type="button" class="auth-tab" id="register-tab"
+                    role="tab" aria-selected="false" aria-controls="register-panel">
                     Register
                 </button>
 
             </div>
 
-            <div
-                class="form-message"
-                id="form-message"
-                role="status"
-                aria-live="polite"
-                hidden>
+            <div class="form-message" id="form-message"
+                role="status" aria-live="polite" hidden>
             </div>
 
             <!-- LOGIN FORM -->
@@ -82,13 +86,8 @@
                 <div class="form-group">
                     <label for="login-email">Email id</label>
 
-                    <input
-                        type="email"
-                        id="login-email"
-                        name="email"
-                        placeholder="you@example.com"
-                        autocomplete="email"
-                        required>
+                    <input type="email" id="login-email" name="email"
+                        placeholder="you@example.com" autocomplete="email" required>
 
                     <small class="field-error" id="login-email-error"></small>
                 </div>
@@ -97,29 +96,19 @@
                     <div class="label-row">
                         <label for="login-password">Password</label>
 
-                        <button
-                            type="button"
-                            class="text-button"
-                            id="forgot-password">
+                        <button type="button" class="text-button" id="forgot-password">
                             Forgot password?
                         </button>
                     </div>
 
                     <div class="password-wrapper">
-                        <input
-                            type="password"
-                            id="login-password"
-                            name="password"
+                        <input type="password" id="login-password" name="password"
                             placeholder="Enter your password"
-                            autocomplete="current-password"
-                            required>
+                            autocomplete="current-password" required>
 
-                        <button
-                            type="button"
-                            class="password-toggle"
+                        <button type="button" class="password-toggle"
                             data-target="login-password"
-                            aria-label="Show password"
-                            aria-pressed="false">
+                            aria-label="Show password" aria-pressed="false">
                             Show
                         </button>
                     </div>
@@ -131,6 +120,11 @@
                     <input type="checkbox" id="remember-me" name="remember">
                     <span>Remember me</span>
                 </label>
+
+                <!-- LOGIN CAPTCHA -->
+                <div class="captcha-container">
+                    <div id="login-captcha"></div>
+                </div>
 
                 <button type="submit" class="primary-button">
                     Login to Your Account <span aria-hidden="true">&rarr;</span>
@@ -151,35 +145,51 @@
 
                 <!-- ACCOUNT TYPE -->
                 <div class="form-group">
-                    <label for="register-account-type">Register As</label>
 
-                    <select
-                        id="register-account-type"
-                        name="accountType"
-                        required>
+                    <label>Register As</label>
 
-                        <option value="Student" selected>Student</option>
-                        <option value="Organizer">Event Organizer</option>
+                    <div class="role-selection">
 
-                    </select>
+                        <label class="role-option">
+                            <input type="radio" id="register-student"
+                                name="accountType" value="Student" checked required>
+
+                            <span class="role-card">
+                                <span class="role-icon">&#127891;</span>
+                                <span class="role-title">Student</span>
+                                <span class="role-description">
+                                    Explore and participate in campus events.
+                                </span>
+                            </span>
+                        </label>
+
+                        <label class="role-option">
+                            <input type="radio" id="register-organizer"
+                                name="accountType" value="Organizer" required>
+
+                            <span class="role-card">
+                                <span class="role-icon">&#127970;</span>
+                                <span class="role-title">Event Organizer</span>
+                                <span class="role-description">
+                                    Create and manage college events.
+                                </span>
+                            </span>
+                        </label>
+
+                    </div>
 
                     <small class="field-error" id="register-account-type-error"></small>
+
                 </div>
 
 
                 <!-- COMMON FIELDS -->
-
                 <div class="form-group">
                     <label for="register-name">Full Name</label>
 
-                    <input
-                        type="text"
-                        id="register-name"
-                        name="name"
-                        placeholder="Enter your full name"
-                        autocomplete="name"
-                        minlength="2"
-                        required>
+                    <input type="text" id="register-name" name="name"
+                        placeholder="Enter your full name" autocomplete="name"
+                        minlength="2" required>
 
                     <small class="field-error" id="register-name-error"></small>
                 </div>
@@ -188,33 +198,22 @@
                 <div class="form-group">
                     <label for="register-email">Email id</label>
 
-                    <input
-                        type="email"
-                        id="register-email"
-                        name="email"
-                        placeholder="you@example.com"
-                        autocomplete="email"
-                        required>
+                    <input type="email" id="register-email" name="email"
+                        placeholder="you@example.com" autocomplete="email" required>
 
                     <small class="field-error" id="register-email-error"></small>
                 </div>
 
 
                 <!-- STUDENT-ONLY FIELDS -->
-
                 <div id="student-fields">
 
                     <div class="form-group">
                         <label for="register-student-id">PRN</label>
 
-                        <input
-                            type="text"
-                            id="register-student-id"
-                            name="studentId"
-                            placeholder="Enter your PRN"
-                            autocomplete="off"
-                            maxlength="30"
-                            required>
+                        <input type="text" id="register-student-id"
+                            name="studentId" placeholder="Enter your PRN"
+                            autocomplete="off" maxlength="30" required>
 
                         <small class="field-error" id="register-student-id-error"></small>
                     </div>
@@ -223,10 +222,7 @@
                     <div class="form-group">
                         <label for="register-department">Department</label>
 
-                        <select
-                            id="register-department"
-                            name="department"
-                            required>
+                        <select id="register-department" name="department" required>
 
                             <option value="">Select your department</option>
                             <option value="Computer Engineering">Computer Engineering</option>
@@ -234,7 +230,9 @@
                             <option value="Electrical Engineering">Electrical Engineering</option>
                             <option value="Mechanical Engineering">Mechanical Engineering</option>
                             <option value="Civil Engineering">Civil Engineering</option>
-                            <option value="Electronics and Telecommunication Engineering">Electronics and Telecommunication Engineering</option>
+                            <option value="Electronics and Telecommunication Engineering">
+                                Electronics and Telecommunication Engineering
+                            </option>
                             <option value="Other">Other</option>
 
                         </select>
@@ -246,60 +244,48 @@
 
 
                 <!-- ORGANIZER-ONLY FIELDS -->
-
                 <div id="organizer-fields" hidden>
 
                     <div class="form-group">
                         <label for="register-organization-name">Organization Name</label>
 
-                        <input
-                            type="text"
-                            id="register-organization-name"
+                        <input type="text" id="register-organization-name"
                             name="organizationName"
                             placeholder="Enter club or organization name"
                             maxlength="150">
 
-                        <small class="field-error" id="register-organization-name-error"></small>
+                        <small class="field-error"
+                            id="register-organization-name-error"></small>
                     </div>
 
 
                     <div class="form-group">
                         <label for="register-designation">Designation</label>
 
-                        <input
-                            type="text"
-                            id="register-designation"
+                        <input type="text" id="register-designation"
                             name="designation"
                             placeholder="e.g. Club President, Event Coordinator"
                             maxlength="100">
 
-                        <small class="field-error" id="register-designation-error"></small>
+                        <small class="field-error"
+                            id="register-designation-error"></small>
                     </div>
 
                 </div>
 
 
                 <!-- PASSWORD -->
-
                 <div class="form-group">
                     <label for="register-password">Create Password</label>
 
                     <div class="password-wrapper">
-                        <input
-                            type="password"
-                            id="register-password"
-                            name="password"
-                            placeholder="At least 8 characters"
-                            autocomplete="new-password"
-                            minlength="8"
-                            required>
+                        <input type="password" id="register-password"
+                            name="password" placeholder="At least 8 characters"
+                            autocomplete="new-password" minlength="8" required>
 
-                        <button
-                            type="button"
-                            class="password-toggle"
+                        <button type="button" class="password-toggle"
                             data-target="register-password"
-                            aria-label="Show password"
-                            aria-pressed="false">
+                            aria-label="Show password" aria-pressed="false">
                             Show
                         </button>
                     </div>
@@ -316,30 +302,24 @@
                     <label for="register-confirm-password">Confirm Password</label>
 
                     <div class="password-wrapper">
-                        <input
-                            type="password"
-                            id="register-confirm-password"
+                        <input type="password" id="register-confirm-password"
                             name="confirmPassword"
                             placeholder="Re-enter your password"
-                            autocomplete="new-password"
-                            required>
+                            autocomplete="new-password" required>
 
-                        <button
-                            type="button"
-                            class="password-toggle"
+                        <button type="button" class="password-toggle"
                             data-target="register-confirm-password"
-                            aria-label="Show password"
-                            aria-pressed="false">
+                            aria-label="Show password" aria-pressed="false">
                             Show
                         </button>
                     </div>
 
-                    <small class="field-error" id="register-confirm-password-error"></small>
+                    <small class="field-error"
+                        id="register-confirm-password-error"></small>
                 </div>
 
 
                 <!-- TERMS -->
-
                 <label class="remember-option terms-option">
                     <input type="checkbox" id="accept-terms" required>
 
@@ -352,6 +332,12 @@
                 </label>
 
                 <small class="field-error" id="terms-error"></small>
+
+
+                <!-- REGISTRATION CAPTCHA -->
+                <div class="captcha-container">
+                    <div id="register-captcha"></div>
+                </div>
 
 
                 <button type="submit" class="primary-button" id="register-submit-button">
@@ -384,4 +370,5 @@
     </main>
 
 </body>
+
 </html>

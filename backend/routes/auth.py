@@ -6,6 +6,12 @@ from functools import wraps
 
 import psycopg2
 import re
+import os
+import json
+
+from urllib.parse import urlencode
+from urllib.request import Request as URLRequest, urlopen
+from urllib.error import URLError
 
 from database import get_connection
 
@@ -20,6 +26,113 @@ TOKEN_SALT = "cems-auth-token"
 TOKEN_MAX_AGE = 86400  # 24 hours
 
 ALLOWED_ROLES = ("Student", "Organizer", "Admin")
+
+TURNSTILE_VERIFY_URL = (
+    "https://challenges.cloudflare.com/turnstile/v0/siteverify"
+)
+
+
+# =====================================================
+# CLOUDFLARE TURNSTILE CAPTCHA VERIFICATION
+# =====================================================
+
+def verify_turnstile(data):
+
+    secret_key = os.getenv("TURNSTILE_SECRET_KEY")
+
+    if not secret_key:
+        current_app.logger.error(
+            "TURNSTILE_SECRET_KEY is not configured."
+        )
+
+        return False, (jsonify({
+            "success": False,
+            "message": "CAPTCHA verification is currently unavailable."
+        }), 503)
+
+    token = (
+        data.get("captcha_token")
+        or data.get("cf-turnstile-response")
+    )
+
+    if not isinstance(token, str) or not token.strip():
+        return False, (jsonify({
+            "success": False,
+            "message": "Please complete the CAPTCHA verification."
+        }), 400)
+
+    token = token.strip()
+
+    if len(token) > 2048:
+        return False, (jsonify({
+            "success": False,
+            "message": "Invalid CAPTCHA token."
+        }), 400)
+
+    payload = urlencode({
+        "secret": secret_key,
+        "response": token
+    }).encode("utf-8")
+
+    captcha_request = URLRequest(
+        TURNSTILE_VERIFY_URL,
+        data=payload,
+        headers={
+            "Content-Type": "application/x-www-form-urlencoded"
+        },
+        method="POST"
+    )
+
+    try:
+
+        with urlopen(captcha_request, timeout=10) as response:
+            result = json.loads(
+                response.read().decode("utf-8")
+            )
+
+        if (
+            isinstance(result, dict)
+            and result.get("success") is True
+        ):
+            return True, None
+
+        error_codes = (
+            result.get("error-codes", [])
+            if isinstance(result, dict)
+            else []
+        )
+
+        current_app.logger.warning(
+            "Turnstile verification failed: %s",
+            error_codes
+        )
+
+        return False, (jsonify({
+            "success": False,
+            "message": (
+                "CAPTCHA verification failed or expired. "
+                "Please try again."
+            )
+        }), 400)
+
+    except (
+        URLError,
+        TimeoutError,
+        OSError,
+        ValueError
+    ) as e:
+
+        current_app.logger.error(
+            "Turnstile verification service error: %s", e
+        )
+
+        return False, (jsonify({
+            "success": False,
+            "message": (
+                "Unable to verify CAPTCHA right now. "
+                "Please try again."
+            )
+        }), 503)
 
 
 # =====================================================
@@ -200,7 +313,6 @@ def auth_required(func):
             role = user[3]
             approval_status = user[5] or "Approved"
 
-            # Block unapproved Organizers.
             if role == "Organizer" and approval_status != "Approved":
 
                 return jsonify({
@@ -260,7 +372,9 @@ def role_required(*roles):
 
                 return jsonify({
                     "success": False,
-                    "message": "You do not have permission to access this resource."
+                    "message": (
+                        "You do not have permission to access this resource."
+                    )
                 }), 403
 
             return func(*args, **kwargs)
@@ -286,6 +400,12 @@ def register():
             "message": "Please provide valid JSON data."
         }), 400
 
+    # Verify CAPTCHA before processing registration.
+    captcha_valid, captcha_error = verify_turnstile(data)
+
+    if not captcha_valid:
+        return captcha_error
+
     full_name = data.get("full_name")
     email = data.get("email")
     password = data.get("password")
@@ -293,7 +413,6 @@ def register():
     department = data.get("department")
     phone = data.get("phone")
 
-    # Validate full name.
     error = validate_name(full_name)
 
     if error:
@@ -302,7 +421,6 @@ def register():
             "message": error
         }), 400
 
-    # Validate email.
     error = validate_email(email)
 
     if error:
@@ -311,7 +429,6 @@ def register():
             "message": error
         }), 400
 
-    # Validate password.
     error = validate_password(password)
 
     if error:
@@ -320,7 +437,6 @@ def register():
             "message": error
         }), 400
 
-    # Validate PRN.
     if not isinstance(prn, str):
         return jsonify({
             "success": False,
@@ -335,7 +451,6 @@ def register():
             "message": "Please enter a valid PRN."
         }), 400
 
-    # Validate department.
     error = validate_name(
         department,
         "Department",
@@ -445,7 +560,9 @@ def register():
 
         return jsonify({
             "success": False,
-            "message": "Student registration failed due to a database error."
+            "message": (
+                "Student registration failed due to a database error."
+            )
         }), 500
 
     finally:
@@ -468,6 +585,12 @@ def organizer_register():
             "message": "Please provide valid JSON data."
         }), 400
 
+    # Verify CAPTCHA before processing registration.
+    captcha_valid, captcha_error = verify_turnstile(data)
+
+    if not captcha_valid:
+        return captcha_error
+
     full_name = data.get("full_name")
     email = data.get("email")
     password = data.get("password")
@@ -475,7 +598,6 @@ def organizer_register():
     designation = data.get("designation")
     phone = data.get("phone")
 
-    # Validate full name.
     error = validate_name(full_name)
 
     if error:
@@ -484,7 +606,6 @@ def organizer_register():
             "message": error
         }), 400
 
-    # Validate email.
     error = validate_email(email)
 
     if error:
@@ -493,7 +614,6 @@ def organizer_register():
             "message": error
         }), 400
 
-    # Validate password.
     error = validate_password(password)
 
     if error:
@@ -502,7 +622,6 @@ def organizer_register():
             "message": error
         }), 400
 
-    # Validate organization name.
     error = validate_name(
         organization_name,
         "Organization name",
@@ -515,7 +634,6 @@ def organizer_register():
             "message": error
         }), 400
 
-    # Validate designation.
     error = validate_name(
         designation,
         "Designation",
@@ -586,9 +704,6 @@ def organizer_register():
 
         conn.commit()
 
-        # Do not issue a login token.
-        # Organizer must wait for Admin approval.
-
         return jsonify({
 
             "success": True,
@@ -627,7 +742,9 @@ def organizer_register():
 
         return jsonify({
             "success": False,
-            "message": "Organizer registration failed due to a database error."
+            "message": (
+                "Organizer registration failed due to a database error."
+            )
         }), 500
 
     finally:
@@ -649,6 +766,12 @@ def login():
             "success": False,
             "message": "Please provide valid JSON data."
         }), 400
+
+    # Verify CAPTCHA before processing login.
+    captcha_valid, captcha_error = verify_turnstile(data)
+
+    if not captcha_valid:
+        return captcha_error
 
     email = data.get("email")
     password = data.get("password")
@@ -707,7 +830,9 @@ def login():
         if not user[5]:
             return jsonify({
                 "success": False,
-                "message": "Your account is inactive. Contact administrator."
+                "message": (
+                    "Your account is inactive. Contact administrator."
+                )
             }), 403
 
         if user[4] not in ALLOWED_ROLES:
@@ -724,7 +849,6 @@ def login():
 
         approval_status = user[6] or "Approved"
 
-        # Enforce Organizer approval.
         if user[4] == "Organizer" and approval_status != "Approved":
 
             if approval_status == "Pending":

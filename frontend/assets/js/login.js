@@ -7,6 +7,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const API_BASE_URL = window.CEMS_API_BASE_URL;
 
+    const TURNSTILE_SITE_KEY = "0x4AAAAAAGZqB9M5n-HebOuY";
+
     const DASHBOARD_URLS = {
         Student: "student-dashboard.html",
         Organizer: "organizer-dashboard.html",
@@ -31,7 +33,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const forgotPassword = document.getElementById("forgot-password");
 
-    const accountType = document.getElementById("register-account-type");
+    const accountTypeRadios = document.querySelectorAll(
+        'input[name="accountType"]'
+    );
 
     const studentFields = document.getElementById("student-fields");
     const organizerFields = document.getElementById("organizer-fields");
@@ -41,6 +45,115 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const organizationName = document.getElementById("register-organization-name");
     const designation = document.getElementById("register-designation");
+
+
+    // ==========================================
+    // TURNSTILE CAPTCHA
+    // ==========================================
+
+    let loginCaptchaWidgetId = null;
+    let registerCaptchaWidgetId = null;
+
+    function initializeVisibleCaptcha() {
+
+        if (!window.turnstile) {
+            return;
+        }
+
+        // LOGIN CAPTCHA
+        if (
+            loginForm &&
+            !loginForm.hidden
+        ) {
+
+            if (loginCaptchaWidgetId === null) {
+
+                const container = document.getElementById("login-captcha");
+
+                if (container) {
+
+                    loginCaptchaWidgetId = window.turnstile.render(
+                        container,
+                        {
+                            sitekey: TURNSTILE_SITE_KEY,
+                            theme: "light"
+                        }
+                    );
+
+                }
+
+            } else {
+
+                window.turnstile.reset(loginCaptchaWidgetId);
+
+            }
+
+        }
+
+
+        // REGISTRATION CAPTCHA
+        if (
+            registerForm &&
+            !registerForm.hidden
+        ) {
+
+            if (registerCaptchaWidgetId === null) {
+
+                const container = document.getElementById("register-captcha");
+
+                if (container) {
+
+                    registerCaptchaWidgetId = window.turnstile.render(
+                        container,
+                        {
+                            sitekey: TURNSTILE_SITE_KEY,
+                            theme: "light"
+                        }
+                    );
+
+                }
+
+            } else {
+
+                window.turnstile.reset(registerCaptchaWidgetId);
+
+            }
+
+        }
+
+    }
+
+
+    function getCaptchaToken(widgetId) {
+
+        if (!window.turnstile || widgetId === null) {
+            return null;
+        }
+
+        return window.turnstile.getResponse(widgetId) || null;
+
+    }
+
+
+    function resetCaptcha(widgetId) {
+
+        if (window.turnstile && widgetId !== null) {
+            window.turnstile.reset(widgetId);
+        }
+
+    }
+
+
+    // Turnstile script loaded callback
+    document.addEventListener(
+        "turnstile-ready",
+        initializeVisibleCaptcha
+    );
+
+    // Handle case where Turnstile loaded before this script
+    if (window.turnstile) {
+        initializeVisibleCaptcha();
+    }
 
 
     // ==========================================
@@ -109,6 +222,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     // ==========================================
+    // FIELD ERROR FUNCTIONS
+    // ==========================================
+
+    function clearFieldErrors() {
+
+        document.querySelectorAll(".field-error").forEach(error => {
+            error.textContent = "";
+        });
+
+    }
+
+
+    // ==========================================
     // TAB SWITCHING
     // ==========================================
 
@@ -132,6 +258,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
         authSubtitle.textContent =
             "Login to continue exploring campus events.";
+
+        initializeVisibleCaptcha();
 
     }
 
@@ -158,6 +286,8 @@ document.addEventListener("DOMContentLoaded", () => {
             "Register to participate in college events.";
 
         updateAccountTypeFields();
+
+        initializeVisibleCaptcha();
 
     }
 
@@ -198,35 +328,34 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function updateAccountTypeFields() {
 
-        if (!accountType) return;
+        const selectedRole = document.querySelector(
+            'input[name="accountType"]:checked'
+        );
 
-        const selectedType = accountType.value;
+        if (!selectedRole) return;
+
+        const selectedType = selectedRole.value;
 
         const isStudent = selectedType === "Student";
 
         studentFields.hidden = !isStudent;
         organizerFields.hidden = isStudent;
 
-        // Student fields
         studentPRN.required = isStudent;
         department.required = isStudent;
 
-        // Organizer fields
         organizationName.required = !isStudent;
         designation.required = !isStudent;
-
-        clearMessage();
 
     }
 
 
-    if (accountType) {
+    accountTypeRadios.forEach(radio => {
 
-        accountType.addEventListener("change", () => {
+        radio.addEventListener("change", () => {
 
             updateAccountTypeFields();
 
-            // Clear fields and errors from the previously selected account type.
             if (studentPRN) studentPRN.value = "";
             if (department) department.value = "";
 
@@ -234,23 +363,11 @@ document.addEventListener("DOMContentLoaded", () => {
             if (designation) designation.value = "";
 
             clearFieldErrors();
+            clearMessage();
 
         });
 
-    }
-
-
-    // ==========================================
-    // FIELD ERROR FUNCTIONS
-    // ==========================================
-
-    function clearFieldErrors() {
-
-        document.querySelectorAll(".field-error").forEach(error => {
-            error.textContent = "";
-        });
-
-    }
+    });
 
 
     // ==========================================
@@ -308,12 +425,14 @@ document.addEventListener("DOMContentLoaded", () => {
             const rememberMe =
                 document.getElementById("remember-me").checked;
 
+
             if (!email || !password) {
 
                 showMessage("Please enter your email and password.");
                 return;
 
             }
+
 
             if (!API_BASE_URL) {
 
@@ -322,6 +441,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
             }
 
+
+            // CAPTCHA VALIDATION
+            const captchaToken = getCaptchaToken(loginCaptchaWidgetId);
+
+            if (!captchaToken) {
+
+                showMessage("Please complete the CAPTCHA verification.");
+                return;
+
+            }
+
+
             const submitButton =
                 loginForm.querySelector('button[type="submit"]');
 
@@ -329,6 +460,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             submitButton.disabled = true;
             submitButton.textContent = "Logging in...";
+
 
             try {
 
@@ -343,12 +475,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
                         body: JSON.stringify({
                             email,
-                            password
+                            password,
+                            captcha_token: captchaToken
                         })
                     }
                 );
 
+
                 const data = await readResponse(response);
+
 
                 if (!data.token || !data.user) {
 
@@ -358,9 +493,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 }
 
+
                 const role = data.user.role;
 
                 const dashboardURL = DASHBOARD_URLS[role];
+
 
                 if (!dashboardURL) {
 
@@ -370,14 +507,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 }
 
-                // Clear previous login information.
+
+                // Clear previous login information
                 localStorage.removeItem("cemsToken");
                 localStorage.removeItem("cemsUser");
 
                 sessionStorage.removeItem("cemsToken");
                 sessionStorage.removeItem("cemsUser");
 
-                // Save login information.
+
+                // Save login information
                 const storage = rememberMe
                     ? localStorage
                     : sessionStorage;
@@ -389,17 +528,18 @@ document.addEventListener("DOMContentLoaded", () => {
                     JSON.stringify(data.user)
                 );
 
+
                 showMessage(
                     "Login successful! Redirecting...",
                     "success"
                 );
 
-                // Check whether the student was redirected here
-                // while trying to register for an event.
 
+                // Check event registration redirect
                 const params = new URLSearchParams(window.location.search);
 
                 const eventId = params.get("event");
+
 
                 if (eventId && role === "Student") {
 
@@ -413,9 +553,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 }
 
+
             } catch (error) {
 
                 showMessage(error.message, "error");
+
+            } finally {
+
+                resetCaptcha(loginCaptchaWidgetId);
 
                 submitButton.disabled = false;
                 submitButton.textContent = originalButtonText;
@@ -440,8 +585,25 @@ document.addEventListener("DOMContentLoaded", () => {
             clearMessage();
             clearFieldErrors();
 
-            const selectedType = accountType.value;
 
+            // Get selected role
+            const selectedRole = document.querySelector(
+                'input[name="accountType"]:checked'
+            );
+
+
+            if (!selectedRole) {
+
+                showMessage("Please select an account type.");
+                return;
+
+            }
+
+
+            const selectedType = selectedRole.value;
+
+
+            // Common information
             const fullName =
                 document.getElementById("register-name").value.trim();
 
@@ -458,13 +620,13 @@ document.addEventListener("DOMContentLoaded", () => {
                 document.getElementById("accept-terms").checked;
 
 
-            // Student information.
+            // Student information
             const prn = studentPRN.value.trim();
 
             const studentDepartment = department.value;
 
 
-            // Organizer information.
+            // Organizer information
             const organization = organizationName.value.trim();
 
             const organizerDesignation = designation.value.trim();
@@ -481,6 +643,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             }
 
+
             if (password.length < 8) {
 
                 showMessage(
@@ -491,12 +654,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
             }
 
+
             if (password !== confirmPassword) {
 
                 showMessage("Passwords do not match.");
                 return;
 
             }
+
 
             if (!acceptTerms) {
 
@@ -556,11 +721,26 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
             // ======================================
+            // CAPTCHA VALIDATION
+            // ======================================
+
+            const captchaToken = getCaptchaToken(registerCaptchaWidgetId);
+
+            if (!captchaToken) {
+
+                showMessage("Please complete the CAPTCHA verification.");
+                return;
+
+            }
+
+
+            // ======================================
             // PREPARE REGISTRATION REQUEST
             // ======================================
 
             let endpoint;
             let requestBody;
+
 
             if (selectedType === "Student") {
 
@@ -571,7 +751,8 @@ document.addEventListener("DOMContentLoaded", () => {
                     email: email,
                     password: password,
                     prn: prn,
-                    department: studentDepartment
+                    department: studentDepartment,
+                    captcha_token: captchaToken
                 };
 
             } else if (selectedType === "Organizer") {
@@ -583,7 +764,8 @@ document.addEventListener("DOMContentLoaded", () => {
                     email: email,
                     password: password,
                     organization_name: organization,
-                    designation: organizerDesignation
+                    designation: organizerDesignation,
+                    captcha_token: captchaToken
                 };
 
             } else {
@@ -624,6 +806,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 });
 
+
                 const data = await readResponse(response);
 
 
@@ -662,7 +845,8 @@ document.addEventListener("DOMContentLoaded", () => {
                     "success"
                 );
 
-                // Switch to login after successful Student registration.
+
+                // Switch to login after successful Student registration
                 setTimeout(() => {
 
                     showLoginForm();
@@ -687,6 +871,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 showMessage(error.message, "error");
 
             } finally {
+
+                resetCaptcha(registerCaptchaWidgetId);
 
                 submitButton.disabled = false;
                 submitButton.textContent = originalButtonText;
@@ -722,7 +908,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // INITIAL PAGE STATE
     // ==========================================
 
-    // Open Registration form by default.
+    // Open Registration form by default
     updateAccountTypeFields();
 
     showRegisterForm();

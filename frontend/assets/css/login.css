@@ -839,3 +839,101 @@ input:focus-visible {
         border-radius: 18px;
     }
 }
+
+
+/* =====================================
+   ROLE SELECTION RADIO BUTTONS
+===================================== */
+
+.role-selection {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-top: 10px;
+}
+
+.role-option {
+    position: relative;
+    cursor: pointer;
+}
+
+.role-option input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.role-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 8px;
+    min-height: 145px;
+    padding: 18px 12px;
+    border: 2px solid #e5e1ef;
+    border-radius: 14px;
+    background: #ffffff;
+    transition: all 0.25s ease;
+}
+
+.role-option:hover .role-card {
+    border-color: #a78bfa;
+    background: #faf8ff;
+}
+
+.role-option input[type="radio"]:checked + .role-card {
+    border-color: #7652d6;
+    background: #f4f0ff;
+    box-shadow: 0 0 0 3px rgba(118, 82, 214, 0.10);
+}
+
+.role-option input[type="radio"]:focus-visible + .role-card {
+    outline: 3px solid #a78bfa;
+    outline-offset: 3px;
+}
+
+.role-icon {
+    font-size: 27px;
+}
+
+.role-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #29213d;
+}
+
+.role-description {
+    font-size: 12px;
+    line-height: 1.5;
+    color: #777184;
+}
+
+@media (max-width: 400px) {
+    .role-selection {
+        grid-template-columns: 1fr;
+    }
+
+    .role-card {
+        min-height: 115px;
+    }
+}
+
+
+/* ==========================================
+   CLOUDFLARE TURNSTILE CAPTCHA
+========================================== */
+
+.captcha-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    margin: 18px 0;
+    overflow: hidden;
+}
+
+.captcha-container > div {
+    max-width: 100%;
+}
