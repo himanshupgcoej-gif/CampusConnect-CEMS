@@ -213,6 +213,33 @@ const modalNotice = $("#modalNotice");
 const modalSave = $("#modalSave");
 const modalRegister = $("#modalRegister");
 
+// NEW: Top registration button beside event title.
+const modalRegisterTop = document.createElement("button");
+
+modalRegisterTop.type = "button";
+modalRegisterTop.className =
+    `${modalRegister.className} modal-register-top`;
+
+modalRegisterTop.hidden = true;
+modalRegisterTop.textContent = "Register to Login →";
+
+modalRegisterTop.setAttribute(
+    "aria-label",
+    "Register for this event"
+);
+
+// NEW: Title and registration button wrapper.
+const modalTitleRow = document.createElement("div");
+
+modalTitleRow.className = "modal-title-register-row";
+
+modalTitle.parentNode.insertBefore(
+    modalTitleRow,
+    modalTitle
+);
+
+modalTitleRow.append(modalTitle, modalRegisterTop);
+
 const menuToggle = $("#menuToggle");
 const mobileMenu = $("#mobileMenu");
 const menuOverlay = $("#menuOverlay");
@@ -225,7 +252,7 @@ const menuClose = $("#menuClose");
 
 let events = [];
 let selectedCategory = "all";
-let visibleLimit = 6;
+let visibleLimit = 12;
 let listView = false;
 let currentModalId = null;
 let lastFocusedElement = null;
@@ -559,15 +586,21 @@ async function registerForEvent(eventId) {
         return;
     }
 
-    const originalButtonText = modalRegister
-        ? modalRegister.textContent
-        : "Register";
+    // NEW: Handle both registration buttons together.
+    const registrationButtons = [
+        modalRegister,
+        modalRegisterTop
+    ];
 
-    if (modalRegister) {
-        modalRegister.textContent = "Registering...";
-        modalRegister.setAttribute("aria-disabled", "true");
-        modalRegister.style.pointerEvents = "none";
-    }
+    const originalButtonTexts = registrationButtons.map(
+        button => button.textContent
+    );
+
+    registrationButtons.forEach(button => {
+        button.textContent = "Registering...";
+        button.setAttribute("aria-disabled", "true");
+        button.style.pointerEvents = "none";
+    });
 
     try {
         const response = await fetch(
@@ -635,11 +668,11 @@ async function registerForEvent(eventId) {
         );
 
     } finally {
-        if (modalRegister) {
-            modalRegister.textContent = originalButtonText;
-            modalRegister.removeAttribute("aria-disabled");
-            modalRegister.style.pointerEvents = "";
-        }
+        registrationButtons.forEach((button, index) => {
+            button.textContent = originalButtonTexts[index];
+            button.removeAttribute("aria-disabled");
+            button.style.pointerEvents = "";
+        });
     }
 }
 
@@ -816,7 +849,7 @@ function createCategoryChips() {
 
             selectedCategory = button.dataset.category;
 
-            visibleLimit = 6;
+            visibleLimit = 12;
 
             updateCategoryChipSelection();
 
@@ -1163,7 +1196,7 @@ function updateActiveFilters() {
 
                 filter.clear();
 
-                visibleLimit = 6;
+                visibleLimit = 12;
 
                 updateCategoryChipSelection();
 
@@ -1428,16 +1461,27 @@ function openEventModal(id) {
             `Registration is open! ${event.remainingSeats} seats remaining. Sign in to register.`;
     }
 
-    // REGISTRATION BUTTON
+    // REGISTRATION BUTTONS - TOP AND BOTTOM
+
+    const registrationButtonText =
+        getAuthToken() && getLoggedInUser()
+            ? "Register Now →"
+            : "Register to Login →";
+
+    // Existing bottom registration button.
 
     modalRegister.hidden = !canRegister;
 
     modalRegister.href =
         `login.html?event=${encodeURIComponent(event.id)}`;
 
-    modalRegister.textContent = getAuthToken() && getLoggedInUser()
-        ? "Register Now →"
-        : "Register to Login →";
+    modalRegister.textContent = registrationButtonText;
+
+    // NEW: Registration button beside event title.
+
+    modalRegisterTop.hidden = !canRegister;
+
+    modalRegisterTop.textContent = registrationButtonText;
 
     // SAVE BUTTON
 
@@ -1520,7 +1564,7 @@ function resetFilters() {
 
     sortFilter.value = "dateAsc";
 
-    visibleLimit = 6;
+    visibleLimit = 12;
 
     updateCategoryChipSelection();
 
@@ -1596,7 +1640,7 @@ mobileMenu.querySelectorAll("a").forEach(link => {
 
 searchInput.addEventListener("input", () => {
 
-    visibleLimit = 6;
+    visibleLimit = 12;
 
     renderEvents();
 });
@@ -1629,7 +1673,7 @@ clearSearch.addEventListener("click", () => {
 
     element.addEventListener("change", () => {
 
-        visibleLimit = 6;
+        visibleLimit = 12;
 
         renderEvents();
     });
@@ -1660,7 +1704,7 @@ $("#emptyReset").addEventListener("click", resetFilters);
 
 loadMore.addEventListener("click", () => {
 
-    visibleLimit += 6;
+    visibleLimit += 12;
 
     renderEvents();
 });
@@ -1683,6 +1727,7 @@ viewToggle.addEventListener("click", () => {
 document.addEventListener("click", event => {
 
     // Find clicked elements.
+
     const saveButton = event.target.closest("[data-save]");
 
     const detailsButton = event.target.closest("[data-details]");
@@ -1691,7 +1736,6 @@ document.addEventListener("click", event => {
 
 
     // 1. SAVE BUTTON
-    // Save event without opening the modal.
 
     if (saveButton) {
 
@@ -1702,7 +1746,6 @@ document.addEventListener("click", event => {
 
 
     // 2. VIEW DETAILS BUTTON
-    // Open event details modal.
 
     if (detailsButton) {
 
@@ -1713,11 +1756,9 @@ document.addEventListener("click", event => {
 
 
     // 3. ENTIRE EVENT CARD
-    // Clicking anywhere else on the card opens details.
 
     if (eventCard) {
 
-        // Do not open the modal when clicking other interactive elements.
         if (event.target.closest("a, input, select, textarea, label")) {
             return;
         }
@@ -1746,7 +1787,7 @@ document.addEventListener("keydown", event => {
 });
 
 
-// Event registration button
+// Existing bottom event registration button.
 
 modalRegister.addEventListener("click", event => {
 
@@ -1756,6 +1797,18 @@ modalRegister.addEventListener("click", event => {
 
         registerForEvent(currentModalId);
     }
+});
+
+
+// NEW: Top registration button beside event title.
+
+modalRegisterTop.addEventListener("click", () => {
+
+    if (currentModalId !== null) {
+
+        registerForEvent(currentModalId);
+    }
+
 });
 
 
@@ -1794,7 +1847,7 @@ document.querySelectorAll("[data-footer-category]").forEach(link => {
             link.dataset.footerCategory
         );
 
-        visibleLimit = 6;
+        visibleLimit = 12;
 
         updateCategoryChipSelection();
 
@@ -2015,9 +2068,11 @@ async function initializePage() {
     await loadEvents();
 
     // Automatically register after returning from login.
+
     await handlePendingEventRegistration();
 
     // Refresh header after authentication.
+
     updateHeaderAuth();
 }
 

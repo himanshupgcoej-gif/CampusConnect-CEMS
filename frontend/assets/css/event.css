@@ -2107,3 +2107,34 @@ select:focus-visible {
         transform: translateY(0);
     }
 }
+
+/* =========================================
+   EVENT MODAL - TITLE AND TOP REGISTER BUTTON
+========================================= */
+
+.modal-title-register-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 10px 0 15px;
+}
+
+.modal-title-register-row #modalTitle {
+    margin: 0;
+}
+
+.modal-register-top {
+    flex-shrink: 0;
+    cursor: pointer;
+}
+
+.modal-register-top[hidden] {
+    display: none !important;
+}
+
+@media (max-width: 480px) {
+    .modal-title-register-row {
+        gap: 10px;
+    }
+}
