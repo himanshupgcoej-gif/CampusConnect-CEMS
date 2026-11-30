@@ -2,7 +2,12 @@
 from flask import Blueprint, request, jsonify, g
 from database import get_connection
 from routes.auth import role_required
+from email_service import (
+    send_registration_confirmation,
+    send_registration_approved
+)
 import psycopg2
+
 
 registrations_bp = Blueprint(
     "registrations",
@@ -18,6 +23,7 @@ registrations_bp = Blueprint(
 @registrations_bp.route("/events/<int:event_id>", methods=["POST"])
 @role_required("Student")
 def register_for_event(event_id):
+
     conn = get_connection()
 
     if conn is None:
@@ -36,7 +42,10 @@ def register_for_event(event_id):
                 status,
                 registration_deadline,
                 capacity,
-                start_at
+                start_at,
+                event_title,
+                venue,
+                end_at
             FROM public.events
             WHERE event_id = %s
             FOR UPDATE
@@ -91,11 +100,31 @@ def register_for_event(event_id):
 
         student_id = g.current_user["user_id"]
 
+        # Fetch student details for email notification.
+        cursor.execute("""
+            SELECT full_name, email
+            FROM public.users
+            WHERE user_id = %s
+        """, (student_id,))
+
+        student = cursor.fetchone()
+
+        if not student:
+            conn.rollback()
+            return jsonify({
+                "success": False,
+                "message": "Student account not found."
+            }), 404
+
+        student_name = student[0]
+        student_email = student[1]
+
         # Check whether this student already registered.
         cursor.execute("""
             SELECT registration_id
             FROM public.registrations
-            WHERE event_id = %s AND student_id = %s
+            WHERE event_id = %s
+              AND student_id = %s
         """, (event_id, student_id))
 
         if cursor.fetchone():
@@ -131,11 +160,25 @@ def register_for_event(event_id):
         """, (event_id, student_id))
 
         registration = cursor.fetchone()
+
+        # Commit registration before sending email.
         conn.commit()
+
+        # Send registration confirmation email.
+        # Email failure will not undo successful registration.
+        email_sent = send_registration_confirmation(
+            student_name=student_name,
+            student_email=student_email,
+            event_title=event[5],
+            venue=event[6],
+            start_at=event[4],
+            end_at=event[7]
+        )
 
         return jsonify({
             "success": True,
             "message": "Event registration successful.",
+            "email_sent": bool(email_sent),
             "registration": {
                 "registration_id": registration[0],
                 "event_id": event_id,
@@ -154,6 +197,16 @@ def register_for_event(event_id):
             "message": "Unable to register for this event."
         }), 500
 
+    except Exception as e:
+        # The database may already be committed if email sending
+        # or another post-commit operation raises an unexpected error.
+        print("Registration Processing Error:", e)
+
+        return jsonify({
+            "success": False,
+            "message": "Registration processing encountered an error."
+        }), 500
+
     finally:
         conn.close()
 
@@ -165,6 +218,7 @@ def register_for_event(event_id):
 @registrations_bp.route("/my", methods=["GET"])
 @role_required("Student")
 def get_my_registrations():
+
     conn = get_connection()
 
     if conn is None:
@@ -244,6 +298,7 @@ def get_my_registrations():
 @registrations_bp.route("/events/<int:event_id>", methods=["GET"])
 @role_required("Organizer", "Admin")
 def get_event_registrations(event_id):
+
     conn = get_connection()
 
     if conn is None:
@@ -375,14 +430,23 @@ def update_registration_status(registration_id):
         cursor = conn.cursor()
         current_user = g.current_user
 
+        # Fetch registration, student and event details.
         cursor.execute("""
             SELECT
                 r.registration_id,
                 r.approval_status,
-                e.organizer_id
+                e.organizer_id,
+                u.full_name,
+                u.email,
+                e.event_title,
+                e.venue,
+                e.start_at,
+                e.end_at
             FROM public.registrations r
             JOIN public.events e
                 ON r.event_id = e.event_id
+            JOIN public.users u
+                ON r.student_id = u.user_id
             WHERE r.registration_id = %s
             FOR UPDATE OF r
         """, (registration_id,))
@@ -418,6 +482,7 @@ def update_registration_status(registration_id):
                 "message": "Only Pending registrations can be updated."
             }), 400
 
+        # Update registration status.
         cursor.execute("""
             UPDATE public.registrations
             SET approval_status = %s
@@ -426,11 +491,28 @@ def update_registration_status(registration_id):
         """, (new_status, registration_id))
 
         updated = cursor.fetchone()
+
+        # Commit status update before sending email.
         conn.commit()
+
+        email_sent = None
+
+        # Send approval email only when approved.
+        if new_status == "Approved":
+
+            email_sent = send_registration_approved(
+                student_name=registration[3],
+                student_email=registration[4],
+                event_title=registration[5],
+                venue=registration[6],
+                start_at=registration[7],
+                end_at=registration[8]
+            )
 
         return jsonify({
             "success": True,
             "message": f"Registration {new_status.lower()} successfully.",
+            "email_sent": email_sent,
             "registration": {
                 "registration_id": updated[0],
                 "approval_status": updated[1]
@@ -444,6 +526,14 @@ def update_registration_status(registration_id):
         return jsonify({
             "success": False,
             "message": "Unable to update registration status."
+        }), 500
+
+    except Exception as e:
+        print("Registration Status Processing Error:", e)
+
+        return jsonify({
+            "success": False,
+            "message": "Registration status processing encountered an error."
         }), 500
 
     finally:
