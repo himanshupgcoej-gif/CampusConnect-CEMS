@@ -1,3 +1,4 @@
+
 // =====================================================
 // CAMPUSCONNECT - ORGANIZER DASHBOARD
 // =====================================================
@@ -261,10 +262,21 @@ async function loadDashboardStats() {
             ).length;
         });
 
-        element("total-events").textContent = totalEvents;
-        element("draft-events").textContent = draftEvents;
-        element("total-registrations").textContent = totalRegistrations;
-        element("total-certificates").textContent = totalCertificates;
+        if (element("total-events")) {
+            element("total-events").textContent = totalEvents;
+        }
+
+        if (element("draft-events")) {
+            element("draft-events").textContent = draftEvents;
+        }
+
+        if (element("total-registrations")) {
+            element("total-registrations").textContent = totalRegistrations;
+        }
+
+        if (element("total-certificates")) {
+            element("total-certificates").textContent = totalCertificates;
+        }
 
     } catch (error) {
         console.error("Dashboard statistics error:", error);
@@ -328,10 +340,16 @@ function renderMyEvents() {
         const status = String(event.status || "Draft");
         const isDraft = status.toLowerCase() === "draft";
 
+        const isPaid =
+            event.is_paid === true ||
+            event.is_paid === 1 ||
+            String(event.is_paid).toLowerCase() === "true";
+
+        const registrationFee = Number(event.registration_fee || 0);
+
         return `
             <article class="event-card">
 
-                <!-- Mobile accordion heading -->
                 <button
                     type="button"
                     class="event-card-header"
@@ -359,19 +377,17 @@ function renderMyEvents() {
 
                 </button>
 
-                <!-- Expandable event details -->
                 <div class="event-card-details">
 
-                    ${
-                        event.image_url
-                            ? `<img
-                                src="${escapeHTML(event.image_url)}"
-                                alt="${escapeHTML(event.event_title)}"
-                                class="event-image"
-                                onerror="this.style.display='none'"
-                            >`
-                            : ""
-                    }
+                    ${event.image_url
+                ? `<img
+                            src="${escapeHTML(event.image_url)}"
+                            alt="${escapeHTML(event.event_title)}"
+                            class="event-image"
+                            onerror="this.style.display='none'"
+                        >`
+                : ""
+            }
 
                     <div class="event-card-content">
 
@@ -410,20 +426,27 @@ function renderMyEvents() {
                             ${escapeHTML(event.capacity)}
                         </p>
 
+                        <p>
+                            <strong>Registration Fee:</strong>
+                            ${isPaid
+                ? `₹${registrationFee.toFixed(2)}`
+                : "Free"
+            }
+                        </p>
+
                         <div class="event-card-actions">
 
-                            ${
-                                isDraft
-                                    ? `<button
-                                        type="button"
-                                        class="primary-btn"
-                                        data-action="publish"
-                                        data-event-id="${Number(event.event_id)}"
-                                    >
-                                        Publish Event
-                                    </button>`
-                                    : ""
-                            }
+                            ${isDraft
+                ? `<button
+                                    type="button"
+                                    class="primary-btn"
+                                    data-action="publish"
+                                    data-event-id="${Number(event.event_id)}"
+                                >
+                                    Publish Event
+                                </button>`
+                : ""
+            }
 
                             <button
                                 type="button"
@@ -513,6 +536,54 @@ async function publishEvent(eventId) {
 }
 
 // =====================================================
+// EVENT PAYMENT TYPE
+// =====================================================
+
+function toggleRegistrationFeeField() {
+    const paymentType = element("event-payment-type");
+    const feeGroup = element("registration-fee-group");
+    const feeInput = element("event-registration-fee");
+
+    if (!paymentType || !feeGroup || !feeInput) return;
+
+    const isPaid = paymentType.value === "true";
+
+    feeGroup.hidden = !isPaid;
+    feeInput.required = isPaid;
+    feeInput.disabled = !isPaid;
+
+    if (!isPaid) {
+        feeInput.value = "";
+    }
+}
+
+function initializeEventPaymentFields() {
+    const paymentType = element("event-payment-type");
+    const form = element("create-event-form");
+
+    if (!paymentType || !form) return;
+
+    paymentType.addEventListener(
+        "change",
+        toggleRegistrationFeeField
+    );
+
+    form.addEventListener("reset", () => {
+        const feeGroup = element("registration-fee-group");
+        const feeInput = element("event-registration-fee");
+
+        if (feeGroup && feeInput) {
+            feeGroup.hidden = true;
+            feeInput.required = false;
+            feeInput.disabled = true;
+            feeInput.value = "";
+        }
+    });
+
+    toggleRegistrationFeeField();
+}
+
+// =====================================================
 // CREATE EVENT
 // =====================================================
 
@@ -539,6 +610,25 @@ async function createEvent(event) {
     const startValue = element("event-start").value;
     const endValue = element("event-end").value;
     const deadlineValue = element("event-deadline").value;
+
+    // Read payment selection
+    const paymentType = element("event-payment-type");
+    const feeInput = element("event-registration-fee");
+
+    if (!paymentType) {
+        showMessage(
+            "create-event-message",
+            "Registration type field is missing. Please check the event form.",
+            "error"
+        );
+        return;
+    }
+
+    const isPaid = paymentType.value === "true";
+
+    const registrationFee = isPaid
+        ? Number(feeInput?.value)
+        : 0;
 
     if (!startValue || !endValue) {
         showMessage(
@@ -573,6 +663,26 @@ async function createEvent(event) {
         return;
     }
 
+    // Validate paid event fee
+    if (isPaid) {
+        if (
+            !feeInput ||
+            feeInput.value.trim() === "" ||
+            !Number.isFinite(registrationFee) ||
+            registrationFee <= 0 ||
+            registrationFee > 99999999.99 ||
+            !/^\d+(\.\d{1,2})?$/.test(feeInput.value.trim())
+        ) {
+            showMessage(
+                "create-event-message",
+                "Please enter a valid registration fee greater than ₹0, with a maximum of two decimal places.",
+                "error"
+            );
+            return;
+        }
+    }
+
+    // Prepare event payload
     const payload = {
         event_title: element("event-title").value.trim(),
         description: element("event-description").value.trim(),
@@ -582,7 +692,11 @@ async function createEvent(event) {
         end_at: toISOStringOrNull(endValue),
         registration_deadline: toISOStringOrNull(deadlineValue),
         capacity: Number(element("event-capacity").value),
-        image_url: element("event-image").value.trim() || null
+        image_url: element("event-image").value.trim() || null,
+
+        // IMPORTANT: Paid / Free event details
+        is_paid: isPaid,
+        registration_fee: registrationFee
     };
 
     if (
@@ -602,8 +716,12 @@ async function createEvent(event) {
     }
 
     try {
-        button.disabled = true;
-        button.textContent = "Creating...";
+        if (button) {
+            button.disabled = true;
+            button.textContent = "Creating...";
+        }
+
+        console.log("Creating event with payload:", payload);
 
         const data = await apiRequest("/events", {
             method: "POST",
@@ -631,8 +749,10 @@ async function createEvent(event) {
         );
 
     } finally {
-        button.disabled = false;
-        button.textContent = "Create Event";
+        if (button) {
+            button.disabled = false;
+            button.textContent = "Create Event";
+        }
     }
 }
 
@@ -648,14 +768,16 @@ async function loadRegistrations() {
     if (!eventId) {
         showTableMessage(
             "registrations-table",
-            "Select an event to view registrations."
+            "Select an event to view registrations.",
+            8
         );
         return;
     }
 
     showTableMessage(
         "registrations-table",
-        "Loading registrations..."
+        "Loading registrations...",
+        8
     );
 
     try {
@@ -672,7 +794,8 @@ async function loadRegistrations() {
 
         showTableMessage(
             "registrations-table",
-            "Unable to load registrations."
+            "Unable to load registrations.",
+            8
         );
 
         showMessage(
@@ -683,6 +806,10 @@ async function loadRegistrations() {
     }
 }
 
+// =====================================================
+// RENDER REGISTRATIONS AND PAYMENT DETAILS
+// =====================================================
+
 function renderRegistrations() {
     const tbody = element("registrations-table");
     if (!tbody) return;
@@ -690,14 +817,133 @@ function renderRegistrations() {
     if (selectedRegistrations.length === 0) {
         showTableMessage(
             "registrations-table",
-            "No students have registered for this event."
+            "No students have registered for this event.",
+            8
         );
         return;
     }
 
     tbody.innerHTML = selectedRegistrations.map(registration => {
-        const status = registration.approval_status || "Pending";
-        const pending = status === "Pending";
+
+        const registrationId = Number(registration.registration_id);
+
+        const approvalStatus =
+            registration.approval_status || "Pending";
+
+        const paymentStatus =
+            registration.payment_status || "Not Required";
+
+        const isPaid = paymentStatus !== "Not Required";
+        const isPending = approvalStatus === "Pending";
+
+        const paymentAmount = isPaid
+            ? `₹${Number(registration.payment_amount || 0).toFixed(2)}`
+            : "Free";
+
+        let paymentMethodContent = "";
+
+        if (isPaid && isPending && paymentStatus !== "Received") {
+
+            paymentMethodContent = `
+                <div class="payment-controls">
+
+                    <select
+                        class="payment-method-select"
+                        data-payment-method="${registrationId}"
+                    >
+                        <option value="">Select Method</option>
+                        <option value="UPI">UPI</option>
+                        <option value="Cash">Cash</option>
+                        <option value="Bank Transfer">Bank Transfer</option>
+                        <option value="Other">Other</option>
+                    </select>
+
+                    <input
+                        type="text"
+                        class="payment-notes-input"
+                        data-payment-notes="${registrationId}"
+                        placeholder="Payment notes (optional)"
+                    >
+
+                    <button
+                        type="button"
+                        class="primary-btn"
+                        data-payment-action="Received"
+                        data-registration-id="${registrationId}"
+                    >
+                        Mark Received
+                    </button>
+
+                    <button
+                        type="button"
+                        class="secondary-btn"
+                        data-payment-action="Rejected"
+                        data-registration-id="${registrationId}"
+                    >
+                        Reject Payment
+                    </button>
+
+                </div>
+            `;
+
+        } else if (paymentStatus === "Received") {
+
+            paymentMethodContent = `
+                <span>
+                    ${escapeHTML(registration.payment_method || "N/A")}
+                </span>
+                <small>Verified</small>
+            `;
+
+        } else if (paymentStatus === "Rejected") {
+
+            paymentMethodContent = `
+                <span>
+                    ${escapeHTML(registration.payment_method || "N/A")}
+                </span>
+                <small>Payment rejected</small>
+            `;
+
+        } else {
+
+            paymentMethodContent = "Not Required";
+        }
+
+        // Registration approval controls
+        let registrationActions = "";
+
+        if (isPending && (!isPaid || paymentStatus === "Received")) {
+
+            registrationActions = `
+                <button
+                    type="button"
+                    class="primary-btn"
+                    data-registration-action="Approved"
+                    data-registration-id="${registrationId}"
+                >
+                    Approve
+                </button>
+
+                <button
+                    type="button"
+                    class="secondary-btn"
+                    data-registration-action="Rejected"
+                    data-registration-id="${registrationId}"
+                >
+                    Reject
+                </button>
+            `;
+
+        } else if (isPending && isPaid) {
+
+            registrationActions = `
+                <span>Verify payment first</span>
+            `;
+
+        } else {
+
+            registrationActions = escapeHTML(approvalStatus);
+        }
 
         return `
             <tr>
@@ -715,39 +961,33 @@ function renderRegistrations() {
                 </td>
 
                 <td>
-                    ${escapeHTML(status)}
+                    ${escapeHTML(paymentAmount)}
                 </td>
 
                 <td>
-                    ${
-                        pending
-                            ? `
-                                <button
-                                    type="button"
-                                    class="primary-btn"
-                                    data-registration-action="Approved"
-                                    data-registration-id="${Number(registration.registration_id)}"
-                                >
-                                    Approve
-                                </button>
+                    ${escapeHTML(paymentStatus)}
+                </td>
 
-                                <button
-                                    type="button"
-                                    class="secondary-btn"
-                                    data-registration-action="Rejected"
-                                    data-registration-id="${Number(registration.registration_id)}"
-                                >
-                                    Reject
-                                </button>
-                            `
-                            : escapeHTML(status)
-                    }
+                <td>
+                    ${paymentMethodContent}
+                </td>
+
+                <td>
+                    ${escapeHTML(approvalStatus)}
+                </td>
+
+                <td>
+                    ${registrationActions}
                 </td>
 
             </tr>
         `;
     }).join("");
 }
+
+// =====================================================
+// UPDATE REGISTRATION APPROVAL STATUS
+// =====================================================
 
 async function updateRegistrationStatus(registrationId, status) {
     const action = status === "Approved" ? "approve" : "reject";
@@ -778,6 +1018,73 @@ async function updateRegistrationStatus(registrationId, status) {
 
     } catch (error) {
         console.error("Registration update error:", error);
+
+        showMessage(
+            "registrations-message",
+            error.message,
+            "error"
+        );
+    }
+}
+
+// =====================================================
+// OFFLINE PAYMENT VERIFICATION
+// =====================================================
+
+async function updateRegistrationPayment(registrationId, paymentStatus) {
+
+    const methodSelect = document.querySelector(
+        `[data-payment-method="${registrationId}"]`
+    );
+
+    const notesInput = document.querySelector(
+        `[data-payment-notes="${registrationId}"]`
+    );
+
+    const paymentMethod = methodSelect?.value || "";
+    const paymentNotes = notesInput?.value.trim() || "";
+
+    if (!paymentMethod) {
+        showMessage(
+            "registrations-message",
+            "Please select the payment method first.",
+            "error"
+        );
+        return;
+    }
+
+    const actionText = paymentStatus === "Received"
+        ? "mark this payment as received"
+        : "reject this payment";
+
+    if (!confirm(`Are you sure you want to ${actionText}?`)) {
+        return;
+    }
+
+    try {
+        const data = await apiRequest(
+            `/registrations/${registrationId}/payment`,
+            {
+                method: "PATCH",
+                body: JSON.stringify({
+                    payment_status: paymentStatus,
+                    payment_method: paymentMethod,
+                    payment_notes: paymentNotes
+                })
+            }
+        );
+
+        showMessage(
+            "registrations-message",
+            data.message || `Payment marked ${paymentStatus}.`,
+            "success"
+        );
+
+        await loadRegistrations();
+        await loadDashboardStats();
+
+    } catch (error) {
+        console.error("Payment verification error:", error);
 
         showMessage(
             "registrations-message",
@@ -859,6 +1166,10 @@ function renderAttendance() {
 
                 <td>
                     ${escapeHTML(registration.student?.email)}
+                </td>
+
+                <td>
+                    ${escapeHTML(formatDate(registration.registration_date))}
                 </td>
 
                 <td>Approved</td>
@@ -1146,7 +1457,9 @@ function setupEventListeners() {
     element("logout-btn")?.addEventListener("click", logout);
     element("sidebar-logout-btn")?.addEventListener("click", logout);
 
-    // Create event
+    // Create event and payment settings
+    initializeEventPaymentFields();
+
     element("create-event-form")?.addEventListener(
         "submit",
         createEvent
@@ -1161,7 +1474,6 @@ function setupEventListeners() {
     // Event accordion and event actions
     element("events-container")?.addEventListener("click", event => {
 
-        // Expand or collapse an event on mobile
         const toggle = event.target.closest("[data-event-toggle]");
 
         if (toggle) {
@@ -1178,7 +1490,6 @@ function setupEventListeners() {
             return;
         }
 
-        // Existing event actions
         const button = event.target.closest("button[data-action]");
         if (!button) return;
 
@@ -1214,18 +1525,32 @@ function setupEventListeners() {
         loadRegistrations
     );
 
-    // Registration actions
+    // Registration and payment actions
     element("registrations-table")?.addEventListener("click", event => {
 
-        const button = event.target.closest(
+        // Payment verification
+        const paymentButton = event.target.closest(
+            "button[data-payment-action]"
+        );
+
+        if (paymentButton) {
+            updateRegistrationPayment(
+                Number(paymentButton.dataset.registrationId),
+                paymentButton.dataset.paymentAction
+            );
+            return;
+        }
+
+        // Registration approval/rejection
+        const registrationButton = event.target.closest(
             "button[data-registration-action]"
         );
 
-        if (!button) return;
+        if (!registrationButton) return;
 
         updateRegistrationStatus(
-            Number(button.dataset.registrationId),
-            button.dataset.registrationAction
+            Number(registrationButton.dataset.registrationId),
+            registrationButton.dataset.registrationAction
         );
     });
 
@@ -1330,6 +1655,8 @@ const organizerSidebar = document.getElementById("organizer-sidebar");
 const drawerOverlay = document.getElementById("drawer-overlay");
 
 function openOrganizerDrawer() {
+    if (!organizerSidebar || !drawerOverlay || !menuToggle) return;
+
     organizerSidebar.classList.add("active");
     drawerOverlay.classList.add("active");
     document.body.classList.add("drawer-active");
@@ -1341,6 +1668,8 @@ function openOrganizerDrawer() {
 }
 
 function closeOrganizerDrawer() {
+    if (!organizerSidebar || !drawerOverlay || !menuToggle) return;
+
     organizerSidebar.classList.remove("active");
     drawerOverlay.classList.remove("active");
     document.body.classList.remove("drawer-active");
@@ -1362,22 +1691,18 @@ if (menuToggle && organizerSidebar && drawerOverlay) {
         }
     });
 
-    // Close when overlay is clicked
     drawerOverlay.addEventListener("click", closeOrganizerDrawer);
 
-    // Close after clicking a navigation link
     organizerSidebar.querySelectorAll(".sidebar-nav a").forEach(link => {
         link.addEventListener("click", closeOrganizerDrawer);
     });
 
-    // Close using Escape key
     document.addEventListener("keydown", event => {
         if (event.key === "Escape") {
             closeOrganizerDrawer();
         }
     });
 
-    // Close when switching back to desktop
     window.addEventListener("resize", () => {
         if (window.innerWidth > 650) {
             closeOrganizerDrawer();

@@ -3,6 +3,7 @@ from flask import Blueprint, request, jsonify, g
 from database import get_connection
 from routes.auth import role_required
 import psycopg2
+from decimal import Decimal, InvalidOperation
 
 
 events_bp = Blueprint("events", __name__, url_prefix="/api/events")
@@ -54,7 +55,10 @@ EVENT_SELECT = """
                 THEN 'Full'
 
             ELSE 'Open'
-        END AS registration_status
+        END AS registration_status,
+
+        e.is_paid,
+        e.registration_fee
 
     FROM public.events e
 
@@ -106,8 +110,57 @@ def format_event(event):
         # Registration information
         "registered_count": int(event[14] or 0),
         "remaining_seats": int(event[15] or 0),
-        "registration_status": event[16]
+        "registration_status": event[16],
+
+        # Payment information
+        "is_paid": bool(event[17]),
+        "registration_fee": float(event[18] or 0)
     }
+
+
+# ==========================================
+# VALIDATE EVENT PAYMENT DETAILS
+# ==========================================
+
+def validate_payment_details(data):
+
+    is_paid = data.get("is_paid", False)
+    registration_fee = data.get("registration_fee", 0)
+
+    if not isinstance(is_paid, bool):
+        return None, None, "Invalid event payment type."
+
+    if isinstance(registration_fee, bool):
+        return None, None, "Invalid registration fee."
+
+    if not isinstance(registration_fee, (int, float)):
+        return None, None, "Registration fee must be a number."
+
+    try:
+        fee = Decimal(str(registration_fee))
+
+        if not fee.is_finite():
+            raise InvalidOperation()
+
+    except (InvalidOperation, ValueError, TypeError):
+        return None, None, "Invalid registration fee."
+
+    if fee < 0:
+        return None, None, "Registration fee cannot be negative."
+
+    if fee > Decimal("99999999.99"):
+        return None, None, "Registration fee is too high."
+
+    if fee != fee.quantize(Decimal("0.01")):
+        return None, None, "Registration fee can have at most 2 decimal places."
+
+    if is_paid and fee <= 0:
+        return None, None, "Paid events must have a fee greater than zero."
+
+    if not is_paid:
+        fee = Decimal("0.00")
+
+    return is_paid, fee, None
 
 
 # ==========================================
@@ -416,6 +469,18 @@ def create_event():
     category_id = data.get("category_id")
     image_url = data.get("image_url")
 
+    # Payment information
+    is_paid, registration_fee, payment_error = (
+        validate_payment_details(data)
+    )
+
+    if payment_error:
+        return jsonify({
+            "success": False,
+            "message": payment_error
+        }), 400
+
+    # Required fields
     if not all(
         isinstance(value, str) and value.strip()
         for value in (event_title, venue, start_at, end_at)
@@ -512,10 +577,13 @@ def create_event():
                 category_id,
                 organizer_id,
                 image_url,
-                status
+                status,
+                is_paid,
+                registration_fee
             )
             VALUES (
-                %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 'Draft'
+                %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
+                'Draft', %s, %s
             )
             RETURNING event_id
         """, (
@@ -528,7 +596,9 @@ def create_event():
             capacity,
             category_id,
             g.current_user["user_id"],
-            image_url
+            image_url,
+            is_paid,
+            registration_fee
         ))
 
         event_id = cursor.fetchone()[0]
@@ -541,7 +611,9 @@ def create_event():
                 "Event created successfully. It is currently a draft."
             ),
             "event_id": event_id,
-            "status": "Draft"
+            "status": "Draft",
+            "is_paid": is_paid,
+            "registration_fee": float(registration_fee)
         }), 201
 
     except psycopg2.Error as e:

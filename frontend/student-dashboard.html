@@ -20,14 +20,12 @@
     <header class="dashboard-header">
 
         <a href="index.html" class="brand">
-
             <div class="brand-icon">C</div>
 
             <div>
                 <h2>CampusConnect</h2>
                 <p>Student Portal</p>
             </div>
-
         </a>
 
         <div class="header-right">
@@ -46,27 +44,21 @@
                 aria-expanded="false"
                 aria-controls="student-sidebar"
                 type="button">
-
                 ☰
-
             </button>
 
         </div>
 
     </header>
 
-
     <!-- DASHBOARD LAYOUT -->
     <div class="dashboard-layout">
-
 
         <!-- MOBILE DRAWER OVERLAY -->
         <div id="drawer-overlay" class="drawer-overlay"></div>
 
-
         <!-- SIDEBAR / MOBILE DRAWER -->
         <aside class="sidebar" id="student-sidebar">
-
 
             <!-- STUDENT PROFILE -->
             <div class="sidebar-user">
@@ -82,7 +74,6 @@
                 <p>Student Account</p>
 
             </div>
-
 
             <!-- NAVIGATION -->
             <nav class="sidebar-nav">
@@ -109,24 +100,18 @@
 
             </nav>
 
-
             <!-- SIDEBAR LOGOUT -->
             <button
                 id="sidebar-logout-btn"
                 class="sidebar-logout"
                 type="button">
-
                 Logout
-
             </button>
 
         </aside>
 
-
-
         <!-- MAIN CONTENT -->
         <main class="dashboard-main">
-
 
             <!-- WELCOME SECTION -->
             <section id="overview" class="welcome-section">
@@ -154,57 +139,34 @@
 
             </section>
 
-
-
             <!-- STATISTICS -->
             <section class="stats-grid">
 
                 <article class="stat-card">
-
                     <span class="stat-icon">▦</span>
-
                     <p>Total Registrations</p>
-
                     <h2 id="total-registrations">0</h2>
-
                 </article>
 
-
                 <article class="stat-card">
-
                     <span class="stat-icon">◷</span>
-
                     <p>Pending</p>
-
                     <h2 id="pending-registrations">0</h2>
-
                 </article>
 
-
                 <article class="stat-card">
-
                     <span class="stat-icon">✓</span>
-
                     <p>Approved</p>
-
                     <h2 id="approved-registrations">0</h2>
-
                 </article>
 
-
                 <article class="stat-card">
-
                     <span class="stat-icon">♧</span>
-
                     <p>Certificates</p>
-
                     <h2 id="total-certificates">0</h2>
-
                 </article>
 
             </section>
-
-
 
             <!-- EXPLORE EVENTS -->
             <section id="events" class="dashboard-section">
@@ -212,31 +174,24 @@
                 <div class="section-heading">
 
                     <div>
-
                         <p class="eyebrow">DISCOVER</p>
-
                         <h2>Explore Events</h2>
 
                         <p>
                             Find events happening on your campus.
                         </p>
-
                     </div>
 
                     <button
                         id="refresh-events"
                         class="secondary-btn"
                         type="button">
-
                         ↻ Refresh
-
                     </button>
 
                 </div>
 
-
                 <div id="events-message" class="message"></div>
-
 
                 <div id="events-container" class="events-grid">
 
@@ -248,61 +203,52 @@
 
             </section>
 
-
-
             <!-- MY REGISTRATIONS -->
             <section id="registrations" class="dashboard-section">
 
                 <div class="section-heading">
 
                     <div>
-
                         <p class="eyebrow">YOUR ACTIVITY</p>
-
                         <h2>My Registrations</h2>
 
                         <p>
-                            Track your event registration status.
+                            Track your event registration, payment and approval status.
                         </p>
-
                     </div>
 
                     <button
                         id="refresh-registrations"
                         class="secondary-btn"
                         type="button">
-
                         ↻ Refresh
-
                     </button>
 
                 </div>
 
-
                 <div id="registrations-message" class="message"></div>
-
 
                 <div class="table-wrapper">
 
                     <table>
 
                         <thead>
-
                             <tr>
                                 <th>Event</th>
                                 <th>Category</th>
                                 <th>Registration Date</th>
+                                <th>Payment Amount</th>
+                                <th>Payment Status</th>
+                                <th>Payment Method</th>
                                 <th>Approval</th>
                                 <th>Attendance</th>
                             </tr>
-
                         </thead>
-
 
                         <tbody id="registrations-table">
 
                             <tr>
-                                <td colspan="5">
+                                <td colspan="8">
                                     Loading registrations...
                                 </td>
                             </tr>
@@ -315,39 +261,30 @@
 
             </section>
 
-
-
             <!-- MY CERTIFICATES -->
             <section id="certificates" class="dashboard-section">
 
                 <div class="section-heading">
 
                     <div>
-
                         <p class="eyebrow">ACHIEVEMENTS</p>
-
                         <h2>My Certificates</h2>
 
                         <p>
                             View and download your earned certificates.
                         </p>
-
                     </div>
 
                     <button
                         id="refresh-certificates"
                         class="secondary-btn"
                         type="button">
-
                         ↻ Refresh
-
                     </button>
 
                 </div>
 
-
                 <div id="certificates-message" class="message"></div>
-
 
                 <div id="certificates-container" class="certificates-grid">
 
@@ -359,15 +296,12 @@
 
             </section>
 
-
-
             <!-- FOOTER -->
             <footer class="dashboard-footer">
 
                 © <span id="footer-year"></span> CampusConnect · GCOEJ
 
             </footer>
-
 
         </main>
 

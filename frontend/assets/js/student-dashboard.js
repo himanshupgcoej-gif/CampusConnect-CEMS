@@ -50,7 +50,10 @@ document.addEventListener("DOMContentLoaded", () => {
         new Date().getFullYear();
 
 
-    // API helper.
+    // =====================================================
+    // API HELPER
+    // =====================================================
+
     async function apiRequest(endpoint, options = {}) {
 
         const response = await fetch(`${API_BASE_URL}${endpoint}`, {
@@ -76,8 +79,12 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
-    // Formatting helpers.
+    // =====================================================
+    // FORMATTING HELPERS
+    // =====================================================
+
     function formatDate(value) {
+
         if (!value) return "Not available";
 
         const date = new Date(value);
@@ -93,7 +100,28 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
+
+    function formatCurrency(value) {
+
+        if (value === null || value === undefined || value === "") {
+            return "—";
+        }
+
+        const amount = Number(value);
+
+        if (!Number.isFinite(amount)) return "—";
+
+        return amount.toLocaleString("en-IN", {
+            style: "currency",
+            currency: "INR",
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+    }
+
+
     function escapeHTML(value) {
+
         return String(value ?? "").replace(/[&<>"']/g, character => ({
             "&": "&amp;",
             "<": "&lt;",
@@ -103,29 +131,51 @@ document.addEventListener("DOMContentLoaded", () => {
         })[character]);
     }
 
+
     function statusClass(value) {
+
         const status = String(value || "").toLowerCase();
 
         if (status === "pending") return "pending";
-        if (status === "approved" || status === "present") return "approved";
-        if (status === "rejected" || status === "absent") return "rejected";
+
+        if (
+            status === "approved" ||
+            status === "present" ||
+            status === "received"
+        ) {
+            return "approved";
+        }
+
+        if (
+            status === "rejected" ||
+            status === "absent"
+        ) {
+            return "rejected";
+        }
 
         return "neutral";
     }
 
+
     function showMessage(elementId, message, type = "") {
+
         const element = document.getElementById(elementId);
+
         element.textContent = message;
         element.className = `message ${type}`;
     }
 
 
-    // Load published events.
+    // =====================================================
+    // LOAD PUBLISHED EVENTS
+    // =====================================================
+
     async function loadEvents() {
 
         const container = document.getElementById("events-container");
 
-        container.innerHTML = '<p class="loading">Loading events...</p>';
+        container.innerHTML =
+            '<p class="loading">Loading events...</p>';
 
         try {
 
@@ -134,8 +184,10 @@ document.addEventListener("DOMContentLoaded", () => {
             const events = data.events || [];
 
             if (events.length === 0) {
+
                 container.innerHTML =
                     '<p class="empty-state">No published events are available right now.</p>';
+
                 return;
             }
 
@@ -144,6 +196,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 const title = escapeHTML(event.event_title);
                 const category = escapeHTML(event.category_name || "General");
                 const venue = escapeHTML(event.venue);
+
                 const description = escapeHTML(
                     event.description || "Discover this exciting campus event."
                 );
@@ -154,6 +207,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 const canRegister =
                     event.status === "Published" && !deadlinePassed;
+
+                const isPaid = event.is_paid === true;
+
+                const feeHTML = isPaid
+                    ? `<p><strong>Registration Fee:</strong> ${formatCurrency(event.registration_fee)}</p>`
+                    : '<p><strong>Registration Fee:</strong> Free</p>';
 
                 return `
                     <article class="event-card">
@@ -166,11 +225,17 @@ document.addEventListener("DOMContentLoaded", () => {
 
                         <p>${description}</p>
 
-                        <p><strong>Starts:</strong> ${formatDate(event.start_at)}</p>
+                        <p>
+                            <strong>Starts:</strong>
+                            ${formatDate(event.start_at)}
+                        </p>
 
-                        <p><strong>Registration deadline:</strong>
+                        <p>
+                            <strong>Registration deadline:</strong>
                             ${formatDate(event.registration_deadline)}
                         </p>
+
+                        ${feeHTML}
 
                         <button
                             class="primary-btn register-btn"
@@ -185,6 +250,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
             }).join("");
 
+
+            // Registration button listeners.
             container.querySelectorAll(".register-btn").forEach(button => {
 
                 button.addEventListener("click", async () => {
@@ -238,19 +305,27 @@ document.addEventListener("DOMContentLoaded", () => {
         } catch (error) {
 
             container.innerHTML = "";
-            showMessage("events-message", error.message, "error");
+
+            showMessage(
+                "events-message",
+                error.message,
+                "error"
+            );
 
         }
     }
 
 
-    // Load the student's registrations.
+    // =====================================================
+    // LOAD STUDENT REGISTRATIONS
+    // =====================================================
+
     async function loadRegistrations() {
 
         const table = document.getElementById("registrations-table");
 
         table.innerHTML =
-            '<tr><td colspan="5">Loading registrations...</td></tr>';
+            '<tr><td colspan="8">Loading registrations...</td></tr>';
 
         try {
 
@@ -258,6 +333,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const registrations = data.registrations || [];
 
+
+            // Update dashboard statistics.
             const pending = registrations.filter(
                 item => item.approval_status === "Pending"
             ).length;
@@ -275,33 +352,96 @@ document.addEventListener("DOMContentLoaded", () => {
             document.getElementById("approved-registrations").textContent =
                 approved;
 
+
             if (registrations.length === 0) {
 
-                table.innerHTML =
-                    '<tr><td colspan="5">You have not registered for any events yet.</td></tr>';
+                table.innerHTML = `
+                    <tr>
+                        <td colspan="8">
+                            You have not registered for any events yet.
+                        </td>
+                    </tr>
+                `;
 
                 return;
             }
 
+
+            // Render registration and offline payment information.
             table.innerHTML = registrations.map(item => {
 
                 const event = item.event || {};
 
+                const paymentStatus =
+                    item.payment_status || "Not Required";
+
+                const isPaid =
+                    paymentStatus !== "Not Required" ||
+                    event.is_paid === true;
+
+                const paymentAmount = isPaid
+                    ? formatCurrency(
+                        item.payment_amount ?? event.registration_fee
+                    )
+                    : "Free";
+
+                const paymentMethod = isPaid
+                    ? (item.payment_method || "Not submitted")
+                    : "—";
+
+                const paymentStatusHTML = `
+                    <span class="status ${statusClass(paymentStatus)}">
+                        ${escapeHTML(paymentStatus)}
+                    </span>
+                `;
+
+                const approvalStatusHTML = `
+                    <span class="status ${statusClass(item.approval_status)}">
+                        ${escapeHTML(item.approval_status || "Pending")}
+                    </span>
+                `;
+
+                const attendanceStatusHTML = `
+                    <span class="status ${statusClass(item.attendance_status)}">
+                        ${escapeHTML(item.attendance_status || "Not Marked")}
+                    </span>
+                `;
+
                 return `
                     <tr>
-                        <td>${escapeHTML(event.event_title)}</td>
-                        <td>${escapeHTML(event.category_name || "General")}</td>
-                        <td>${formatDate(item.registration_date)}</td>
+
                         <td>
-                            <span class="status ${statusClass(item.approval_status)}">
-                                ${escapeHTML(item.approval_status)}
-                            </span>
+                            ${escapeHTML(event.event_title || "College Event")}
                         </td>
+
                         <td>
-                            <span class="status ${statusClass(item.attendance_status)}">
-                                ${escapeHTML(item.attendance_status)}
-                            </span>
+                            ${escapeHTML(event.category_name || "General")}
                         </td>
+
+                        <td>
+                            ${formatDate(item.registration_date)}
+                        </td>
+
+                        <td>
+                            <strong>${paymentAmount}</strong>
+                        </td>
+
+                        <td>
+                            ${paymentStatusHTML}
+                        </td>
+
+                        <td>
+                            ${escapeHTML(paymentMethod)}
+                        </td>
+
+                        <td>
+                            ${approvalStatusHTML}
+                        </td>
+
+                        <td>
+                            ${attendanceStatusHTML}
+                        </td>
+
                     </tr>
                 `;
 
@@ -309,8 +449,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
         } catch (error) {
 
-            table.innerHTML =
-                '<tr><td colspan="5">Unable to load registrations.</td></tr>';
+            table.innerHTML = `
+                <tr>
+                    <td colspan="8">
+                        Unable to load registrations.
+                    </td>
+                </tr>
+            `;
 
             showMessage(
                 "registrations-message",
@@ -322,7 +467,10 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
-    // Load certificates.
+    // =====================================================
+    // LOAD CERTIFICATES
+    // =====================================================
+
     async function loadCertificates() {
 
         const container =
@@ -382,6 +530,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
             }).join("");
 
+
+            // Certificate download listeners.
             container.querySelectorAll(".download-btn").forEach(button => {
 
                 button.addEventListener("click", async () => {
@@ -408,7 +558,9 @@ document.addEventListener("DOMContentLoaded", () => {
                         }
 
                         if (!response.ok) {
+
                             const errorData = await response.json().catch(() => ({}));
+
                             throw new Error(
                                 errorData.message || "Certificate download failed."
                             );
@@ -417,10 +569,12 @@ document.addEventListener("DOMContentLoaded", () => {
                         const blob = await response.blob();
 
                         const url = URL.createObjectURL(blob);
+
                         const link = document.createElement("a");
 
                         link.href = url;
-                        link.download = `CEMS-Certificate-${certificateId}.pdf`;
+                        link.download =
+                            `CEMS-Certificate-${certificateId}.pdf`;
 
                         document.body.appendChild(link);
                         link.click();
@@ -461,7 +615,10 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
-    // Logout.
+    // =====================================================
+    // LOGOUT
+    // =====================================================
+
     function logout() {
 
         localStorage.removeItem("cemsToken");
@@ -473,13 +630,17 @@ document.addEventListener("DOMContentLoaded", () => {
         window.location.replace("login.html");
     }
 
-    document.getElementById("logout-btn").addEventListener("click", logout);
+    document.getElementById("logout-btn")
+        .addEventListener("click", logout);
 
     document.getElementById("sidebar-logout-btn")
         .addEventListener("click", logout);
 
 
-    // Refresh buttons.
+    // =====================================================
+    // REFRESH BUTTONS
+    // =====================================================
+
     document.getElementById("refresh-events")
         .addEventListener("click", loadEvents);
 
@@ -490,7 +651,10 @@ document.addEventListener("DOMContentLoaded", () => {
         .addEventListener("click", loadCertificates);
 
 
-    // Highlight selected navigation section.
+    // =====================================================
+    // NAVIGATION ACTIVE STATE
+    // =====================================================
+
     document.querySelectorAll(".nav-link[href^='#']").forEach(link => {
 
         link.addEventListener("click", () => {
@@ -506,7 +670,10 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
 
-    // Load dashboard data.
+    // =====================================================
+    // LOAD DASHBOARD DATA
+    // =====================================================
+
     loadEvents();
     loadRegistrations();
     loadCertificates();
@@ -514,9 +681,9 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 
-/* ========================================
-   MOBILE NAVIGATION DRAWER
-======================================== */
+// =====================================================
+// MOBILE NAVIGATION DRAWER
+// =====================================================
 
 document.addEventListener("DOMContentLoaded", () => {
 
@@ -530,6 +697,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (!drawerToggle || !sidebar || !overlay) return;
 
+
     function openDrawer() {
 
         sidebar.classList.add("drawer-open");
@@ -538,6 +706,7 @@ document.addEventListener("DOMContentLoaded", () => {
         document.body.classList.add("drawer-active");
 
         drawerToggle.setAttribute("aria-expanded", "true");
+
         drawerToggle.setAttribute(
             "aria-label",
             "Close navigation menu"
@@ -545,6 +714,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         drawerToggle.textContent = "✕";
     }
+
 
     function closeDrawer() {
 
@@ -554,6 +724,7 @@ document.addEventListener("DOMContentLoaded", () => {
         document.body.classList.remove("drawer-active");
 
         drawerToggle.setAttribute("aria-expanded", "false");
+
         drawerToggle.setAttribute(
             "aria-label",
             "Open navigation menu"
@@ -561,6 +732,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         drawerToggle.textContent = "☰";
     }
+
 
     drawerToggle.addEventListener("click", () => {
 
@@ -572,13 +744,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
     });
 
+
     overlay.addEventListener("click", closeDrawer);
+
 
     navLinks.forEach(link => {
 
         link.addEventListener("click", closeDrawer);
 
     });
+
 
     document.addEventListener("keydown", event => {
 
@@ -587,6 +762,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
     });
+
 
     window.addEventListener("resize", () => {
 

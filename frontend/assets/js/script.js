@@ -5,19 +5,16 @@
 
 document.addEventListener("DOMContentLoaded", () => {
 
-    // DOM elements
     const menuToggle = document.getElementById("menuToggle");
     const mobileMenu = document.getElementById("mobileMenu");
     const menuOverlay = document.getElementById("menuOverlay");
     const menuClose = document.getElementById("menuClose");
 
-    // Check required elements
     if (!menuToggle || !mobileMenu || !menuOverlay) {
         console.error("Navigation drawer elements not found.");
         return;
     }
 
-    // OPEN MENU
     function openMenu() {
 
         mobileMenu.classList.add("open");
@@ -34,10 +31,8 @@ document.addEventListener("DOMContentLoaded", () => {
         if (menuClose) {
             menuClose.focus();
         }
-
     }
 
-    // CLOSE MENU
     function closeMenu() {
 
         if (!mobileMenu.classList.contains("open")) return;
@@ -54,10 +49,8 @@ document.addEventListener("DOMContentLoaded", () => {
         mobileMenu.setAttribute("aria-hidden", "true");
 
         document.body.style.overflow = "";
-
     }
 
-    // OPEN MENU BUTTON
     menuToggle.addEventListener("click", () => {
 
         if (mobileMenu.classList.contains("open")) {
@@ -65,18 +58,14 @@ document.addEventListener("DOMContentLoaded", () => {
         } else {
             openMenu();
         }
-
     });
 
-    // CLOSE BUTTON
     if (menuClose) {
         menuClose.addEventListener("click", closeMenu);
     }
 
-    // CLICK OUTSIDE MENU
     menuOverlay.addEventListener("click", closeMenu);
 
-    // CLOSE USING ESCAPE
     document.addEventListener("keydown", (event) => {
 
         if (
@@ -85,11 +74,8 @@ document.addEventListener("DOMContentLoaded", () => {
         ) {
             closeMenu();
         }
-
     });
 
-    // CLOSE AFTER CLICKING LINKS OR MENU ACTIONS
-    // Event delegation also handles dynamically created account links.
     mobileMenu.addEventListener("click", (event) => {
 
         const clickedElement = event.target.closest(
@@ -99,7 +85,6 @@ document.addEventListener("DOMContentLoaded", () => {
         if (clickedElement) {
             closeMenu();
         }
-
     });
 
 });
@@ -124,7 +109,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (!eventsGrid || !noEventsMessage) return;
 
-    // Keep the existing card structure and CSS classes.
     const originalCard = eventsGrid.querySelector(".event-card");
 
     if (!originalCard) {
@@ -134,7 +118,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const eventCardTemplate = originalCard.cloneNode(true);
 
-    // Remove hardcoded cards. They will be replaced by API data.
     eventsGrid.replaceChildren();
 
     let allEvents = [];
@@ -160,7 +143,6 @@ document.addEventListener("DOMContentLoaded", () => {
         };
 
         return aliases[category] || category.replace(/\s+/g, "-");
-
     }
 
 
@@ -178,7 +160,6 @@ document.addEventListener("DOMContentLoaded", () => {
         };
 
         return symbols[category] || "🎉";
-
     }
 
 
@@ -210,7 +191,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 month: "short"
             }).format(date).toUpperCase()
         };
-
     }
 
 
@@ -232,7 +212,33 @@ document.addEventListener("DOMContentLoaded", () => {
             hour: "numeric",
             minute: "2-digit"
         }).format(date);
+    }
 
+
+    // FORMAT REGISTRATION FEE
+    function formatRegistrationFee(event) {
+
+        const isPaid =
+            event.is_paid === true ||
+            event.is_paid === 1 ||
+            String(event.is_paid).toLowerCase() === "true";
+
+        if (!isPaid) {
+            return "Free";
+        }
+
+        const fee = Number(event.registration_fee);
+
+        if (
+            event.registration_fee === null ||
+            event.registration_fee === undefined ||
+            event.registration_fee === "" ||
+            !Number.isFinite(fee)
+        ) {
+            return "Fee information unavailable";
+        }
+
+        return `₹${fee.toFixed(2)}`;
     }
 
 
@@ -242,17 +248,14 @@ document.addEventListener("DOMContentLoaded", () => {
         const paragraph = document.createElement("p");
 
         const strong = document.createElement("strong");
-
         strong.textContent = `${label}: `;
 
         const span = document.createElement("span");
-
         span.textContent = value || "Not available";
 
         paragraph.append(strong, span);
 
         return paragraph;
-
     }
 
 
@@ -262,22 +265,17 @@ document.addEventListener("DOMContentLoaded", () => {
         const card = eventCardTemplate.cloneNode(true);
 
         const categoryName = event.category_name || "General";
-
         const category = getCategorySlug(categoryName);
-
         const eventDate = formatEventDate(event.start_at);
 
         card.dataset.category = category;
-
         card.hidden = false;
 
         // CATEGORY VISUAL
         const visual = card.querySelector(".event-visual");
 
         if (visual) {
-
             visual.classList.add(`${category}-visual`);
-
         }
 
         // CATEGORY NAME
@@ -310,7 +308,6 @@ document.addEventListener("DOMContentLoaded", () => {
             if (month) {
                 month.textContent = eventDate.month;
             }
-
         }
 
         // EVENT TITLE
@@ -326,8 +323,8 @@ document.addEventListener("DOMContentLoaded", () => {
         if (description) {
 
             description.textContent =
-                event.description || "More information about this event will be available soon.";
-
+                event.description ||
+                "More information about this event will be available soon.";
         }
 
         // EVENT META / VENUE
@@ -345,28 +342,46 @@ document.addEventListener("DOMContentLoaded", () => {
             extraDetails.replaceChildren();
 
             extraDetails.append(
+
                 createDetail("Venue", event.venue),
-                createDetail("Starts", formatDateTime(event.start_at)),
-                createDetail("Ends", formatDateTime(event.end_at)),
-                createDetail("Registration Deadline", formatDateTime(event.registration_deadline)),
+
+                // NEW: REGISTRATION FEE
+                createDetail(
+                    "Registration Fee",
+                    formatRegistrationFee(event)
+                ),
+
+                createDetail(
+                    "Starts",
+                    formatDateTime(event.start_at)
+                ),
+
+                createDetail(
+                    "Ends",
+                    formatDateTime(event.end_at)
+                ),
+
+                createDetail(
+                    "Registration Deadline",
+                    formatDateTime(event.registration_deadline)
+                ),
+
                 createDetail(
                     "Available Capacity",
                     event.capacity !== null && event.capacity !== undefined
                         ? String(event.capacity)
                         : "Not specified"
                 ),
+
                 createDetail("Organizer", event.organizer_name)
             );
 
             extraDetails.hidden = true;
-
         }
 
 
         /* =========================================
            ENTIRE EVENT CARD CLICK FUNCTIONALITY
-           Click anywhere on the card to show/hide
-           event details.
         ========================================= */
 
         const detailsButton = card.querySelector(".details-btn");
@@ -375,7 +390,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const label = detailsButton.querySelector(".details-label");
 
-            // INITIAL STATE
             detailsButton.setAttribute("aria-expanded", "false");
 
             extraDetails.hidden = true;
@@ -393,35 +407,27 @@ document.addEventListener("DOMContentLoaded", () => {
                 const isExpanded =
                     detailsButton.getAttribute("aria-expanded") === "true";
 
-                // Show or hide details
                 extraDetails.hidden = isExpanded;
 
-                // Update accessibility state
                 detailsButton.setAttribute(
                     "aria-expanded",
                     String(!isExpanded)
                 );
 
-                // Update button label
                 if (label) {
 
                     label.textContent = isExpanded
                         ? "View Details"
                         : "Hide Details";
-
                 }
 
-                // Update card appearance
                 card.classList.toggle("details-open", !isExpanded);
-
             }
 
 
-            // CLICK ANYWHERE ON THE EVENT CARD
+            // CLICK ANYWHERE ON EVENT CARD
             card.addEventListener("click", (clickEvent) => {
 
-                // Ignore clicks on unrelated interactive elements.
-                // The View Details button is intentionally not excluded.
                 if (
                     clickEvent.target.closest(
                         "a, input, select, textarea"
@@ -431,14 +437,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
 
                 toggleEventDetails();
-
             });
-
         }
 
 
         // OPTIONAL EVENT IMAGE
-        // Existing category-themed CSS visuals remain the fallback.
         if (event.image_url && visual) {
 
             visual.style.backgroundImage =
@@ -446,11 +449,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
             visual.style.backgroundSize = "cover";
             visual.style.backgroundPosition = "center";
-
         }
 
         return card;
-
     }
 
 
@@ -472,20 +473,14 @@ document.addEventListener("DOMContentLoaded", () => {
             if (matchesCategory) {
                 visibleCount++;
             }
-
         });
 
-        if (noEventsMessage) {
+        noEventsMessage.hidden = visibleCount !== 0;
 
-            noEventsMessage.hidden = visibleCount !== 0;
-
-            if (visibleCount === 0) {
-                noEventsMessage.textContent =
-                    "No upcoming events found in this category.";
-            }
-
+        if (visibleCount === 0) {
+            noEventsMessage.textContent =
+                "No upcoming events found in this category.";
         }
-
     }
 
 
@@ -506,13 +501,10 @@ document.addEventListener("DOMContentLoaded", () => {
                     "aria-pressed",
                     String(isActive)
                 );
-
             });
 
             applyEventFilter();
-
         });
-
     });
 
 
@@ -526,7 +518,6 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             noEventsMessage.hidden = false;
-
             noEventsMessage.textContent = "Loading upcoming events...";
 
             const response = await fetch(
@@ -548,7 +539,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
             allEvents = result.events;
 
-            // Show only the first four upcoming events on homepage.
             const homepageEvents = allEvents.slice(0, 4);
 
             eventsGrid.replaceChildren();
@@ -561,7 +551,6 @@ document.addEventListener("DOMContentLoaded", () => {
                     "No upcoming events available right now. Please check back later.";
 
                 return;
-
             }
 
             homepageEvents.forEach(event => {
@@ -569,10 +558,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 const card = createEventCard(event);
 
                 eventsGrid.appendChild(card);
-
             });
 
-            // Apply currently selected filter.
             applyEventFilter();
 
         } catch (error) {
@@ -585,9 +572,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             noEventsMessage.textContent =
                 "Unable to load upcoming events. Please try again later.";
-
         }
-
     }
 
 
@@ -614,9 +599,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const category = card.dataset.category;
 
             console.log("Selected event category:", category);
-
         });
-
     });
 
 });
@@ -643,7 +626,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const previousButton = document.getElementById("testimonial-prev");
     const nextButton = document.getElementById("testimonial-next");
 
-    // Stop if testimonial section is not present.
     if (
         !avatar ||
         !name ||
@@ -673,7 +655,6 @@ document.addEventListener("DOMContentLoaded", () => {
             .slice(0, 2)
             .map(word => word.charAt(0).toUpperCase())
             .join("");
-
     }
 
 
@@ -709,7 +690,6 @@ document.addEventListener("DOMContentLoaded", () => {
         counter.textContent =
             `${currentIndex + 1} / ${testimonials.length}`;
 
-        // UPDATE NAVIGATION DOTS
         const dots = dotsContainer.querySelectorAll(
             ".testimonial-dot"
         );
@@ -725,16 +705,13 @@ document.addEventListener("DOMContentLoaded", () => {
             } else {
                 dot.removeAttribute("aria-current");
             }
-
         });
 
-        // REPLAY CARD ENTRANCE ANIMATION
         card.style.animation = "none";
 
         void card.offsetWidth;
 
         card.style.animation = "";
-
     }
 
 
@@ -760,9 +737,7 @@ document.addEventListener("DOMContentLoaded", () => {
             });
 
             dotsContainer.appendChild(dot);
-
         });
-
     }
 
 
@@ -791,7 +766,6 @@ document.addEventListener("DOMContentLoaded", () => {
         previousButton.disabled = true;
 
         nextButton.disabled = true;
-
     }
 
 
@@ -821,7 +795,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 throw new Error("Invalid testimonials response.");
             }
 
-            // USE ONLY VALID APPROVED TESTIMONIAL DATA
             testimonials = result.testimonials.filter(student => {
 
                 return (
@@ -831,7 +804,6 @@ document.addEventListener("DOMContentLoaded", () => {
                     student.rating >= 1 &&
                     student.rating <= 5
                 );
-
             });
 
             if (testimonials.length === 0) {
@@ -839,7 +811,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 showEmptyTestimonials();
 
                 return;
-
             }
 
             previousButton.disabled = false;
@@ -879,9 +850,7 @@ document.addEventListener("DOMContentLoaded", () => {
             previousButton.disabled = true;
 
             nextButton.disabled = true;
-
         }
-
     }
 
 
@@ -889,7 +858,6 @@ document.addEventListener("DOMContentLoaded", () => {
     previousButton.addEventListener("click", () => {
 
         showTestimonial(currentIndex - 1);
-
     });
 
 
@@ -897,7 +865,6 @@ document.addEventListener("DOMContentLoaded", () => {
     nextButton.addEventListener("click", () => {
 
         showTestimonial(currentIndex + 1);
-
     });
 
 
@@ -936,9 +903,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 top: 0,
                 behavior: prefersReducedMotion ? "auto" : "smooth"
             });
-
         });
-
     }
 
 });

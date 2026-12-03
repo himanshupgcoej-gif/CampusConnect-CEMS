@@ -116,8 +116,6 @@ const modalRegister = $("#modalRegister");
    2A. TOP REGISTRATION BUTTON
 ========================================= */
 
-// Registration button beside event title.
-
 const modalRegisterTop = document.createElement("button");
 
 modalRegisterTop.type = "button";
@@ -134,8 +132,6 @@ modalRegisterTop.setAttribute(
     "Register for this event"
 );
 
-
-// Create title and registration button wrapper.
 
 const modalTitleRow = document.createElement("div");
 
@@ -346,6 +342,36 @@ function formatShortDate(dateValue) {
 }
 
 
+/* =========================================
+   5A. REGISTRATION FEE FORMATTER
+========================================= */
+
+function formatRegistrationFee(event) {
+
+    const isPaid =
+        event.isPaid === true ||
+        event.isPaid === 1 ||
+        String(event.isPaid).toLowerCase() === "true";
+
+    if (!isPaid) {
+        return "Free";
+    }
+
+    const fee = Number(event.registrationFee);
+
+    if (
+        event.registrationFee === null ||
+        event.registrationFee === undefined ||
+        event.registrationFee === "" ||
+        !Number.isFinite(fee)
+    ) {
+        return "Fee information unavailable";
+    }
+
+    return `₹${fee.toFixed(2)}`;
+}
+
+
 function showToast(message) {
 
     if (!toast) return;
@@ -405,6 +431,18 @@ function normalizeEvent(event) {
         remainingSeats: Number(event.remaining_seats || 0),
 
         registrationStatus: event.registration_status || "Closed",
+
+        // NEW: PAID EVENT INFORMATION
+        isPaid:
+            event.is_paid === true ||
+            event.is_paid === 1 ||
+            String(event.is_paid).toLowerCase() === "true",
+
+        registrationFee:
+            event.registration_fee !== null &&
+            event.registration_fee !== undefined
+                ? Number(event.registration_fee)
+                : null,
 
         imageUrl: event.image_url || null,
 
@@ -555,8 +593,6 @@ async function registerForEvent(eventId) {
     const user = getLoggedInUser();
 
 
-    // Redirect logged-out visitors to login.
-
     if (!token || !user) {
 
         window.location.href =
@@ -565,8 +601,6 @@ async function registerForEvent(eventId) {
         return;
     }
 
-
-    // Only students can register.
 
     if (
         String(user.role || "").toLowerCase() !== "student"
@@ -579,8 +613,6 @@ async function registerForEvent(eventId) {
         return;
     }
 
-
-    // Check registration availability.
 
     if (
 
@@ -597,8 +629,6 @@ async function registerForEvent(eventId) {
         return;
     }
 
-
-    // Handle both registration buttons together.
 
     const registrationButtons = [
 
@@ -660,8 +690,6 @@ async function registerForEvent(eventId) {
         }
 
 
-        // Handle expired authentication.
-
         if (response.status === 401) {
 
             clearAuthData();
@@ -678,8 +706,6 @@ async function registerForEvent(eventId) {
             return;
         }
 
-
-        // Handle unauthorized registration.
 
         if (response.status === 403) {
 
@@ -713,8 +739,6 @@ async function registerForEvent(eventId) {
 
         );
 
-
-        // Refresh event information and seat availability.
 
         await loadEvents();
 
@@ -762,8 +786,6 @@ async function handlePendingEventRegistration() {
 
     if (!eventId) return;
 
-
-    // Remove parameter before registration.
 
     params.delete("register_event");
 
@@ -995,8 +1017,6 @@ function createCategoryChips() {
 
     updateCategoryChipSelection();
 
-
-    // Use delegated event handling to avoid duplicate listeners.
 
     if (!container.dataset.listenerAttached) {
 
@@ -1314,8 +1334,6 @@ function getFilteredEvents() {
 
         case "seats":
 
-            // Fewest remaining seats first.
-
             filtered.sort((a, b) =>
 
                 a.remainingSeats - b.remainingSeats
@@ -1533,8 +1551,6 @@ function renderEvents() {
         .join("");
 
 
-    // GRID / LIST VIEW
-
     eventsGrid.classList.toggle("list-view", listView);
 
 
@@ -1561,19 +1577,13 @@ function renderEvents() {
     );
 
 
-    // RESULTS COUNT
-
     resultsCount.textContent =
 
         `Showing ${visibleEvents.length} of ${filtered.length} events`;
 
 
-    // EMPTY STATE
-
     emptyState.hidden = filtered.length !== 0;
 
-
-    // LOAD MORE
 
     loadMore.hidden = visibleEvents.length >= filtered.length;
 
@@ -1732,6 +1742,9 @@ function openEventModal(id) {
 
         ["Capacity", event.capacity ?? "Not specified"],
 
+        // NEW: REGISTRATION FEE
+        ["Registration Fee", formatRegistrationFee(event)],
+
         ["Registered Students", event.registeredCount],
 
         ["Remaining Seats", event.remainingSeats],
@@ -1822,8 +1835,6 @@ function openEventModal(id) {
             : "Register to Login →";
 
 
-    // BOTTOM REGISTRATION BUTTON
-
     modalRegister.hidden = !canRegister;
 
     modalRegister.href =
@@ -1833,19 +1844,13 @@ function openEventModal(id) {
     modalRegister.textContent = registrationButtonText;
 
 
-    // TOP REGISTRATION BUTTON
-
     modalRegisterTop.hidden = !canRegister;
 
     modalRegisterTop.textContent = registrationButtonText;
 
 
-    // SAVE BUTTON
-
     updateModalSaveButton();
 
-
-    // OPEN MODAL
 
     eventModal.hidden = false;
 
@@ -1943,9 +1948,6 @@ function resetFilters() {
    23. MOBILE NAVIGATION
    Managed by auth-header.js
 ========================================= */
-
-// No duplicate mobile navigation handlers here.
-// Shared auth-header.js manages the mobile drawer.
 
 
 /* =========================================
@@ -2061,8 +2063,6 @@ viewToggle.addEventListener("click", () => {
 document.addEventListener("click", event => {
 
 
-    // Find clicked elements.
-
     const saveButton = event.target.closest("[data-save]");
 
     const detailsButton = event.target.closest("[data-details]");
@@ -2070,7 +2070,7 @@ document.addEventListener("click", event => {
     const eventCard = event.target.closest("[data-event-card]");
 
 
-    // 1. SAVE BUTTON
+    // SAVE BUTTON
 
     if (saveButton) {
 
@@ -2080,7 +2080,7 @@ document.addEventListener("click", event => {
     }
 
 
-    // 2. VIEW DETAILS BUTTON
+    // VIEW DETAILS BUTTON
 
     if (detailsButton) {
 
@@ -2090,7 +2090,7 @@ document.addEventListener("click", event => {
     }
 
 
-    // 3. ENTIRE EVENT CARD
+    // ENTIRE EVENT CARD
 
     if (eventCard) {
 
@@ -2215,7 +2215,6 @@ document.querySelectorAll("[data-footer-category]").forEach(link => {
 
 
 // ESCAPE KEY - EVENT MODAL ONLY
-// Mobile menu Escape handling belongs to auth-header.js.
 
 document.addEventListener("keydown", event => {
 

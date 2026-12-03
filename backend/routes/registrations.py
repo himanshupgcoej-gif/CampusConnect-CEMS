@@ -45,7 +45,9 @@ def register_for_event(event_id):
                 start_at,
                 event_title,
                 venue,
-                end_at
+                end_at,
+                is_paid,
+                registration_fee
             FROM public.events
             WHERE event_id = %s
             FOR UPDATE
@@ -64,6 +66,8 @@ def register_for_event(event_id):
         registration_deadline = event[2]
         capacity = event[3]
         event_start = event[4]
+        is_paid = bool(event[8])
+        registration_fee = float(event[9] or 0)
 
         # Event must be published.
         if event_status != "Published":
@@ -151,13 +155,37 @@ def register_for_event(event_id):
                 "message": "Sorry, this event is full."
             }), 400
 
+        # Set payment details according to event type.
+        if is_paid:
+            payment_status = "Pending"
+            payment_amount = registration_fee
+        else:
+            payment_status = "Not Required"
+            payment_amount = None
+
         # Create registration.
         cursor.execute("""
-            INSERT INTO public.registrations
-                (event_id, student_id, approval_status, attendance_status)
-            VALUES (%s, %s, 'Pending', 'Not Marked')
-            RETURNING registration_id, registration_date, approval_status
-        """, (event_id, student_id))
+            INSERT INTO public.registrations (
+                event_id,
+                student_id,
+                approval_status,
+                attendance_status,
+                payment_status,
+                payment_amount
+            )
+            VALUES (%s, %s, 'Pending', 'Not Marked', %s, %s)
+            RETURNING
+                registration_id,
+                registration_date,
+                approval_status,
+                payment_status,
+                payment_amount
+        """, (
+            event_id,
+            student_id,
+            payment_status,
+            payment_amount
+        ))
 
         registration = cursor.fetchone()
 
@@ -165,7 +193,6 @@ def register_for_event(event_id):
         conn.commit()
 
         # Send registration confirmation email.
-        # Email failure will not undo successful registration.
         email_sent = send_registration_confirmation(
             student_name=student_name,
             student_email=student_email,
@@ -175,16 +202,31 @@ def register_for_event(event_id):
             end_at=event[7]
         )
 
+        if is_paid:
+            message = (
+                "Registration submitted successfully. "
+                "Please complete the offline payment. "
+                "Your registration will be approved after payment verification."
+            )
+        else:
+            message = "Event registration successful."
+
         return jsonify({
             "success": True,
-            "message": "Event registration successful.",
+            "message": message,
             "email_sent": bool(email_sent),
             "registration": {
                 "registration_id": registration[0],
                 "event_id": event_id,
                 "student_id": student_id,
                 "registration_date": registration[1].isoformat(),
-                "approval_status": registration[2]
+                "approval_status": registration[2],
+                "payment_status": registration[3],
+                "payment_amount": (
+                    float(registration[4])
+                    if registration[4] is not None
+                    else None
+                )
             }
         }), 201
 
@@ -198,8 +240,6 @@ def register_for_event(event_id):
         }), 500
 
     except Exception as e:
-        # The database may already be committed if email sending
-        # or another post-commit operation raises an unexpected error.
         print("Registration Processing Error:", e)
 
         return jsonify({
@@ -238,11 +278,18 @@ def get_my_registrations():
                 r.registration_date,
                 r.approval_status,
                 r.attendance_status,
+                r.payment_status,
+                r.payment_amount,
+                r.payment_method,
+                r.payment_received_at,
+                r.payment_notes,
                 e.event_id,
                 e.event_title,
                 e.venue,
                 e.start_at,
                 e.end_at,
+                e.is_paid,
+                e.registration_fee,
                 c.category_name
             FROM public.registrations r
             JOIN public.events e
@@ -260,16 +307,29 @@ def get_my_registrations():
         for row in rows:
             registrations.append({
                 "registration_id": row[0],
-                "registration_date": row[1].isoformat(),
+                "registration_date": (
+                    row[1].isoformat() if row[1] else None
+                ),
                 "approval_status": row[2],
                 "attendance_status": row[3],
+                "payment_status": row[4],
+                "payment_amount": (
+                    float(row[5]) if row[5] is not None else None
+                ),
+                "payment_method": row[6],
+                "payment_received_at": (
+                    row[7].isoformat() if row[7] else None
+                ),
+                "payment_notes": row[8],
                 "event": {
-                    "event_id": row[4],
-                    "event_title": row[5],
-                    "venue": row[6],
-                    "start_at": row[7].isoformat() if row[7] else None,
-                    "end_at": row[8].isoformat() if row[8] else None,
-                    "category_name": row[9]
+                    "event_id": row[9],
+                    "event_title": row[10],
+                    "venue": row[11],
+                    "start_at": row[12].isoformat() if row[12] else None,
+                    "end_at": row[13].isoformat() if row[13] else None,
+                    "is_paid": bool(row[14]),
+                    "registration_fee": float(row[15] or 0),
+                    "category_name": row[16]
                 }
             })
 
@@ -342,6 +402,12 @@ def get_event_registrations(event_id):
                 r.registration_date,
                 r.approval_status,
                 r.attendance_status,
+                r.payment_status,
+                r.payment_amount,
+                r.payment_method,
+                r.payment_received_at,
+                r.payment_verified_by,
+                r.payment_notes,
                 u.user_id,
                 u.full_name,
                 u.email,
@@ -360,14 +426,26 @@ def get_event_registrations(event_id):
         for row in rows:
             registrations.append({
                 "registration_id": row[0],
-                "registration_date": row[1].isoformat(),
+                "registration_date": (
+                    row[1].isoformat() if row[1] else None
+                ),
                 "approval_status": row[2],
                 "attendance_status": row[3],
+                "payment_status": row[4],
+                "payment_amount": (
+                    float(row[5]) if row[5] is not None else None
+                ),
+                "payment_method": row[6],
+                "payment_received_at": (
+                    row[7].isoformat() if row[7] else None
+                ),
+                "payment_verified_by": row[8],
+                "payment_notes": row[9],
                 "student": {
-                    "user_id": row[4],
-                    "full_name": row[5],
-                    "email": row[6],
-                    "phone": row[7]
+                    "user_id": row[10],
+                    "full_name": row[11],
+                    "email": row[12],
+                    "phone": row[13]
                 }
             })
 
@@ -391,6 +469,207 @@ def get_event_registrations(event_id):
 
 
 # =====================================================
+# ORGANIZER / ADMIN: VERIFY OFFLINE PAYMENT
+# =====================================================
+
+@registrations_bp.route(
+    "/<int:registration_id>/payment",
+    methods=["PATCH"]
+)
+@role_required("Organizer", "Admin")
+def update_payment_status(registration_id):
+
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify({
+            "success": False,
+            "message": "Please provide valid JSON data."
+        }), 400
+
+    new_payment_status = data.get("payment_status")
+
+    if new_payment_status not in ("Received", "Rejected"):
+        return jsonify({
+            "success": False,
+            "message": "payment_status must be Received or Rejected."
+        }), 400
+
+    payment_method = data.get("payment_method")
+    payment_notes = data.get("payment_notes")
+
+    if payment_method is not None:
+        if not isinstance(payment_method, str) or len(payment_method) > 50:
+            return jsonify({
+                "success": False,
+                "message": "payment_method must be a string of at most 50 characters."
+            }), 400
+
+    if payment_notes is not None and not isinstance(payment_notes, str):
+        return jsonify({
+            "success": False,
+            "message": "payment_notes must be a string."
+        }), 400
+
+    conn = get_connection()
+
+    if conn is None:
+        return jsonify({
+            "success": False,
+            "message": "Database connection failed."
+        }), 500
+
+    try:
+        cursor = conn.cursor()
+        current_user = g.current_user
+
+        cursor.execute("""
+            SELECT
+                r.registration_id,
+                r.payment_status,
+                e.organizer_id,
+                e.is_paid,
+                r.approval_status
+            FROM public.registrations r
+            JOIN public.events e
+                ON r.event_id = e.event_id
+            WHERE r.registration_id = %s
+            FOR UPDATE OF r
+        """, (registration_id,))
+
+        registration = cursor.fetchone()
+
+        if not registration:
+            conn.rollback()
+            return jsonify({
+                "success": False,
+                "message": "Registration not found."
+            }), 404
+
+        current_payment_status = registration[1]
+        organizer_id = registration[2]
+        is_paid = bool(registration[3])
+        approval_status = registration[4]
+
+        # Check event ownership.
+        if (
+            current_user["role"] != "Admin"
+            and organizer_id != current_user["user_id"]
+        ):
+            conn.rollback()
+            return jsonify({
+                "success": False,
+                "message": "You are not authorized to verify this payment."
+            }), 403
+
+        # Payment verification is only for paid events.
+        if not is_paid:
+            conn.rollback()
+            return jsonify({
+                "success": False,
+                "message": "Payment verification is not required for free events."
+            }), 400
+
+        # Do not modify payment after registration is approved.
+        if approval_status == "Approved":
+            conn.rollback()
+            return jsonify({
+                "success": False,
+                "message": "Payment cannot be changed after registration approval."
+            }), 400
+
+        # Do not allow changing a payment already marked Received.
+        if current_payment_status == "Received":
+            conn.rollback()
+            return jsonify({
+                "success": False,
+                "message": "This payment has already been marked as Received."
+            }), 400
+
+        if current_payment_status == "Not Required":
+            conn.rollback()
+            return jsonify({
+                "success": False,
+                "message": "This registration does not require payment."
+            }), 400
+
+        cursor.execute("""
+            UPDATE public.registrations
+            SET
+                payment_status = %s,
+                payment_method = COALESCE(%s, payment_method),
+                payment_received_at = CASE
+                    WHEN %s = 'Received' THEN NOW()
+                    ELSE NULL
+                END,
+                payment_verified_by = %s,
+                payment_notes = COALESCE(%s, payment_notes)
+            WHERE registration_id = %s
+            RETURNING
+                registration_id,
+                payment_status,
+                payment_amount,
+                payment_method,
+                payment_received_at,
+                payment_verified_by,
+                payment_notes
+        """, (
+            new_payment_status,
+            payment_method,
+            new_payment_status,
+            current_user["user_id"],
+            payment_notes,
+            registration_id
+        ))
+
+        updated = cursor.fetchone()
+        conn.commit()
+
+        return jsonify({
+            "success": True,
+            "message": (
+                "Payment marked as received successfully."
+                if new_payment_status == "Received"
+                else "Payment marked as rejected."
+            ),
+            "registration": {
+                "registration_id": updated[0],
+                "payment_status": updated[1],
+                "payment_amount": (
+                    float(updated[2]) if updated[2] is not None else None
+                ),
+                "payment_method": updated[3],
+                "payment_received_at": (
+                    updated[4].isoformat() if updated[4] else None
+                ),
+                "payment_verified_by": updated[5],
+                "payment_notes": updated[6]
+            }
+        }), 200
+
+    except psycopg2.Error as e:
+        conn.rollback()
+        print("Update Payment Status Error:", e)
+
+        return jsonify({
+            "success": False,
+            "message": "Unable to update payment status."
+        }), 500
+
+    except Exception as e:
+        conn.rollback()
+        print("Payment Processing Error:", e)
+
+        return jsonify({
+            "success": False,
+            "message": "Payment processing encountered an error."
+        }), 500
+
+    finally:
+        conn.close()
+
+
+# =====================================================
 # ORGANIZER / ADMIN: APPROVE OR REJECT REGISTRATION
 # =====================================================
 
@@ -401,7 +680,6 @@ def get_event_registrations(event_id):
 @role_required("Organizer", "Admin")
 def update_registration_status(registration_id):
 
-    # Validate JSON input.
     data = request.get_json(silent=True)
 
     if not isinstance(data, dict):
@@ -441,7 +719,9 @@ def update_registration_status(registration_id):
                 e.event_title,
                 e.venue,
                 e.start_at,
-                e.end_at
+                e.end_at,
+                e.is_paid,
+                r.payment_status
             FROM public.registrations r
             JOIN public.events e
                 ON r.event_id = e.event_id
@@ -462,6 +742,8 @@ def update_registration_status(registration_id):
 
         current_status = registration[1]
         organizer_id = registration[2]
+        is_paid = bool(registration[9])
+        payment_status = registration[10]
 
         # Check event ownership.
         if (
@@ -482,6 +764,22 @@ def update_registration_status(registration_id):
                 "message": "Only Pending registrations can be updated."
             }), 400
 
+        # Paid registrations require verified payment before approval.
+        if (
+            new_status == "Approved"
+            and is_paid
+            and payment_status != "Received"
+        ):
+            conn.rollback()
+            return jsonify({
+                "success": False,
+                "message": (
+                    "Payment must be verified as Received "
+                    "before approving this registration."
+                ),
+                "payment_status": payment_status
+            }), 400
+
         # Update registration status.
         cursor.execute("""
             UPDATE public.registrations
@@ -491,15 +789,12 @@ def update_registration_status(registration_id):
         """, (new_status, registration_id))
 
         updated = cursor.fetchone()
-
-        # Commit status update before sending email.
         conn.commit()
 
         email_sent = None
 
         # Send approval email only when approved.
         if new_status == "Approved":
-
             email_sent = send_registration_approved(
                 student_name=registration[3],
                 student_email=registration[4],
@@ -529,6 +824,7 @@ def update_registration_status(registration_id):
         }), 500
 
     except Exception as e:
+        conn.rollback()
         print("Registration Status Processing Error:", e)
 
         return jsonify({
@@ -551,7 +847,6 @@ def update_registration_status(registration_id):
 @role_required("Organizer", "Admin")
 def mark_attendance(registration_id):
 
-    # Validate JSON input.
     data = request.get_json(silent=True)
 
     if not isinstance(data, dict):

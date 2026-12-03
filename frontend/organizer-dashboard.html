@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -35,13 +36,9 @@
                 Logout
             </button>
 
-            <button
-                id="menu-toggle"
-                class="menu-toggle"
-                type="button"
+            <button id="menu-toggle" class="menu-toggle" type="button"
                 aria-label="Open navigation menu"
-                aria-expanded="false"
-                aria-controls="organizer-sidebar">
+                aria-expanded="false" aria-controls="organizer-sidebar">
                 ☰
             </button>
         </div>
@@ -154,32 +151,20 @@
 
                             <div class="form-group full-width">
                                 <label for="event-title">Event Title *</label>
-                                <input
-                                    type="text"
-                                    id="event-title"
-                                    name="event_title"
-                                    placeholder="Enter event title"
-                                    required>
+                                <input type="text" id="event-title" name="event_title"
+                                    placeholder="Enter event title" required>
                             </div>
 
                             <div class="form-group full-width">
                                 <label for="event-description">Event Description *</label>
-                                <textarea
-                                    id="event-description"
-                                    name="description"
-                                    rows="4"
-                                    placeholder="Describe your event..."
-                                    required></textarea>
+                                <textarea id="event-description" name="description"
+                                    rows="4" placeholder="Describe your event..." required></textarea>
                             </div>
 
                             <div class="form-group">
                                 <label for="event-venue">Venue *</label>
-                                <input
-                                    type="text"
-                                    id="event-venue"
-                                    name="venue"
-                                    placeholder="Enter event venue"
-                                    required>
+                                <input type="text" id="event-venue" name="venue"
+                                    placeholder="Enter event venue" required>
                             </div>
 
                             <div class="form-group">
@@ -191,47 +176,64 @@
 
                             <div class="form-group">
                                 <label for="event-start">Start Date &amp; Time *</label>
-                                <input
-                                    type="datetime-local"
-                                    id="event-start"
-                                    name="start_at"
-                                    required>
+                                <input type="datetime-local" id="event-start"
+                                    name="start_at" required>
                             </div>
 
                             <div class="form-group">
                                 <label for="event-end">End Date &amp; Time *</label>
-                                <input
-                                    type="datetime-local"
-                                    id="event-end"
-                                    name="end_at"
-                                    required>
+                                <input type="datetime-local" id="event-end"
+                                    name="end_at" required>
                             </div>
 
                             <div class="form-group">
                                 <label for="event-deadline">Registration Deadline</label>
-                                <input
-                                    type="datetime-local"
-                                    id="event-deadline"
+                                <input type="datetime-local" id="event-deadline"
                                     name="registration_deadline">
                             </div>
 
                             <div class="form-group">
                                 <label for="event-capacity">Maximum Participants *</label>
+                                <input type="number" id="event-capacity" name="capacity"
+                                    min="1" placeholder="e.g. 100" required>
+                            </div>
+
+                            <!-- EVENT PAYMENT SETTINGS -->
+                            <div class="form-group full-width">
+                                <label for="event-payment-type">Registration Type *</label>
+
+                                <select id="event-payment-type" name="is_paid" required>
+                                    <option value="false" selected>Free Event</option>
+                                    <option value="true">Paid Event</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group full-width"
+                                id="registration-fee-group" hidden>
+
+                                <label for="event-registration-fee">
+                                    Registration Fee (₹) *
+                                </label>
+
                                 <input
                                     type="number"
-                                    id="event-capacity"
-                                    name="capacity"
-                                    min="1"
-                                    placeholder="e.g. 100"
-                                    required>
+                                    id="event-registration-fee"
+                                    name="registration_fee"
+                                    min="0.01"
+                                    max="99999999.99"
+                                    step="0.01"
+                                    placeholder="Enter registration fee">
+
+                                <small>
+                                    Students must complete offline payment.
+                                    Their registrations will be approved after payment verification.
+                                </small>
+
                             </div>
 
                             <div class="form-group full-width">
                                 <label for="event-image">Event Image URL</label>
-                                <input
-                                    type="url"
-                                    id="event-image"
-                                    name="image_url"
+                                <input type="url" id="event-image" name="image_url"
                                     placeholder="https://example.com/image.jpg">
                             </div>
 
@@ -242,9 +244,7 @@
                                 Clear Form
                             </button>
 
-                            <button
-                                type="submit"
-                                id="create-event-btn"
+                            <button type="submit" id="create-event-btn"
                                 class="primary-btn">
                                 Create Event
                             </button>
@@ -289,7 +289,8 @@
                         <p>View and manage students registered for your events.</p>
                     </div>
 
-                    <button id="refresh-registrations" class="secondary-btn" type="button">
+                    <button id="refresh-registrations" class="secondary-btn"
+                        type="button">
                         ↻ Refresh
                     </button>
                 </div>
@@ -310,6 +311,9 @@
                                 <th>Student Name</th>
                                 <th>Email</th>
                                 <th>Registration Date</th>
+                                <th>Payment Amount</th>
+                                <th>Payment Status</th>
+                                <th>Payment Method / Verification</th>
                                 <th>Approval Status</th>
                                 <th>Actions</th>
                             </tr>
@@ -317,7 +321,7 @@
 
                         <tbody id="registrations-table">
                             <tr>
-                                <td colspan="5">
+                                <td colspan="8">
                                     Select an event to view registrations.
                                 </td>
                             </tr>
@@ -337,7 +341,8 @@
                         <p>Mark attendance for approved participants.</p>
                     </div>
 
-                    <button id="refresh-attendance" class="secondary-btn" type="button">
+                    <button id="refresh-attendance" class="secondary-btn"
+                        type="button">
                         ↻ Refresh
                     </button>
                 </div>
@@ -357,15 +362,16 @@
                             <tr>
                                 <th>Student Name</th>
                                 <th>Email</th>
+                                <th>Registration Date</th>
                                 <th>Approval Status</th>
-                                <th>Attendance Status</th>
-                                <th>Action</th>
+                                <th>Attendance</th>
+                                <th>Actions</th>
                             </tr>
                         </thead>
 
                         <tbody id="attendance-table">
                             <tr>
-                                <td colspan="5">
+                                <td colspan="6">
                                     Select an event to manage attendance.
                                 </td>
                             </tr>
