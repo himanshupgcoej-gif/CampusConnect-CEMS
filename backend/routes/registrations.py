@@ -1,11 +1,16 @@
-
-from flask import Blueprint, request, jsonify, g
+from datetime import datetime
+from flask import Blueprint, request, jsonify, g, send_file
 from database import get_connection
 from routes.auth import role_required
 from email_service import (
     send_registration_confirmation,
     send_registration_approved
 )
+from io import BytesIO
+from openpyxl import Workbook
+from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
+from openpyxl.utils import get_column_letter
+from openpyxl.worksheet.table import Table, TableStyleInfo
 import psycopg2
 
 
@@ -35,7 +40,6 @@ def register_for_event(event_id):
     try:
         cursor = conn.cursor()
 
-        # Lock event row while checking available seats.
         cursor.execute("""
             SELECT
                 event_id,
@@ -69,7 +73,6 @@ def register_for_event(event_id):
         is_paid = bool(event[8])
         registration_fee = float(event[9] or 0)
 
-        # Event must be published.
         if event_status != "Published":
             conn.rollback()
             return jsonify({
@@ -77,7 +80,6 @@ def register_for_event(event_id):
                 "message": "This event is not open for registration."
             }), 400
 
-        # Prevent registration after the event has started.
         cursor.execute("""
             SELECT NOW() >= %s
         """, (event_start,))
@@ -89,7 +91,6 @@ def register_for_event(event_id):
                 "message": "Registration is closed because this event has already started."
             }), 400
 
-        # Check registration deadline.
         if registration_deadline is not None:
             cursor.execute("""
                 SELECT NOW() <= %s
@@ -104,7 +105,6 @@ def register_for_event(event_id):
 
         student_id = g.current_user["user_id"]
 
-        # Fetch student details for email notification.
         cursor.execute("""
             SELECT full_name, email
             FROM public.users
@@ -123,7 +123,6 @@ def register_for_event(event_id):
         student_name = student[0]
         student_email = student[1]
 
-        # Check whether this student already registered.
         cursor.execute("""
             SELECT registration_id
             FROM public.registrations
@@ -138,7 +137,6 @@ def register_for_event(event_id):
                 "message": "You have already registered for this event."
             }), 409
 
-        # Check available capacity.
         cursor.execute("""
             SELECT COUNT(*)
             FROM public.registrations
@@ -155,7 +153,6 @@ def register_for_event(event_id):
                 "message": "Sorry, this event is full."
             }), 400
 
-        # Set payment details according to event type.
         if is_paid:
             payment_status = "Pending"
             payment_amount = registration_fee
@@ -163,7 +160,6 @@ def register_for_event(event_id):
             payment_status = "Not Required"
             payment_amount = None
 
-        # Create registration.
         cursor.execute("""
             INSERT INTO public.registrations (
                 event_id,
@@ -189,10 +185,8 @@ def register_for_event(event_id):
 
         registration = cursor.fetchone()
 
-        # Commit registration before sending email.
         conn.commit()
 
-        # Send registration confirmation email.
         email_sent = send_registration_confirmation(
             student_name=student_name,
             student_email=student_email,
@@ -240,6 +234,7 @@ def register_for_event(event_id):
         }), 500
 
     except Exception as e:
+        conn.rollback()
         print("Registration Processing Error:", e)
 
         return jsonify({
@@ -385,8 +380,6 @@ def get_event_registrations(event_id):
                 "message": "Event not found."
             }), 404
 
-        # Admin can view all events.
-        # Organizer can view only their own events.
         if (
             current_user["role"] != "Admin"
             and event[0] != current_user["user_id"]
@@ -551,7 +544,6 @@ def update_payment_status(registration_id):
         is_paid = bool(registration[3])
         approval_status = registration[4]
 
-        # Check event ownership.
         if (
             current_user["role"] != "Admin"
             and organizer_id != current_user["user_id"]
@@ -562,7 +554,6 @@ def update_payment_status(registration_id):
                 "message": "You are not authorized to verify this payment."
             }), 403
 
-        # Payment verification is only for paid events.
         if not is_paid:
             conn.rollback()
             return jsonify({
@@ -570,7 +561,6 @@ def update_payment_status(registration_id):
                 "message": "Payment verification is not required for free events."
             }), 400
 
-        # Do not modify payment after registration is approved.
         if approval_status == "Approved":
             conn.rollback()
             return jsonify({
@@ -578,7 +568,6 @@ def update_payment_status(registration_id):
                 "message": "Payment cannot be changed after registration approval."
             }), 400
 
-        # Do not allow changing a payment already marked Received.
         if current_payment_status == "Received":
             conn.rollback()
             return jsonify({
@@ -708,7 +697,6 @@ def update_registration_status(registration_id):
         cursor = conn.cursor()
         current_user = g.current_user
 
-        # Fetch registration, student and event details.
         cursor.execute("""
             SELECT
                 r.registration_id,
@@ -745,7 +733,6 @@ def update_registration_status(registration_id):
         is_paid = bool(registration[9])
         payment_status = registration[10]
 
-        # Check event ownership.
         if (
             current_user["role"] != "Admin"
             and organizer_id != current_user["user_id"]
@@ -756,7 +743,6 @@ def update_registration_status(registration_id):
                 "message": "You are not authorized to manage this registration."
             }), 403
 
-        # Only Pending registrations can be updated.
         if current_status != "Pending":
             conn.rollback()
             return jsonify({
@@ -764,7 +750,6 @@ def update_registration_status(registration_id):
                 "message": "Only Pending registrations can be updated."
             }), 400
 
-        # Paid registrations require verified payment before approval.
         if (
             new_status == "Approved"
             and is_paid
@@ -780,7 +765,6 @@ def update_registration_status(registration_id):
                 "payment_status": payment_status
             }), 400
 
-        # Update registration status.
         cursor.execute("""
             UPDATE public.registrations
             SET approval_status = %s
@@ -793,7 +777,6 @@ def update_registration_status(registration_id):
 
         email_sent = None
 
-        # Send approval email only when approved.
         if new_status == "Approved":
             email_sent = send_registration_approved(
                 student_name=registration[3],
@@ -899,7 +882,6 @@ def mark_attendance(registration_id):
         approval_status = registration[1]
         organizer_id = registration[2]
 
-        # Check event ownership.
         if (
             current_user["role"] != "Admin"
             and organizer_id != current_user["user_id"]
@@ -910,7 +892,6 @@ def mark_attendance(registration_id):
                 "message": "You are not authorized to mark this attendance."
             }), 403
 
-        # Attendance is allowed only for approved students.
         if approval_status != "Approved":
             conn.rollback()
             return jsonify({
@@ -918,7 +899,6 @@ def mark_attendance(registration_id):
                 "message": "Attendance can only be marked for Approved registrations."
             }), 400
 
-        # Update attendance.
         cursor.execute("""
             UPDATE public.registrations
             SET attendance_status = %s
@@ -928,7 +908,6 @@ def mark_attendance(registration_id):
 
         updated = cursor.fetchone()
 
-        # If marked Absent, flag any existing Active certificate.
         if attendance_status == "Absent":
             cursor.execute("""
                 UPDATE public.certificates
@@ -955,6 +934,405 @@ def mark_attendance(registration_id):
         return jsonify({
             "success": False,
             "message": "Unable to mark attendance."
+        }), 500
+
+    finally:
+        conn.close()
+
+
+# =====================================================
+# ORGANIZER / ADMIN: EXPORT EVENT REGISTRATIONS TO EXCEL
+# =====================================================
+
+@registrations_bp.route(
+    "/events/<int:event_id>/export",
+    methods=["GET"]
+)
+@role_required("Organizer", "Admin")
+def export_event_registrations(event_id):
+
+    conn = get_connection()
+
+    if conn is None:
+        return jsonify({
+            "success": False,
+            "message": "Database connection failed."
+        }), 500
+
+    try:
+        cursor = conn.cursor()
+        current_user = g.current_user
+
+        # -------------------------------------------------
+        # FETCH EVENT AND CHECK OWNERSHIP
+        # -------------------------------------------------
+
+        cursor.execute("""
+            SELECT
+                event_id,
+                event_title,
+                venue,
+                start_at,
+                end_at,
+                organizer_id,
+                is_paid,
+                registration_fee
+            FROM public.events
+            WHERE event_id = %s
+        """, (event_id,))
+
+        event = cursor.fetchone()
+
+        if not event:
+            return jsonify({
+                "success": False,
+                "message": "Event not found."
+            }), 404
+
+        # Organizers can export only their own events.
+        # Admins can export any event.
+        if (
+            current_user["role"] != "Admin"
+            and event[5] != current_user["user_id"]
+        ):
+            return jsonify({
+                "success": False,
+                "message": "You are not authorized to export registrations for this event."
+            }), 403
+
+        # -------------------------------------------------
+        # FETCH ALL REGISTRATION AND STUDENT DETAILS
+        # -------------------------------------------------
+
+        cursor.execute("""
+            SELECT
+                r.registration_id,
+                u.full_name,
+                u.email,
+                u.prn,
+                u.department,
+                u.phone,
+                r.registration_date,
+                r.payment_amount,
+                r.payment_status,
+                r.payment_method,
+                r.payment_received_at,
+                r.approval_status,
+                r.attendance_status
+            FROM public.registrations r
+            JOIN public.users u
+                ON r.student_id = u.user_id
+            WHERE r.event_id = %s
+            ORDER BY r.registration_date DESC
+        """, (event_id,))
+
+        registrations = cursor.fetchall()
+
+        # -------------------------------------------------
+        # CREATE EXCEL WORKBOOK
+        # -------------------------------------------------
+
+        workbook = Workbook()
+        worksheet = workbook.active
+        worksheet.title = "Registrations"
+
+        # Theme colors.
+        purple_fill = PatternFill(
+            fill_type="solid",
+            fgColor="7652D6"
+        )
+
+        light_purple_fill = PatternFill(
+            fill_type="solid",
+            fgColor="F0EDFA"
+        )
+
+        dark_fill = PatternFill(
+            fill_type="solid",
+            fgColor="31215C"
+        )
+
+        white_font = Font(
+            name="Arial",
+            bold=True,
+            color="FFFFFF",
+            size=11
+        )
+
+        title_font = Font(
+            name="Arial",
+            bold=True,
+            color="FFFFFF",
+            size=16
+        )
+
+        section_font = Font(
+            name="Arial",
+            bold=True,
+            color="7652D6",
+            size=11
+        )
+
+        normal_font = Font(
+            name="Arial",
+            size=10,
+            color="333333"
+        )
+
+        thin_border = Border(
+            bottom=Side(
+                style="thin",
+                color="E2DDF0"
+            )
+        )
+
+        # -------------------------------------------------
+        # EVENT INFORMATION SECTION
+        # -------------------------------------------------
+
+        worksheet.merge_cells("A1:M1")
+        worksheet["A1"] = "CAMPUSCONNECT - EVENT REGISTRATION REPORT"
+        worksheet["A1"].fill = dark_fill
+        worksheet["A1"].font = title_font
+        worksheet["A1"].alignment = Alignment(
+            horizontal="center",
+            vertical="center"
+        )
+        worksheet.row_dimensions[1].height = 32
+
+        worksheet.merge_cells("A2:M2")
+        worksheet["A2"] = f"Event: {event[1]}"
+        worksheet["A2"].font = Font(
+            name="Arial",
+            bold=True,
+            size=12,
+            color="31215C"
+        )
+
+        worksheet.merge_cells("A3:M3")
+        worksheet["A3"] = f"Venue: {event[2] or 'Not specified'}"
+        worksheet["A3"].font = normal_font
+
+        worksheet.merge_cells("A4:M4")
+        worksheet["A4"] = (
+            f"Event Start: {event[3].strftime('%d-%m-%Y %I:%M %p') if event[3] else 'N/A'}"
+            f"    |    Event End: {event[4].strftime('%d-%m-%Y %I:%M %p') if event[4] else 'N/A'}"
+        )
+        worksheet["A4"].font = normal_font
+
+        worksheet.merge_cells("A5:M5")
+        worksheet["A5"] = (
+            f"Registration Type: {'Paid' if event[6] else 'Free'}"
+            f"    |    Registration Fee: ₹{float(event[7] or 0):.2f}"
+        )
+        worksheet["A5"].font = normal_font
+
+        worksheet.merge_cells("A6:M6")
+        worksheet["A6"] = (
+            f"Total Registrations: {len(registrations)}"
+            f"    |    Report Generated: {datetime.now().strftime('%d-%m-%Y %I:%M %p')}"
+        )
+        worksheet["A6"].font = section_font
+
+        # -------------------------------------------------
+        # REGISTRATION TABLE HEADERS
+        # -------------------------------------------------
+
+        headers = [
+            "Registration ID",
+            "Student Name",
+            "Email",
+            "PRN",
+            "Department",
+            "Phone",
+            "Registration Date",
+            "Payment Amount (INR)",
+            "Payment Status",
+            "Payment Method",
+            "Payment Received Date",
+            "Approval Status",
+            "Attendance Status"
+        ]
+
+        header_row = 8
+
+        for col_num, header in enumerate(headers, start=1):
+            cell = worksheet.cell(
+                row=header_row,
+                column=col_num,
+                value=header
+            )
+
+            cell.fill = purple_fill
+            cell.font = white_font
+            cell.alignment = Alignment(
+                horizontal="center",
+                vertical="center",
+                wrap_text=True
+            )
+
+        worksheet.row_dimensions[header_row].height = 35
+
+        # -------------------------------------------------
+        # ADD REGISTRATION DATA
+        # -------------------------------------------------
+
+        for row_num, registration in enumerate(
+            registrations,
+            start=header_row + 1
+        ):
+
+            values = [
+                registration[0],
+                registration[1],
+                registration[2],
+                registration[3],
+                registration[4],
+                registration[5],
+                registration[6],
+                (
+                    float(registration[7])
+                    if registration[7] is not None
+                    else None
+                ),
+                registration[8],
+                registration[9],
+                registration[10],
+                registration[11],
+                registration[12]
+            ]
+
+            for col_num, value in enumerate(values, start=1):
+
+                if isinstance(value, datetime):
+                    value = value.replace(tzinfo=None)
+
+                cell = worksheet.cell(
+                    row=row_num,
+                    column=col_num,
+                    value=value
+                )
+
+                cell.font = normal_font
+                cell.border = thin_border
+                cell.alignment = Alignment(
+                    vertical="center",
+                    wrap_text=True
+                )
+
+                # Alternate row background.
+                if row_num % 2 == 0:
+                    cell.fill = light_purple_fill
+
+                # Date formatting.
+                if col_num in (7, 11) and value is not None:
+                    cell.number_format = "DD-MM-YYYY HH:MM AM/PM"
+
+                # Currency formatting.
+                if col_num == 8 and value is not None:
+                    cell.number_format = '"₹"#,##0.00'
+
+        # -------------------------------------------------
+        # EXCEL TABLE AND FILTERS
+        # -------------------------------------------------
+
+        last_row = header_row + len(registrations)
+
+        if registrations:
+            table = Table(
+                displayName="EventRegistrations",
+                ref=f"A{header_row}:M{last_row}"
+            )
+
+            table_style = TableStyleInfo(
+                name="TableStyleMedium4",
+                showFirstColumn=False,
+                showLastColumn=False,
+                showRowStripes=True,
+                showColumnStripes=False
+            )
+
+            table.tableStyleInfo = table_style
+            worksheet.add_table(table)
+        else:
+            worksheet.auto_filter.ref = f"A{header_row}:M{header_row}"
+
+        # -------------------------------------------------
+        # COLUMN WIDTHS
+        # -------------------------------------------------
+
+        column_widths = {
+            "A": 16,
+            "B": 24,
+            "C": 32,
+            "D": 18,
+            "E": 20,
+            "F": 17,
+            "G": 23,
+            "H": 21,
+            "I": 18,
+            "J": 20,
+            "K": 25,
+            "L": 19,
+            "M": 19
+        }
+
+        for column, width in column_widths.items():
+            worksheet.column_dimensions[column].width = width
+
+        # Freeze the header and keep event information visible.
+        worksheet.freeze_panes = "A9"
+
+        # Set print orientation.
+        worksheet.page_setup.orientation = "landscape"
+        worksheet.page_setup.fitToWidth = 1
+        worksheet.sheet_properties.pageSetUpPr.fitToPage = True
+
+        # -------------------------------------------------
+        # CREATE EXCEL FILE IN MEMORY
+        # -------------------------------------------------
+
+        excel_file = BytesIO()
+        workbook.save(excel_file)
+        excel_file.seek(0)
+
+        # Create a safe filename.
+        safe_title = "".join(
+            char if char.isalnum() or char in (" ", "-", "_") else ""
+            for char in event[1]
+        ).strip()
+
+        safe_title = "_".join(safe_title.split())
+
+        if not safe_title:
+            safe_title = f"Event_{event_id}"
+
+        filename = f"{safe_title}_Registrations.xlsx"
+
+        return send_file(
+            excel_file,
+            as_attachment=True,
+            download_name=filename,
+            mimetype=(
+                "application/vnd.openxmlformats-officedocument."
+                "spreadsheetml.sheet"
+            )
+        )
+
+    except psycopg2.Error as e:
+        print("Export Event Registrations Database Error:", e)
+
+        return jsonify({
+            "success": False,
+            "message": "Unable to retrieve registration data for export."
+        }), 500
+
+    except Exception as e:
+        print("Export Event Registrations Error:", e)
+
+        return jsonify({
+            "success": False,
+            "message": "Unable to generate the Excel report."
         }), 500
 
     finally:

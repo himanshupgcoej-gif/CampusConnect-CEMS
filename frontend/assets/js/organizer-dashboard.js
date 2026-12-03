@@ -306,6 +306,8 @@ async function loadMyEvents() {
         renderMyEvents();
         populateEventFilters();
 
+        updateExportButtonState();
+
     } catch (error) {
         console.error("Load events error:", error);
 
@@ -503,6 +505,8 @@ function populateEventFilters() {
             select.value = previousValue;
         }
     });
+
+    updateExportButtonState();
 }
 
 // =====================================================
@@ -611,7 +615,6 @@ async function createEvent(event) {
     const endValue = element("event-end").value;
     const deadlineValue = element("event-deadline").value;
 
-    // Read payment selection
     const paymentType = element("event-payment-type");
     const feeInput = element("event-registration-fee");
 
@@ -663,7 +666,6 @@ async function createEvent(event) {
         return;
     }
 
-    // Validate paid event fee
     if (isPaid) {
         if (
             !feeInput ||
@@ -682,7 +684,6 @@ async function createEvent(event) {
         }
     }
 
-    // Prepare event payload
     const payload = {
         event_title: element("event-title").value.trim(),
         description: element("event-description").value.trim(),
@@ -693,8 +694,6 @@ async function createEvent(event) {
         registration_deadline: toISOStringOrNull(deadlineValue),
         capacity: Number(element("event-capacity").value),
         image_url: element("event-image").value.trim() || null,
-
-        // IMPORTANT: Paid / Free event details
         is_paid: isPaid,
         registration_fee: registrationFee
     };
@@ -763,7 +762,8 @@ async function createEvent(event) {
 async function loadRegistrations() {
     clearMessage("registrations-message");
 
-    const eventId = element("registration-event-filter").value;
+    const eventId = element("registration-event-filter")?.value;
+    updateExportButtonState();
 
     if (!eventId) {
         showTableMessage(
@@ -803,6 +803,160 @@ async function loadRegistrations() {
             error.message,
             "error"
         );
+    }
+}
+
+// =====================================================
+// EXPORT EXCEL - BUTTON STATE
+// =====================================================
+
+function updateExportButtonState() {
+    const button = element("export-registrations-btn");
+    const filter = element("registration-event-filter");
+
+    if (!button || !filter) return;
+
+    button.disabled = !filter.value || button.dataset.downloading === "true";
+}
+
+// =====================================================
+// EXPORT EXCEL - DOWNLOAD REPORT
+// =====================================================
+
+async function exportRegistrationsToExcel() {
+    const button = element("export-registrations-btn");
+    const eventFilter = element("registration-event-filter");
+
+    if (!button || !eventFilter) return;
+
+    const eventId = eventFilter.value;
+
+    if (!eventId) {
+        showMessage(
+            "registrations-message",
+            "Please select an event before exporting.",
+            "error"
+        );
+        return;
+    }
+
+    if (!API_BASE || !authToken) {
+        showMessage(
+            "registrations-message",
+            "API configuration or authentication is missing. Please login again.",
+            "error"
+        );
+        return;
+    }
+
+    const selectedEvent = myEvents.find(
+        event => String(event.event_id) === String(eventId)
+    );
+
+    const originalText = button.textContent;
+
+    button.disabled = true;
+    button.dataset.downloading = "true";
+    button.textContent = "Generating Excel...";
+
+    clearMessage("registrations-message");
+
+    try {
+        const response = await fetch(
+            `${API_BASE}/registrations/events/${encodeURIComponent(eventId)}/export`,
+            {
+                method: "GET",
+                headers: {
+                    Authorization: `Bearer ${authToken}`
+                }
+            }
+        );
+
+        if (!response.ok) {
+            const errorData = await response.json().catch(() => ({}));
+
+            throw new Error(
+                errorData.message ||
+                errorData.error ||
+                `Excel export failed (${response.status}).`
+            );
+        }
+
+        const blob = await response.blob();
+
+        if (!blob.size) {
+            throw new Error("The Excel report is empty.");
+        }
+
+        // Read filename from Content-Disposition when available.
+        const disposition = response.headers.get("Content-Disposition") || "";
+
+        let filename = "";
+
+        const utf8Match = disposition.match(
+            /filename\*\s*=\s*UTF-8''([^;]+)/i
+        );
+
+        const normalMatch = disposition.match(
+            /filename\s*=\s*"?([^";]+)"?/i
+        );
+
+        if (utf8Match) {
+            try {
+                filename = decodeURIComponent(utf8Match[1].trim());
+            } catch {
+                filename = utf8Match[1].trim();
+            }
+        } else if (normalMatch) {
+            filename = normalMatch[1].trim();
+        }
+
+        if (!filename) {
+            const eventTitle = selectedEvent?.event_title || "Event";
+            const safeTitle = eventTitle
+                .replace(/[^a-z0-9_-]/gi, "_")
+                .replace(/_+/g, "_");
+
+            filename = `CampusConnect_${safeTitle}_Registrations.xlsx`;
+        }
+
+        if (!filename.toLowerCase().endsWith(".xlsx")) {
+            filename += ".xlsx";
+        }
+
+        // Create downloadable Excel file.
+        const downloadUrl = URL.createObjectURL(blob);
+
+        const link = document.createElement("a");
+        link.href = downloadUrl;
+        link.download = filename;
+
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        URL.revokeObjectURL(downloadUrl);
+
+        showMessage(
+            "registrations-message",
+            "Excel registration report downloaded successfully.",
+            "success"
+        );
+
+    } catch (error) {
+        console.error("Excel export error:", error);
+
+        showMessage(
+            "registrations-message",
+            error.message || "Unable to download the Excel report.",
+            "error"
+        );
+
+    } finally {
+        button.dataset.downloading = "false";
+        button.textContent = originalText;
+
+        updateExportButtonState();
     }
 }
 
@@ -909,7 +1063,6 @@ function renderRegistrations() {
             paymentMethodContent = "Not Required";
         }
 
-        // Registration approval controls
         let registrationActions = "";
 
         if (isPending && (!isPaid || paymentStatus === "Received")) {
@@ -1506,6 +1659,8 @@ function setupEventListeners() {
                 filter.value = eventId;
             }
 
+            updateExportButtonState();
+
             document.getElementById("registrations")
                 ?.scrollIntoView({ behavior: "smooth" });
 
@@ -1525,10 +1680,18 @@ function setupEventListeners() {
         loadRegistrations
     );
 
+    // Export Excel
+    element("export-registrations-btn")?.addEventListener(
+        "click",
+        exportRegistrationsToExcel
+    );
+
+    // Initial export button state
+    updateExportButtonState();
+
     // Registration and payment actions
     element("registrations-table")?.addEventListener("click", event => {
 
-        // Payment verification
         const paymentButton = event.target.closest(
             "button[data-payment-action]"
         );
@@ -1541,7 +1704,6 @@ function setupEventListeners() {
             return;
         }
 
-        // Registration approval/rejection
         const registrationButton = event.target.closest(
             "button[data-registration-action]"
         );
