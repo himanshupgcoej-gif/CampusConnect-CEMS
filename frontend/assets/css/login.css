@@ -937,3 +937,56 @@ input:focus-visible {
 .captcha-container > div {
     max-width: 100%;
 }
+
+
+/* ==========================================
+   FIVE-DIGIT IMAGE CAPTCHA
+========================================== */
+
+.number-captcha {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 18px 0;
+}
+
+.number-captcha label {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.captcha-image-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.captcha-image-row img {
+    width: 220px;
+    height: 75px;
+    object-fit: contain;
+    border: 1px solid #ded9ed;
+    border-radius: 8px;
+    background: #f7f6fc;
+}
+
+.captcha-refresh {
+    padding: 9px 13px;
+    border: 1px solid #7652d6;
+    border-radius: 7px;
+    background: #ffffff;
+    color: #7652d6;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.number-captcha input {
+    width: 100%;
+    max-width: 220px;
+    padding: 11px 12px;
+    border: 1px solid #d8d3e5;
+    border-radius: 7px;
+    font-size: 16px;
+    letter-spacing: 4px;
+}

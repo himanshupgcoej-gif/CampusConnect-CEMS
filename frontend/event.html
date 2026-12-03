@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
@@ -9,51 +8,52 @@
 
     <title>Explore Events | College Events Management System</title>
 
+
     <link rel="stylesheet" href="assets/css/event.css">
+    <link rel="stylesheet" href="assets/css/public-header.css">
 
     <script src="assets/js/config.js" defer></script>
+    <script src="assets/js/auth-header.js"></script>
     <script src="assets/js/event.js" defer></script>
 </head>
 
 <body>
 
-    <!-- HEADER -->
+    <!-- SHARED CAMPUSCONNECT HEADER -->
+
     <header class="site-header">
 
-        <a href="index.html" class="brand">
-            <img src="assets/image/logo.png.png" alt="College Events Logo">
+        <a href="index.html" class="brand" aria-label="CampusConnect Home">
+
+            <img src="assets/image/logo.png.png" alt="CampusConnect Logo">
 
             <div class="brand-text">
                 <h1>Campus Connect</h1>
                 <p>College Events Management System</p>
             </div>
+
         </a>
 
         <nav class="desktop-nav" aria-label="Main navigation">
 
             <a href="index.html">Home</a>
             <a href="event.html" class="nav-active">Explore Events</a>
+            <a href="event.html#eventList">Categories</a>
+            <a href="about.html">About Us</a>
+            <a href="contact.html">Contact</a>
 
-            <a href="login.html" class="nav-login" id="headerLogin">
-                Login
+            <a href="login.html" class="nav-login nav-auth-btn">
+                Login/Register
             </a>
 
-            <a href="student-dashboard.html" class="nav-dashboard" id="headerDashboard" hidden>
-                Dashboard
-            </a>
-
-            <button type="button" class="nav-logout" id="headerLogout" hidden>
-                Logout
-            </button>
+            <!-- <a href="register.html" class="nav-register nav-auth-btn">
+                Create Account
+            </a> -->
 
         </nav>
 
-        <button
-            class="menu-toggle"
-            id="menuToggle"
-            aria-label="Open menu"
-            aria-expanded="false"
-            aria-controls="mobileMenu">
+        <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation menu"
+            aria-controls="mobileMenu" aria-expanded="false">
 
             <span></span>
             <span></span>
@@ -64,52 +64,121 @@
     </header>
 
 
-    <!-- MOBILE MENU -->
-    <div class="menu-overlay" id="menuOverlay"></div>
+    <!-- MOBILE MENU OVERLAY -->
 
-    <aside class="mobile-menu" id="mobileMenu" aria-hidden="true">
+    <div class="menu-overlay" id="menuOverlay" aria-hidden="true"></div>
 
+
+    <!-- MOBILE NAVIGATION DRAWER -->
+
+
+    <aside class="mobile-menu" id="mobileMenu" aria-hidden="true" aria-label="Mobile navigation">
+
+        <!-- MENU HEADING -->
         <div class="menu-heading">
 
-            <div>
-                <h2>College Events</h2>
-                <p>Management System</p>
+            <div class="mobile-brand">
+
+                <img src="assets/image/logo.png.png" alt="CampusConnect Logo">
+
+                <div>
+                    <h2>CampusConnect</h2>
+                    <p>College Events Management System</p>
+                </div>
+
             </div>
 
-            <button id="menuClose" class="menu-close" aria-label="Close menu">
+            <button class="menu-close" id="menuClose" type="button" aria-label="Close navigation menu">
                 &times;
             </button>
 
         </div>
 
-        <nav class="menu-links">
+        <!-- NAVIGATION LINKS -->
+        <nav class="menu-links" aria-label="Mobile navigation">
 
-            <a href="index.html">⌂ &nbsp; Home</a>
-            <a href="event.html">▦ &nbsp; Explore Events</a>
-
-            <a href="login.html" id="mobileLogin">
-                ♙ &nbsp; Login
+            <a href="index.html">
+                <span class="menu-icon">⌂</span>
+                <span class="menu-link-text">
+                    <strong>Home</strong>
+                    <small>Main homepage</small>
+                </span>
+                <span class="menu-arrow">›</span>
             </a>
 
-            <a href="login.html" id="mobileRegister">
-                ✦ &nbsp; Create Account
+            <a href="event.html" class="nav-active">
+                <span class="menu-icon">▦</span>
+                <span class="menu-link-text">
+                    <strong>Explore Events</strong>
+                    <small>Browse and filter events</small>
+                </span>
+                <span class="menu-arrow">›</span>
             </a>
 
-            <a href="student-dashboard.html" id="mobileDashboard" hidden>
-                ♙ &nbsp; Dashboard
+            <a href="event.html#eventList">
+                <span class="menu-icon">▤</span>
+                <span class="menu-link-text">
+                    <strong>Event Categories</strong>
+                    <small>Technical, cultural, sports and more</small>
+                </span>
+                <span class="menu-arrow">›</span>
             </a>
 
-            <a href="#" id="mobileLogout" hidden>
-                ↪ &nbsp; Logout
+            <a href="about.html">
+                <span class="menu-icon">ⓘ</span>
+                <span class="menu-link-text">
+                    <strong>About Us</strong>
+                    <small>About the platform</small>
+                </span>
+                <span class="menu-arrow">›</span>
+            </a>
+
+            <a href="contact.html">
+                <span class="menu-icon">✉</span>
+                <span class="menu-link-text">
+                    <strong>Contact Us</strong>
+                    <small>Contact college event support</small>
+                </span>
+                <span class="menu-arrow">›</span>
             </a>
 
         </nav>
 
-        <a href="#eventList" class="menu-cta">
-            Discover Events →
+        <!-- ACCOUNT LINKS -->
+        <div class="account-links">
+
+            <p id="mobileWelcome" class="mobile-welcome" hidden></p>
+
+            <a href="login.html" id="mobileLogin" class="nav-login">
+                ↪ &nbsp; Login/Register
+            </a>
+
+            <!-- <a href="register.html" id="mobileRegister" class="nav-register">
+                ♙ &nbsp; Create Account
+            </a> -->
+
+            <a href="#" id="mobileDashboard" class="nav-dashboard" hidden>
+                Dashboard
+            </a>
+
+            <button type="button" id="mobileLogout" class="nav-logout" data-auth-logout hidden>
+                Logout
+            </button>
+
+        </div>
+
+        <!-- DRAWER CTA -->
+        <a href="event.html#eventList" class="menu-cta">
+            Explore Events
         </a>
 
     </aside>
+
+
+
+
+
+
 
 
     <main>
@@ -190,27 +259,16 @@
 
                     <span aria-hidden="true">⌕</span>
 
-                    <input
-                        type="search"
-                        id="searchInput"
-                        placeholder="Search events, venues, organizers..."
+                    <input type="search" id="searchInput" placeholder="Search events, venues, organizers..."
                         aria-label="Search events">
 
-                    <button
-                        type="button"
-                        id="clearSearch"
-                        class="clear-search"
-                        aria-label="Clear search">
+                    <button type="button" id="clearSearch" class="clear-search" aria-label="Clear search">
                         ×
                     </button>
 
                 </label>
 
-                <button
-                    type="button"
-                    id="filterToggle"
-                    class="filter-toggle"
-                    aria-expanded="false"
+                <button type="button" id="filterToggle" class="filter-toggle" aria-expanded="false"
                     aria-controls="filtersPanel">
 
                     ☷ Filters
@@ -263,10 +321,7 @@
 
                     <h3>Refine your search</h3>
 
-                    <button
-                        type="button"
-                        id="resetFilters"
-                        class="text-btn">
+                    <button type="button" id="resetFilters" class="text-btn">
 
                         Reset all
 
@@ -393,11 +448,7 @@
 
                     </label>
 
-                    <button
-                        type="button"
-                        id="viewToggle"
-                        class="view-toggle"
-                        aria-label="Switch to list view"
+                    <button type="button" id="viewToggle" class="view-toggle" aria-label="Switch to list view"
                         title="Switch view">
 
                         ☷
@@ -428,10 +479,7 @@
                     Try changing your search or removing some filters.
                 </p>
 
-                <button
-                    type="button"
-                    class="btn btn-primary"
-                    id="emptyReset">
+                <button type="button" class="btn btn-primary" id="emptyReset">
 
                     Clear Filters
 
@@ -443,10 +491,7 @@
             <!-- LOAD MORE -->
             <div class="load-more-wrap">
 
-                <button
-                    type="button"
-                    id="loadMore"
-                    class="btn btn-secondary">
+                <button type="button" id="loadMore" class="btn btn-secondary">
 
                     Load More Events ↓
 
@@ -520,17 +565,9 @@
     <!-- EVENT DETAILS MODAL -->
     <div class="modal-overlay" id="eventModal" hidden>
 
-        <section
-            class="event-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="modalTitle">
+        <section class="event-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
 
-            <button
-                type="button"
-                id="modalClose"
-                class="modal-close"
-                aria-label="Close event details">
+            <button type="button" id="modalClose" class="modal-close" aria-label="Close event details">
 
                 &times;
 
@@ -552,19 +589,13 @@
 
                 <div class="modal-actions">
 
-                    <button
-                        type="button"
-                        id="modalSave"
-                        class="btn btn-secondary">
+                    <button type="button" id="modalSave" class="btn btn-secondary">
 
                         ♡ Save Event
 
                     </button>
 
-                    <a
-                        href="login.html"
-                        id="modalRegister"
-                        class="btn btn-primary">
+                    <a href="login.html" id="modalRegister" class="btn btn-primary">
 
                         Register to Login →
 
@@ -661,12 +692,9 @@
 
 
     <!-- TOAST NOTIFICATION -->
-    <div
-        id="toast"
-        class="toast"
-        role="status"
-        aria-live="polite">
+    <div id="toast" class="toast" role="status" aria-live="polite">
     </div>
 
 </body>
+
 </html>

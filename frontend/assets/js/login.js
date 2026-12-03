@@ -7,14 +7,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const API_BASE_URL = window.CEMS_API_BASE_URL;
 
-    const TURNSTILE_SITE_KEY = "0x4AAAAAAGZqB9M5n-HebOuY";
-
     const DASHBOARD_URLS = {
         Student: "student-dashboard.html",
         Organizer: "organizer-dashboard.html",
         Admin: "admin-dashboard.html"
     };
-
 
     // ==========================================
     // DOM ELEMENTS
@@ -43,129 +40,13 @@ document.addEventListener("DOMContentLoaded", () => {
     const studentPRN = document.getElementById("register-student-id");
     const department = document.getElementById("register-department");
 
-    const organizationName = document.getElementById("register-organization-name");
-    const designation = document.getElementById("register-designation");
-
-
-    // ==========================================
-    // TURNSTILE CAPTCHA
-    // ==========================================
-
-    let loginCaptchaWidgetId = null;
-    let registerCaptchaWidgetId = null;
-
-    function initializeVisibleCaptcha() {
-
-        if (!window.turnstile) {
-            return;
-        }
-
-        // LOGIN CAPTCHA
-        if (
-            loginForm &&
-            !loginForm.hidden
-        ) {
-
-            if (loginCaptchaWidgetId === null) {
-
-                const container = document.getElementById("login-captcha");
-
-                if (container) {
-
-                    loginCaptchaWidgetId = window.turnstile.render(
-                        container,
-                        {
-                            sitekey: TURNSTILE_SITE_KEY,
-                            theme: "light"
-                        }
-                    );
-
-                }
-
-            } else {
-
-                window.turnstile.reset(loginCaptchaWidgetId);
-
-            }
-
-        }
-
-
-        // REGISTRATION CAPTCHA
-        if (
-            registerForm &&
-            !registerForm.hidden
-        ) {
-
-            if (registerCaptchaWidgetId === null) {
-
-                const container = document.getElementById("register-captcha");
-
-                if (container) {
-
-                    registerCaptchaWidgetId = window.turnstile.render(
-                        container,
-                        {
-                            sitekey: TURNSTILE_SITE_KEY,
-                            theme: "light"
-                        }
-                    );
-
-                }
-
-            } else {
-
-                window.turnstile.reset(registerCaptchaWidgetId);
-
-            }
-
-        }
-
-    }
-
-
-    function getCaptchaToken(widgetId) {
-
-        if (!window.turnstile || widgetId === null) {
-            return null;
-        }
-
-        return window.turnstile.getResponse(widgetId) || null;
-
-    }
-
-
-    function resetCaptcha(widgetId) {
-
-        if (window.turnstile && widgetId !== null) {
-            window.turnstile.reset(widgetId);
-        }
-
-    }
-
-
-    // Turnstile script loaded callback
-    document.addEventListener(
-        "turnstile-ready",
-        initializeVisibleCaptcha
+    const organizationName = document.getElementById(
+        "register-organization-name"
     );
 
-    // Handle case where Turnstile loaded before this script
-    if (window.turnstile) {
-        initializeVisibleCaptcha();
-    }
-
-
-    // ==========================================
-    // CURRENT YEAR
-    // ==========================================
-
-    const currentYear = document.getElementById("current-year");
-
-    if (currentYear) {
-        currentYear.textContent = new Date().getFullYear();
-    }
-
+    const designation = document.getElementById(
+        "register-designation"
+    );
 
     // ==========================================
     // MESSAGE FUNCTIONS
@@ -179,9 +60,7 @@ document.addEventListener("DOMContentLoaded", () => {
         formMessage.className = `form-message ${type}`;
         formMessage.hidden = false;
         formMessage.style.display = "block";
-
     }
-
 
     function clearMessage() {
 
@@ -190,9 +69,197 @@ document.addEventListener("DOMContentLoaded", () => {
         formMessage.textContent = "";
         formMessage.style.display = "none";
         formMessage.hidden = true;
-
     }
 
+    // ==========================================
+    // IMAGE CAPTCHA
+    // ==========================================
+
+    const captchaStates = {
+        login: {
+            id: null,
+            image: null,
+            loading: false
+        },
+        register: {
+            id: null,
+            image: null,
+            loading: false
+        }
+    };
+
+    // Create CAPTCHA interface inside existing containers.
+    function setupCaptcha(containerId, type) {
+
+        const container = document.getElementById(containerId);
+
+        if (!container) {
+            console.error("CAPTCHA container not found:", containerId);
+            return;
+        }
+
+        container.replaceChildren();
+
+        const wrapper = document.createElement("div");
+        wrapper.className = "number-captcha";
+
+        const label = document.createElement("label");
+        label.textContent = "Enter the five digits shown below";
+        label.setAttribute("for", `${type}-captcha-answer`);
+
+        const imageRow = document.createElement("div");
+        imageRow.className = "captcha-image-row";
+
+        const image = document.createElement("img");
+        image.id = `${type}-captcha-image`;
+        image.alt = "Five-digit security CAPTCHA";
+        image.width = 220;
+        image.height = 75;
+
+        const refreshButton = document.createElement("button");
+        refreshButton.type = "button";
+        refreshButton.className = "captcha-refresh";
+        refreshButton.textContent = "↻ Refresh";
+        refreshButton.setAttribute("aria-label", "Refresh CAPTCHA");
+
+        const answer = document.createElement("input");
+        answer.type = "text";
+        answer.id = `${type}-captcha-answer`;
+        answer.name = "captcha_answer";
+        answer.placeholder = "Enter 5 digits";
+        answer.inputMode = "numeric";
+        answer.autocomplete = "off";
+        answer.maxLength = 5;
+        answer.pattern = "[0-9]{5}";
+        answer.required = true;
+
+        answer.addEventListener("input", () => {
+            answer.value = answer.value.replace(/\D/g, "").slice(0, 5);
+        });
+
+        refreshButton.addEventListener("click", () => {
+            refreshCaptcha(type);
+        });
+
+        imageRow.append(image, refreshButton);
+        wrapper.append(label, imageRow, answer);
+        container.appendChild(wrapper);
+    }
+
+    // Load a new CAPTCHA from the backend.
+    async function refreshCaptcha(type) {
+
+        const state = captchaStates[type];
+
+        if (!state || state.loading) return;
+
+        const image = document.getElementById(
+            `${type}-captcha-image`
+        );
+
+        const answer = document.getElementById(
+            `${type}-captcha-answer`
+        );
+
+        if (!image || !answer) return;
+
+        if (!API_BASE_URL) {
+            showMessage("API configuration is missing.");
+            return;
+        }
+
+        state.loading = true;
+        state.id = null;
+        state.image = null;
+
+        answer.value = "";
+        answer.disabled = true;
+
+        image.removeAttribute("src");
+        image.alt = "Loading CAPTCHA...";
+
+        try {
+
+            const response = await fetch(
+                `${API_BASE_URL}/auth/captcha`,
+                {
+                    method: "GET",
+                    cache: "no-store"
+                }
+            );
+
+            const data = await readResponse(response);
+
+            if (!data.captcha_id || !data.captcha_image) {
+                throw new Error("Invalid CAPTCHA response from server.");
+            }
+
+            state.id = data.captcha_id;
+            state.image = data.captcha_image;
+
+            image.src = data.captcha_image;
+            image.alt = "Five-digit CAPTCHA image";
+
+            answer.disabled = false;
+
+        } catch (error) {
+
+            console.error("CAPTCHA loading error:", error);
+
+            image.alt = "CAPTCHA could not be loaded";
+
+            showMessage(
+                "Unable to load CAPTCHA. Please refresh and try again."
+            );
+
+        } finally {
+
+            state.loading = false;
+
+        }
+    }
+
+    // Read CAPTCHA details before submitting a form.
+    function getCaptchaData(type) {
+
+        const state = captchaStates[type];
+
+        const answer = document.getElementById(
+            `${type}-captcha-answer`
+        );
+
+        if (!state || !state.id || !answer) {
+            showMessage("Please wait for the CAPTCHA image to load.");
+            return null;
+        }
+
+        const captchaAnswer = answer.value.trim();
+
+        if (!/^\d{5}$/.test(captchaAnswer)) {
+            showMessage("Please enter all five CAPTCHA digits.");
+            answer.focus();
+            return null;
+        }
+
+        return {
+            captcha_id: state.id,
+            captcha_answer: captchaAnswer
+        };
+    }
+
+    // Initialize both CAPTCHA interfaces.
+    setupCaptcha("login-captcha", "login");
+    setupCaptcha("register-captcha", "register");
+
+    // ==========================================
+    // CURRENT YEAR
+    // ==========================================
+
+    const currentYear = document.getElementById("current-year");
+
+    if (currentYear) {
+        currentYear.textContent = new Date().getFullYear();
+    }
 
     // ==========================================
     // API RESPONSE HANDLER
@@ -209,17 +276,13 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         if (!response.ok || data.success === false) {
-
             throw new Error(
                 data.message || "Something went wrong. Please try again."
             );
-
         }
 
         return data;
-
     }
-
 
     // ==========================================
     // FIELD ERROR FUNCTIONS
@@ -230,9 +293,7 @@ document.addEventListener("DOMContentLoaded", () => {
         document.querySelectorAll(".field-error").forEach(error => {
             error.textContent = "";
         });
-
     }
-
 
     // ==========================================
     // TAB SWITCHING
@@ -259,10 +320,8 @@ document.addEventListener("DOMContentLoaded", () => {
         authSubtitle.textContent =
             "Login to continue exploring campus events.";
 
-        initializeVisibleCaptcha();
-
+        refreshCaptcha("login");
     }
-
 
     function showRegisterForm() {
 
@@ -287,10 +346,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
         updateAccountTypeFields();
 
-        initializeVisibleCaptcha();
-
+        refreshCaptcha("register");
     }
-
 
     if (loginTab) {
         loginTab.addEventListener("click", showLoginForm);
@@ -299,7 +356,6 @@ document.addEventListener("DOMContentLoaded", () => {
     if (registerTab) {
         registerTab.addEventListener("click", showRegisterForm);
     }
-
 
     // ==========================================
     // INLINE LOGIN / REGISTER SWITCH
@@ -316,11 +372,8 @@ document.addEventListener("DOMContentLoaded", () => {
             if (button.dataset.switch === "register") {
                 showRegisterForm();
             }
-
         });
-
     });
-
 
     // ==========================================
     // ACCOUNT TYPE SWITCHING
@@ -335,7 +388,6 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!selectedRole) return;
 
         const selectedType = selectedRole.value;
-
         const isStudent = selectedType === "Student";
 
         studentFields.hidden = !isStudent;
@@ -346,9 +398,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         organizationName.required = !isStudent;
         designation.required = !isStudent;
-
     }
-
 
     accountTypeRadios.forEach(radio => {
 
@@ -364,11 +414,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
             clearFieldErrors();
             clearMessage();
-
         });
-
     });
-
 
     // ==========================================
     // PASSWORD VISIBILITY
@@ -398,11 +445,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 "aria-pressed",
                 String(isPassword)
             );
-
         });
-
     });
-
 
     // ==========================================
     // LOGIN FUNCTIONALITY
@@ -425,42 +469,28 @@ document.addEventListener("DOMContentLoaded", () => {
             const rememberMe =
                 document.getElementById("remember-me").checked;
 
-
             if (!email || !password) {
-
                 showMessage("Please enter your email and password.");
                 return;
-
             }
-
 
             if (!API_BASE_URL) {
-
                 showMessage("API configuration is missing.");
                 return;
-
             }
 
+            const captchaData = getCaptchaData("login");
 
-            // CAPTCHA VALIDATION
-            const captchaToken = getCaptchaToken(loginCaptchaWidgetId);
+            if (!captchaData) return;
 
-            if (!captchaToken) {
-
-                showMessage("Please complete the CAPTCHA verification.");
-                return;
-
-            }
-
-
-            const submitButton =
-                loginForm.querySelector('button[type="submit"]');
+            const submitButton = loginForm.querySelector(
+                'button[type="submit"]'
+            );
 
             const originalButtonText = submitButton.textContent;
 
             submitButton.disabled = true;
             submitButton.textContent = "Logging in...";
-
 
             try {
 
@@ -468,55 +498,40 @@ document.addEventListener("DOMContentLoaded", () => {
                     `${API_BASE_URL}/auth/login`,
                     {
                         method: "POST",
-
                         headers: {
                             "Content-Type": "application/json"
                         },
-
                         body: JSON.stringify({
                             email,
                             password,
-                            captcha_token: captchaToken
+                            ...captchaData
                         })
                     }
                 );
 
-
                 const data = await readResponse(response);
 
-
                 if (!data.token || !data.user) {
-
                     throw new Error(
                         "Login response is missing user or token information."
                     );
-
                 }
 
-
                 const role = data.user.role;
-
                 const dashboardURL = DASHBOARD_URLS[role];
 
-
                 if (!dashboardURL) {
-
                     throw new Error(
                         "Your account has an unsupported role."
                     );
-
                 }
 
-
-                // Clear previous login information
                 localStorage.removeItem("cemsToken");
                 localStorage.removeItem("cemsUser");
 
                 sessionStorage.removeItem("cemsToken");
                 sessionStorage.removeItem("cemsUser");
 
-
-                // Save login information
                 const storage = rememberMe
                     ? localStorage
                     : sessionStorage;
@@ -528,18 +543,16 @@ document.addEventListener("DOMContentLoaded", () => {
                     JSON.stringify(data.user)
                 );
 
-
                 showMessage(
                     "Login successful! Redirecting...",
                     "success"
                 );
 
-
-                // Check event registration redirect
-                const params = new URLSearchParams(window.location.search);
+                const params = new URLSearchParams(
+                    window.location.search
+                );
 
                 const eventId = params.get("event");
-
 
                 if (eventId && role === "Student") {
 
@@ -550,27 +563,24 @@ document.addEventListener("DOMContentLoaded", () => {
                 } else {
 
                     window.location.replace(dashboardURL);
-
                 }
 
-
             } catch (error) {
+
+                console.error("Login error:", error);
 
                 showMessage(error.message, "error");
 
             } finally {
 
-                resetCaptcha(loginCaptchaWidgetId);
+                // CAPTCHA challenges are single-use.
+                await refreshCaptcha("login");
 
                 submitButton.disabled = false;
                 submitButton.textContent = originalButtonText;
-
             }
-
         });
-
     }
-
 
     // ==========================================
     // REGISTRATION FUNCTIONALITY
@@ -585,25 +595,17 @@ document.addEventListener("DOMContentLoaded", () => {
             clearMessage();
             clearFieldErrors();
 
-
-            // Get selected role
             const selectedRole = document.querySelector(
                 'input[name="accountType"]:checked'
             );
 
-
             if (!selectedRole) {
-
                 showMessage("Please select an account type.");
                 return;
-
             }
-
 
             const selectedType = selectedRole.value;
 
-
-            // Common information
             const fullName =
                 document.getElementById("register-name").value.trim();
 
@@ -619,128 +621,75 @@ document.addEventListener("DOMContentLoaded", () => {
             const acceptTerms =
                 document.getElementById("accept-terms").checked;
 
-
-            // Student information
             const prn = studentPRN.value.trim();
-
             const studentDepartment = department.value;
 
-
-            // Organizer information
             const organization = organizationName.value.trim();
-
             const organizerDesignation = designation.value.trim();
 
-
-            // ======================================
-            // COMMON VALIDATION
-            // ======================================
+            // Common validation
 
             if (!fullName || !email || !password || !confirmPassword) {
-
                 showMessage("Please fill in all required fields.");
                 return;
-
             }
 
-
             if (password.length < 8) {
-
                 showMessage(
                     "Password must contain at least 8 characters."
                 );
-
                 return;
-
             }
-
 
             if (password !== confirmPassword) {
-
                 showMessage("Passwords do not match.");
                 return;
-
             }
 
-
             if (!acceptTerms) {
-
                 showMessage(
                     "Please accept the terms and conditions."
                 );
-
                 return;
-
             }
 
-
-            // ======================================
-            // STUDENT VALIDATION
-            // ======================================
+            // Student validation
 
             if (selectedType === "Student") {
 
                 if (!prn || !studentDepartment) {
-
                     showMessage(
                         "Please enter your PRN and select your department."
                     );
-
                     return;
-
                 }
-
             }
 
-
-            // ======================================
-            // ORGANIZER VALIDATION
-            // ======================================
+            // Organizer validation
 
             if (selectedType === "Organizer") {
 
                 if (!organization || !organizerDesignation) {
-
                     showMessage(
                         "Please enter your organization name and designation."
                     );
-
                     return;
-
                 }
-
             }
-
 
             if (!API_BASE_URL) {
-
                 showMessage("API configuration is missing.");
                 return;
-
             }
 
+            const captchaData = getCaptchaData("register");
 
-            // ======================================
-            // CAPTCHA VALIDATION
-            // ======================================
+            if (!captchaData) return;
 
-            const captchaToken = getCaptchaToken(registerCaptchaWidgetId);
-
-            if (!captchaToken) {
-
-                showMessage("Please complete the CAPTCHA verification.");
-                return;
-
-            }
-
-
-            // ======================================
-            // PREPARE REGISTRATION REQUEST
-            // ======================================
+            // Prepare request
 
             let endpoint;
             let requestBody;
-
 
             if (selectedType === "Student") {
 
@@ -748,11 +697,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 requestBody = {
                     full_name: fullName,
-                    email: email,
-                    password: password,
-                    prn: prn,
+                    email,
+                    password,
+                    prn,
                     department: studentDepartment,
-                    captcha_token: captchaToken
+                    ...captchaData
                 };
 
             } else if (selectedType === "Organizer") {
@@ -761,27 +710,22 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 requestBody = {
                     full_name: fullName,
-                    email: email,
-                    password: password,
+                    email,
+                    password,
                     organization_name: organization,
                     designation: organizerDesignation,
-                    captcha_token: captchaToken
+                    ...captchaData
                 };
 
             } else {
 
                 showMessage("Please select a valid account type.");
                 return;
-
             }
 
-
-            // ======================================
-            // SUBMIT REGISTRATION
-            // ======================================
-
-            const submitButton =
-                registerForm.querySelector('button[type="submit"]');
+            const submitButton = registerForm.querySelector(
+                'button[type="submit"]'
+            );
 
             const originalButtonText = submitButton.textContent;
 
@@ -791,28 +735,19 @@ document.addEventListener("DOMContentLoaded", () => {
                 ? "Submitting Request..."
                 : "Creating Account...";
 
-
             try {
 
                 const response = await fetch(endpoint, {
-
                     method: "POST",
-
                     headers: {
                         "Content-Type": "application/json"
                     },
-
                     body: JSON.stringify(requestBody)
-
                 });
-
 
                 const data = await readResponse(response);
 
-
-                // ==================================
-                // ORGANIZER REGISTRATION SUCCESS
-                // ==================================
+                // Organizer registration success
 
                 if (selectedType === "Organizer") {
 
@@ -827,13 +762,9 @@ document.addEventListener("DOMContentLoaded", () => {
                     );
 
                     return;
-
                 }
 
-
-                // ==================================
-                // STUDENT REGISTRATION SUCCESS
-                // ==================================
+                // Student registration success
 
                 registerForm.reset();
 
@@ -845,8 +776,6 @@ document.addEventListener("DOMContentLoaded", () => {
                     "success"
                 );
 
-
-                // Switch to login after successful Student registration
                 setTimeout(() => {
 
                     showLoginForm();
@@ -865,24 +794,21 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 }, 1200);
 
-
             } catch (error) {
+
+                console.error("Registration error:", error);
 
                 showMessage(error.message, "error");
 
             } finally {
 
-                resetCaptcha(registerCaptchaWidgetId);
+                await refreshCaptcha("register");
 
                 submitButton.disabled = false;
                 submitButton.textContent = originalButtonText;
-
             }
-
         });
-
     }
-
 
     // ==========================================
     // FORGOT PASSWORD
@@ -898,19 +824,16 @@ document.addEventListener("DOMContentLoaded", () => {
                 "Forgot password functionality is not available yet.",
                 "error"
             );
-
         });
-
     }
-
 
     // ==========================================
     // INITIAL PAGE STATE
     // ==========================================
 
-    // Open Registration form by default
     updateAccountTypeFields();
 
+    // Open Registration form by default.
     showRegisterForm();
 
 });

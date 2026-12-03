@@ -5,7 +5,7 @@ import psycopg2
 from flask import Blueprint, request, jsonify, current_app
 
 from database import get_connection
-from routes.auth import verify_turnstile
+from routes.auth import verify_number_captcha
 
 
 # =====================================================
@@ -96,13 +96,13 @@ def submit_contact_message():
             "message": "Please provide valid form data."
         }), 400
 
-    # Verify CAPTCHA using the existing authentication helper.
-    captcha_valid, captcha_error = verify_turnstile(data)
+    # Verify five-digit image CAPTCHA.
+    captcha_valid, captcha_error = verify_number_captcha(data)
 
     if not captcha_valid:
         return captcha_error
 
-    # Validate submitted fields.
+    # Validate submitted contact fields.
     contact_data, validation_error = validate_contact_data(data)
 
     if validation_error:

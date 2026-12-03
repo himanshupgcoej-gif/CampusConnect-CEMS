@@ -1,15 +1,15 @@
 
-/* =====================================================
-   CAMPUSCONNECT - SHARED AUTHENTICATION HEADER
-   Supports:
-   1. Homepage (.desktop-nav + #mobileMenu)
-   2. Explore Events (.desktop-nav + #mobileMenu)
-   3. About Us (.nav-links)
-   4. Contact Us (.nav-links)
-===================================================== */
+/* =========================================
+   CAMPUSCONNECT - SHARED AUTH HEADER
+   Used by all public pages
+========================================= */
+
+"use strict";
 
 (() => {
-    "use strict";
+
+    // Prevent duplicate initialization.
+    if (window.CEMSAuthHeader) return;
 
     const DASHBOARD_URLS = {
         student: "student-dashboard.html",
@@ -17,104 +17,106 @@
         admin: "admin-dashboard.html"
     };
 
-    // =========================================
-    // GET AUTHENTICATION DATA
-    // =========================================
+
+    /* =========================================
+       1. AUTHENTICATION
+    ========================================= */
 
     function getAuthData() {
-        let token = null;
-        let user = null;
 
-        // Read token and user from the same storage.
-        // This avoids mixing old localStorage data with
-        // a new sessionStorage login.
-        const storages = [localStorage, sessionStorage];
+        const stores = [localStorage, sessionStorage];
 
-        for (const storage of storages) {
-            const savedToken = storage.getItem("cemsToken");
-            const rawUser = storage.getItem("cemsUser");
+        for (const store of stores) {
 
-            if (savedToken && rawUser) {
-                try {
-                    const parsedUser = JSON.parse(rawUser);
+            const token = store.getItem("cemsToken");
+            const userData = store.getItem("cemsUser");
 
-                    if (parsedUser && parsedUser.role) {
-                        token = savedToken;
-                        user = parsedUser;
-                        break;
-                    }
-                } catch (error) {
-                    console.error(
-                        "CampusConnect: Invalid saved user data.",
-                        error
-                    );
-                }
+            if (!token || !userData) continue;
+
+            try {
+
+                const user = JSON.parse(userData);
+                const role = String(user.role || "").toLowerCase();
+
+                return {
+                    token,
+                    user,
+                    role,
+                    isLoggedIn: true,
+                    dashboardURL: DASHBOARD_URLS[role] || null
+                };
+
+            } catch (error) {
+
+                console.warn(
+                    "CampusConnect: Invalid stored user data."
+                );
+
             }
         }
 
-        const role = user?.role
-            ? String(user.role).toLowerCase()
-            : "";
-
         return {
-            token,
-            user,
-            role,
-            isLoggedIn: Boolean(token && user && role),
-            dashboardURL: DASHBOARD_URLS[role] || null
+            token: null,
+            user: null,
+            role: "",
+            isLoggedIn: false,
+            dashboardURL: null
         };
+
     }
 
-
-    // =========================================
-    // VISIBILITY HELPER
-    // =========================================
-
-    function setHidden(element, shouldHide) {
-        if (!element) return;
-
-        element.hidden = shouldHide;
-        element.style.display = shouldHide ? "none" : "";
-    }
-
-
-    // =========================================
-    // CLEAR AUTHENTICATION DATA
-    // =========================================
 
     function clearAuthData() {
-        [localStorage, sessionStorage].forEach((storage) => {
-            storage.removeItem("cemsToken");
-            storage.removeItem("cemsUser");
+
+        ["cemsToken", "cemsUser"].forEach(key => {
+
+            localStorage.removeItem(key);
+            sessionStorage.removeItem(key);
+
         });
+
     }
 
-
-    // =========================================
-    // LOGOUT
-    // =========================================
 
     function logout() {
+
         clearAuthData();
+
         window.location.replace("index.html");
+
     }
 
 
-    // =========================================
-    // CREATE HTML ELEMENT
-    // =========================================
+    /* =========================================
+       2. HELPERS
+    ========================================= */
+
+    function setVisible(element, visible) {
+
+        if (!element) return;
+
+        element.hidden = !visible;
+        element.style.display = visible ? "" : "none";
+
+    }
+
 
     function createElement(tag, attributes = {}, text = "") {
+
         const element = document.createElement(tag);
 
         Object.entries(attributes).forEach(([key, value]) => {
+
             if (key === "className") {
+
                 element.className = value;
-            } else if (key === "hidden") {
-                element.hidden = Boolean(value);
+
             } else {
+
                 element.setAttribute(key, value);
+
             }
+
         });
 
         if (text) {
@@ -122,344 +124,442 @@
         }
 
         return element;
+
     }
 
 
-    // =========================================
-    // UPDATE DESKTOP / RESPONSIVE NAVIGATION
-    // Supports .desktop-nav AND .nav-links
-    // =========================================
+    function getUserName(user) {
 
-    function updateNavigationContainer(nav, auth) {
-        if (!nav) return;
+        return user?.full_name || user?.name || "Account";
 
-        // Hide Login and Get Started when logged in.
-        nav.querySelectorAll(
-            ".nav-login, .nav-register"
-        ).forEach((link) => {
-            setHidden(link, auth.isLoggedIn);
-        });
-
-        let dashboardLink =
-            nav.querySelector("#headerDashboard");
-
-        let logoutButton =
-            nav.querySelector("#headerLogout");
-
-
-        // Create Dashboard link if missing.
-        if (!dashboardLink) {
-            dashboardLink = createElement("a", {
-                id: "headerDashboard",
-                className: "nav-dashboard",
-                href: "#",
-                hidden: true
-            }, "Dashboard");
-
-            nav.appendChild(dashboardLink);
-        }
-
-
-        // Create Logout button if missing.
-        if (!logoutButton) {
-            logoutButton = createElement("button", {
-                id: "headerLogout",
-                type: "button",
-                className: "nav-logout",
-                hidden: true
-            }, "Logout");
-
-            nav.appendChild(logoutButton);
-        }
-
-
-        // Update Dashboard.
-        setHidden(
-            dashboardLink,
-            !(auth.isLoggedIn && auth.dashboardURL)
-        );
-
-        if (auth.dashboardURL) {
-            dashboardLink.href = auth.dashboardURL;
-        }
-
-
-        // Update Logout.
-        setHidden(logoutButton, !auth.isLoggedIn);
-
-        logoutButton.onclick = (event) => {
-            event.preventDefault();
-            logout();
-        };
     }
 
 
-    function updateAllNavigation(auth) {
-        document.querySelectorAll(
-            ".desktop-nav, .nav-links"
-        ).forEach((nav) => {
-            updateNavigationContainer(nav, auth);
-        });
-    }
+    /* =========================================
+       3. DESKTOP NAVIGATION
+    ========================================= */
+
+    function updateDesktopNavigation(auth) {
+
+        document.querySelectorAll(".desktop-nav").forEach(nav => {
+
+            // Login links.
+            nav.querySelectorAll(".nav-login").forEach(link => {
+
+                setVisible(link, !auth.isLoggedIn);
+
+            });
 
 
-    // =========================================
-    // UPDATE HOMEPAGE MOBILE ACCOUNT SECTION
-    // =========================================
+            // Create Account links.
+            nav.querySelectorAll(".nav-register").forEach(link => {
 
-    function updateHomepageMobileAccount(auth, mobileMenu) {
-        const accountLinks =
-            mobileMenu.querySelector(".account-links");
+                setVisible(link, !auth.isLoggedIn);
 
-        if (!accountLinks) return false;
+            });
 
-        accountLinks.replaceChildren();
 
-        if (auth.isLoggedIn) {
-            const displayName =
-                auth.user.full_name ||
-                auth.user.name ||
-                "User";
-
-            // Welcome message.
-            accountLinks.appendChild(
-                createElement(
-                    "p",
-                    { className: "account-welcome" },
-                    `Welcome, ${displayName}!`
-                )
+            // Find existing Dashboard elements.
+            const dashboards = nav.querySelectorAll(
+                "#headerDashboard, .nav-dashboard"
             );
 
-            // Student certificates.
-            if (auth.role === "student") {
-                accountLinks.appendChild(
-                    createElement("a", {
-                        href: "my-certificates.html",
-                        className: "menu-cta"
-                    }, "My Certificates")
-                );
+            let dashboard = dashboards[0] || null;
+
+            // Remove accidental duplicate Dashboard elements.
+            dashboards.forEach((element, index) => {
+
+                if (index > 0) element.remove();
+
+            });
+
+
+            // Find existing Logout elements.
+            const logoutButtons = nav.querySelectorAll(
+                "#headerLogout, .nav-logout"
+            );
+
+            let logoutButton = logoutButtons[0] || null;
+
+            // Remove accidental duplicate Logout elements.
+            logoutButtons.forEach((element, index) => {
+
+                if (index > 0) element.remove();
+
+            });
+
+
+            // Create Dashboard only for authenticated users
+            // with a recognized role.
+            if (auth.isLoggedIn && auth.dashboardURL) {
+
+                if (!dashboard) {
+
+                    dashboard = createElement("a", {
+
+                        id: "headerDashboard",
+                        className: "nav-dashboard",
+                        href: auth.dashboardURL
+
+                    }, "Dashboard");
+
+                    nav.appendChild(dashboard);
+
+                }
+
+                dashboard.href = auth.dashboardURL;
+
+                setVisible(dashboard, true);
+
+            } else if (dashboard) {
+
+                setVisible(dashboard, false);
+
             }
 
-            // Dashboard.
-            if (auth.dashboardURL) {
-                accountLinks.appendChild(
-                    createElement("a", {
-                        href: auth.dashboardURL,
-                        className: "menu-cta"
-                    }, "Dashboard")
-                );
+
+            // Create Logout only for authenticated users.
+            if (auth.isLoggedIn) {
+
+                if (!logoutButton) {
+
+                    logoutButton = createElement("button", {
+
+                        id: "headerLogout",
+                        type: "button",
+                        className: "nav-logout",
+                        "data-auth-logout": "true"
+
+                    }, "Logout");
+
+                    nav.appendChild(logoutButton);
+
+                }
+
+                setVisible(logoutButton, true);
+
+            } else if (logoutButton) {
+
+                setVisible(logoutButton, false);
+
             }
 
-            // Logout.
-            const logoutButton = createElement("button", {
-                type: "button",
-                className: "menu-cta mobile-logout"
-            }, "Logout");
+        });
 
-            logoutButton.addEventListener("click", logout);
-
-            accountLinks.appendChild(logoutButton);
-
-        } else {
-            accountLinks.appendChild(
-                createElement(
-                    "a",
-                    { href: "login.html" },
-                    "↪  Login"
-                )
-            );
-
-            accountLinks.appendChild(
-                createElement(
-                    "a",
-                    { href: "login.html" },
-                    "♙  Create Account"
-                )
-            );
-        }
-
-        return true;
     }
 
 
-    // =========================================
-    // UPDATE STANDARD MOBILE MENU
-    // Used by Explore Events and similar pages
-    // =========================================
+    /* =========================================
+       4. MOBILE NAVIGATION
+    ========================================= */
 
-    function updateStandardMobileMenu(auth, mobileMenu) {
-        const loginLink =
-            mobileMenu.querySelector("#mobileLogin");
+    function updateMobileNavigation(auth) {
 
-        const registerLink =
-            mobileMenu.querySelector("#mobileRegister");
+        const mobileMenu = document.getElementById("mobileMenu");
 
-        let dashboardLink =
-            mobileMenu.querySelector("#mobileDashboard");
-
-        let logoutLink =
-            mobileMenu.querySelector("#mobileLogout");
-
-        const menuLinks =
-            mobileMenu.querySelector(".menu-links");
+        if (!mobileMenu) return;
 
 
-        // Hide Login and Register.
-        setHidden(loginLink, auth.isLoggedIn);
-        setHidden(registerLink, auth.isLoggedIn);
+        const loginLink = mobileMenu.querySelector("#mobileLogin");
+
+        const registerLink = mobileMenu.querySelector("#mobileRegister");
+
+        const dashboardLink = mobileMenu.querySelector("#mobileDashboard");
+
+        const logoutLink = mobileMenu.querySelector("#mobileLogout");
+
+        const welcome = mobileMenu.querySelector("#mobileWelcome");
 
 
-        // Create Dashboard if missing.
-        if (!dashboardLink && menuLinks) {
-            dashboardLink = createElement("a", {
-                id: "mobileDashboard",
-                href: "#",
-                hidden: true
-            }, "♙  Dashboard");
+        if (loginLink) {
 
-            menuLinks.appendChild(dashboardLink);
+            setVisible(loginLink, !auth.isLoggedIn);
+
         }
 
 
-        // Create Logout if missing.
-        if (!logoutLink && menuLinks) {
-            logoutLink = createElement("a", {
-                id: "mobileLogout",
-                href: "#",
-                hidden: true
-            }, "↪  Logout");
+        if (registerLink) {
 
-            menuLinks.appendChild(logoutLink);
+            setVisible(registerLink, !auth.isLoggedIn);
+
         }
 
 
-        // Dashboard.
         if (dashboardLink) {
-            setHidden(
+
+            dashboardLink.href = auth.dashboardURL || "#";
+
+            setVisible(
                 dashboardLink,
-                !(auth.isLoggedIn && auth.dashboardURL)
+                auth.isLoggedIn && Boolean(auth.dashboardURL)
             );
 
-            if (auth.dashboardURL) {
-                dashboardLink.href = auth.dashboardURL;
-            }
         }
 
 
-        // Logout.
         if (logoutLink) {
-            setHidden(logoutLink, !auth.isLoggedIn);
 
-            logoutLink.href = "#";
+            setVisible(logoutLink, auth.isLoggedIn);
 
-            logoutLink.onclick = (event) => {
-                event.preventDefault();
-                logout();
-            };
         }
 
 
-        // Welcome message.
-        let welcome =
-            mobileMenu.querySelector(".account-welcome");
+        if (welcome) {
 
-        if (auth.isLoggedIn && menuLinks) {
-            const displayName =
-                auth.user.full_name ||
-                auth.user.name ||
-                "User";
+            welcome.textContent = auth.isLoggedIn
+                ? `Welcome, ${getUserName(auth.user)}`
+                : "";
 
-            if (!welcome) {
-                welcome = createElement(
-                    "p",
-                    { className: "account-welcome" },
-                    `Welcome, ${displayName}`
-                );
+            setVisible(welcome, auth.isLoggedIn);
 
-                menuLinks.appendChild(welcome);
-            } else {
-                welcome.textContent =
-                    `Welcome, ${displayName}`;
-            }
-
-        } else if (welcome) {
-            welcome.remove();
         }
+
     }
 
 
-    // =========================================
-    // MAIN HEADER UPDATE
-    // =========================================
+    /* =========================================
+       5. MOBILE DRAWER
+    ========================================= */
 
-    function updateAuthHeader() {
+    function openMenu() {
+
+        const menu = document.getElementById("mobileMenu");
+
+        const overlay = document.getElementById("menuOverlay");
+
+        const toggle = document.getElementById("menuToggle");
+
+
+        if (!menu || !toggle) return;
+
+
+        menu.classList.add("open");
+
+        overlay?.classList.add("visible");
+
+        overlay?.classList.add("open");
+
+        toggle.classList.add("active");
+
+
+        document.body.classList.add("menu-open");
+
+
+        menu.setAttribute("aria-hidden", "false");
+
+        toggle.setAttribute("aria-expanded", "true");
+
+
+        document.getElementById("menuClose")?.focus();
+
+    }
+
+
+    function closeMenu(returnFocus = false) {
+
+        const menu = document.getElementById("mobileMenu");
+
+        const overlay = document.getElementById("menuOverlay");
+
+        const toggle = document.getElementById("menuToggle");
+
+
+        if (!menu || !toggle) return;
+
+
+        menu.classList.remove("open");
+
+        overlay?.classList.remove("visible");
+
+        overlay?.classList.remove("open");
+
+        toggle.classList.remove("active");
+
+
+        document.body.classList.remove("menu-open");
+
+
+        menu.setAttribute("aria-hidden", "true");
+
+        toggle.setAttribute("aria-expanded", "false");
+
+
+        if (returnFocus) toggle.focus();
+
+    }
+
+
+    function initializeMobileMenu() {
+
+        const toggle = document.getElementById("menuToggle");
+
+        const closeButton = document.getElementById("menuClose");
+
+        const overlay = document.getElementById("menuOverlay");
+
+        const menu = document.getElementById("mobileMenu");
+
+
+        if (!toggle || !menu || toggle.dataset.authMenuReady) return;
+
+
+        toggle.dataset.authMenuReady = "true";
+
+
+        toggle.addEventListener("click", () => {
+
+            if (menu.classList.contains("open")) {
+
+                closeMenu();
+
+            } else {
+
+                openMenu();
+
+            }
+
+        });
+
+
+        closeButton?.addEventListener("click", () => {
+
+            closeMenu(true);
+
+        });
+
+
+        overlay?.addEventListener("click", () => {
+
+            closeMenu();
+
+        });
+
+
+        menu.addEventListener("click", event => {
+
+            const link = event.target.closest("a");
+
+            if (link && !link.hasAttribute("data-no-menu-close")) {
+
+                closeMenu();
+
+            }
+
+        });
+
+
+        document.addEventListener("keydown", event => {
+
+            if (
+                event.key === "Escape" &&
+                menu.classList.contains("open")
+            ) {
+
+                closeMenu(true);
+
+            }
+
+        });
+
+
+        menu.setAttribute("aria-hidden", "true");
+
+        toggle.setAttribute("aria-expanded", "false");
+
+    }
+
+
+    /* =========================================
+       6. LOGOUT HANDLER
+    ========================================= */
+
+    function initializeLogoutButtons() {
+
+        if (document.documentElement.dataset.authLogoutReady) return;
+
+        document.documentElement.dataset.authLogoutReady = "true";
+
+
+        document.addEventListener("click", event => {
+
+            const logoutButton = event.target.closest(
+                "[data-auth-logout], #headerLogout, #mobileLogout"
+            );
+
+
+            if (!logoutButton) return;
+
+
+            event.preventDefault();
+
+            logout();
+
+        });
+
+    }
+
+
+    /* =========================================
+       7. REFRESH HEADER
+    ========================================= */
+
+    function refresh() {
+
         const auth = getAuthData();
 
-        // Handles .desktop-nav and .nav-links.
-        updateAllNavigation(auth);
+        updateDesktopNavigation(auth);
 
-        // Handles pages that use #mobileMenu.
-        const mobileMenu =
-            document.getElementById("mobileMenu");
+        updateMobileNavigation(auth);
 
-        if (mobileMenu) {
-            const hasHomepageAccountArea =
-                updateHomepageMobileAccount(
-                    auth,
-                    mobileMenu
-                );
+        return auth;
 
-            if (!hasHomepageAccountArea) {
-                updateStandardMobileMenu(
-                    auth,
-                    mobileMenu
-                );
-            }
-        }
     }
 
 
-    // =========================================
-    // INITIALIZE
-    // =========================================
+    /* =========================================
+       8. INITIALIZATION
+    ========================================= */
 
     function initialize() {
-        updateAuthHeader();
 
-        // Refresh when returning to a page.
-        window.addEventListener(
-            "pageshow",
-            updateAuthHeader
-        );
+        initializeMobileMenu();
 
-        // Refresh when authentication changes
-        // in another browser tab.
-        window.addEventListener(
-            "storage",
-            updateAuthHeader
-        );
+        initializeLogoutButtons();
+
+        refresh();
+
+
+        window.addEventListener("pageshow", refresh);
+
+        window.addEventListener("storage", refresh);
+
     }
+
+
+    /* =========================================
+       9. PUBLIC METHODS
+    ========================================= */
+
+    window.CEMSAuthHeader = {
+
+        refresh,
+        getAuthData,
+        clear: clearAuthData,
+        logout,
+        openMenu,
+        closeMenu
+
+    };
 
 
     if (document.readyState === "loading") {
-        document.addEventListener(
-            "DOMContentLoaded",
-            initialize,
-            { once: true }
-        );
+
+        document.addEventListener("DOMContentLoaded", initialize);
+
     } else {
+
         initialize();
+
     }
-
-
-    // =========================================
-    // PUBLIC METHODS
-    // =========================================
-
-    window.CEMSAuthHeader = {
-        refresh: updateAuthHeader,
-        logout,
-        getAuthData
-    };
 
 })();

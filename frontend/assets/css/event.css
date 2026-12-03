@@ -2194,3 +2194,413 @@ select:focus-visible {
         min-height: 44px;
     }
 }
+
+
+/* =========================================
+   SHARED CAMPUSCONNECT NAVIGATION
+========================================= */
+
+/* Desktop auth links */
+
+.desktop-nav .nav-login,
+.desktop-nav .nav-register {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 9px 17px;
+    color: var(--accent);
+    background: var(--surface-2);
+    border: 1px solid #ded5f5;
+    border-radius: 10px;
+    font-weight: 600;
+    transition: all .2s ease;
+}
+
+.desktop-nav .nav-login:hover,
+.desktop-nav .nav-register:hover {
+    color: #ffffff;
+    background: var(--accent);
+    border-color: var(--accent);
+}
+
+.desktop-nav .nav-dashboard {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 9px 16px;
+    color: var(--accent);
+    background: #f3efff;
+    border: 1px solid #ded5f5;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.desktop-nav .nav-dashboard:hover {
+    color: #ffffff;
+    background: var(--accent);
+    border-color: var(--accent);
+}
+
+.desktop-nav .nav-logout {
+    margin-left: 0;
+}
+
+/* Mobile account area */
+
+.account-links {
+    display: grid;
+    gap: 10px;
+    margin: 0 0 22px;
+}
+
+.account-links > a,
+.account-links > button {
+    width: 100%;
+    min-height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 12px 15px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    background: #ffffff;
+    color: var(--text);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: left;
+    text-decoration: none;
+}
+
+.account-links > a:hover {
+    color: var(--accent);
+    background: #f5f1ff;
+    border-color: var(--accent);
+}
+
+.account-links > .nav-logout {
+    color: #7c3aed;
+    background: #f3efff;
+    border-color: #e5dcff;
+    cursor: pointer;
+}
+
+.account-links > .nav-logout:hover {
+    color: #ffffff;
+    background: #7c3aed;
+    border-color: #7c3aed;
+}
+
+.mobile-welcome {
+    padding: 4px 2px 8px;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.account-links [hidden],
+.desktop-nav [hidden] {
+    display: none !important;
+}
+
+@media (max-width: 650px) {
+    .account-links {
+        margin-top: 5px;
+    }
+
+    .mobile-menu .menu-cta {
+        margin-top: 5px;
+    }
+}
+
+/* =========================================
+   PUBLIC NAVIGATION - AUTH BUTTON
+========================================= */
+
+.desktop-nav .nav-auth-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 24px;
+    min-height: 44px;
+    border: 1px solid #e2dcf4;
+    border-radius: 12px;
+    background: #f0edfa;
+    color: #7652d6;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.25s ease;
+}
+
+.desktop-nav .nav-auth-btn:hover {
+    background: #7652d6;
+    border-color: #7652d6;
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+
+
+/* =========================================
+   CAMPUSCONNECT - MATCH HOMEPAGE AUTH BUTTON
+========================================= */
+
+.desktop-nav .nav-login,
+.desktop-nav a.nav-auth-btn,
+.desktop-nav #headerLogin {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 152px;
+    height: 40px;
+    padding: 0 22px;
+
+    background: linear-gradient(110deg, #7652d6 0%, #398bd8 100%);
+    color: #ffffff !important;
+
+    border: none;
+    border-radius: 10px;
+
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1;
+
+    text-decoration: none !important;
+
+    box-shadow: 0 3px 10px rgba(118, 82, 214, 0.16);
+
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease,
+        filter 0.25s ease;
+}
+
+.desktop-nav .nav-login:hover,
+.desktop-nav a.nav-auth-btn:hover,
+.desktop-nav #headerLogin:hover {
+    background: linear-gradient(110deg, #6842ca 0%, #287bc9 100%);
+    color: #ffffff !important;
+
+    transform: translateY(-2px);
+
+    box-shadow: 0 6px 16px rgba(118, 82, 214, 0.25);
+}
+
+/* Keep the auth button hidden when logged in */
+.desktop-nav #headerLogin[hidden] {
+    display: none !important;
+}
+
+
+/* =========================================
+   CAMPUSCONNECT - HOMEPAGE NAVIGATION STYLE
+   Apply consistent styling to all public pages
+========================================= */
+
+/* Navigation layout */
+.site-header {
+    background: #ffffff;
+    border-bottom: 1px solid #eeeeF5;
+}
+
+.desktop-nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+/* All navigation links */
+.desktop-nav a:not(.nav-login):not(.nav-auth-btn) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 40px;
+    padding: 0 16px;
+
+    border: none;
+    border-radius: 10px;
+
+    background: transparent;
+    color: #334155;
+
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1;
+
+    text-decoration: none;
+
+    transition:
+        background 0.2s ease,
+        color 0.2s ease;
+}
+
+/* Navigation hover */
+.desktop-nav a:not(.nav-login):not(.nav-auth-btn):hover {
+    background: #f0edfa;
+    color: #7652d6;
+}
+
+/* Active navigation link */
+.desktop-nav a.active,
+.desktop-nav a[aria-current="page"] {
+    background: #f0edfa !important;
+    color: #7652d6 !important;
+}
+
+/* Login / Register button */
+.desktop-nav .nav-login,
+.desktop-nav a.nav-auth-btn,
+.desktop-nav #headerLogin {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 152px;
+    min-height: 40px;
+    padding: 0 22px;
+
+    border: none;
+    border-radius: 10px;
+
+    background: linear-gradient(110deg, #7652d6 0%, #398bd8 100%);
+    color: #ffffff !important;
+
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1;
+
+    text-decoration: none;
+
+    box-shadow: 0 3px 10px rgba(118, 82, 214, 0.16);
+
+    transition: all 0.25s ease;
+}
+
+.desktop-nav .nav-login:hover,
+.desktop-nav a.nav-auth-btn:hover,
+.desktop-nav #headerLogin:hover {
+    background: linear-gradient(110deg, #6842ca 0%, #287bc9 100%);
+    color: #ffffff !important;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(118, 82, 214, 0.25);
+}
+
+/* Dashboard link when logged in */
+.desktop-nav .nav-dashboard,
+.desktop-nav #headerDashboard {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 40px;
+    padding: 0 16px;
+
+    border-radius: 10px;
+    background: #f0edfa;
+    color: #7652d6;
+
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+/* Logout button */
+.desktop-nav .nav-logout,
+.desktop-nav #headerLogout {
+    min-height: 40px;
+    padding: 0 18px;
+
+    border: 1px solid #e2dcf4;
+    border-radius: 10px;
+
+    background: #ffffff;
+    color: #7652d6;
+
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.desktop-nav .nav-logout:hover,
+.desktop-nav #headerLogout:hover {
+    background: #f0edfa;
+}
+
+/* Respect hidden elements */
+.desktop-nav [hidden] {
+    display: none !important;
+}
+
+
+/* =========================================
+   MOBILE NAVIGATION - FINAL OVERRIDE
+   Keep desktop navigation hidden on mobile
+========================================= */
+
+@media (max-width: 650px) {
+
+    .site-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .desktop-nav {
+        display: none !important;
+    }
+
+    .menu-toggle {
+        display: flex !important;
+        flex-shrink: 0;
+        position: relative;
+        z-index: 200;
+    }
+}
+
+/* Mobile drawer and overlay layering */
+.menu-overlay {
+    pointer-events: none;
+}
+
+.menu-overlay.open {
+    pointer-events: auto;
+}
+
+.mobile-menu {
+    z-index: 201;
+}
+
+.menu-overlay {
+    z-index: 200;
+}
+
+.mobile-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.mobile-brand img {
+    width: 42px;
+    height: 42px;
+    object-fit: contain;
+}
+
+.mobile-brand h2 {
+    margin: 0;
+}
+
+.mobile-brand p {
+    margin: 4px 0 0;
+}

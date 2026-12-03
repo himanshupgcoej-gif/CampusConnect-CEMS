@@ -2738,3 +2738,136 @@ button {
 .desktop-nav #headerDashboard[hidden] {
     display: none !important;
 }
+
+/* =========================================
+   CAMPUSCONNECT - MOBILE HEADER FIX
+========================================= */
+
+@media screen and (max-width: 900px) {
+
+    .site-header {
+        width: 100%;
+        min-height: 72px;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        padding: 10px 16px !important;
+        gap: 12px !important;
+    }
+
+    .site-header .brand {
+        display: flex !important;
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    .site-header .brand img {
+        width: 42px;
+        height: 42px;
+    }
+
+    .site-header .brand-text h1 {
+        font-size: 17px;
+    }
+
+    .site-header .brand-text p {
+        font-size: 10px;
+    }
+
+    .site-header .desktop-nav {
+        display: none !important;
+    }
+
+    .site-header .menu-toggle {
+        display: flex !important;
+        flex: 0 0 44px;
+        width: 44px !important;
+        height: 44px !important;
+        margin-left: auto !important;
+    }
+}
+
+@media screen and (min-width: 901px) {
+
+    .site-header .desktop-nav {
+        display: flex !important;
+    }
+
+    .site-header .menu-toggle {
+        display: none !important;
+    }
+}
+
+/* =========================================
+   MOBILE DRAWER - LOGOUT BUTTON
+========================================= */
+
+.mobile-menu .account-links .nav-logout {
+    display: block;
+    width: 100%;
+    padding: 13px 18px;
+    margin-top: 10px;
+
+    border: 1px solid #f0caca;
+    border-radius: 10px;
+
+    background: #fff1f1;
+    color: #d64545;
+
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    text-align: center;
+
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.mobile-menu .account-links .nav-logout:hover {
+    background: #ffe2e2;
+    border-color: #e9aaaa;
+    color: #bd3030;
+}
+
+.mobile-menu .account-links .nav-logout:focus-visible {
+    outline: 2px solid #7652d6;
+    outline-offset: 3px;
+}
+
+
+/* ========================================
+   CLICKABLE EVENT CARDS
+======================================== */
+
+.event-card {
+    cursor: pointer;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.event-card:hover {
+    transform: translateY(-5px);
+}
+
+.event-card .details-btn {
+    cursor: pointer;
+}
+
+.event-card.details-open {
+    transform: translateY(-3px);
+}
+
+.event-card:focus-within {
+    outline-offset: 3px;
+}
+
+/* Keep hidden event details hidden */
+.event-extra[hidden] {
+    display: none !important;
+}
+
+
+body p {
+    text-align: justify;
+    text-justify: inter-word;
+    line-height: 1.7;
+}

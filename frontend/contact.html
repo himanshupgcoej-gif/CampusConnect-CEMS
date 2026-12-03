@@ -1,68 +1,168 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Contact Us | CEMS</title>
-    <meta name="description" content="Contact the CEMS team for questions, feedback, and college event platform support.">
+    <title>Contact Us | CampusConnect</title>
+    <meta name="description" content="Contact the CampusConnect team for questions, feedback, and college event platform support.">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="assets/css/contact.css">
-
-    <!-- Cloudflare Turnstile Callback -->
-    <script>
-        window.onTurnstileLoad = function () {
-            document.dispatchEvent(new Event("turnstile-ready"));
-        };
-    </script>
-
-    <!-- Cloudflare Turnstile API -->
-    <script
-        src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstileLoad&render=explicit"
-        async
-        defer>
-    </script>
+    <link rel="stylesheet" href="assets/css/public-header.css">
 
     <!-- Project Scripts -->
     <script src="assets/js/config.js" defer></script>
     <script src="assets/js/auth-header.js" defer></script>
+    <script src="assets/js/mobile-menu.js" defer></script>
     <script src="assets/js/contact.js" defer></script>
+
+    <!-- Global Paragraph Alignment -->
+    
 </head>
 
-<body>
+<body id="top">
 
-    <!-- NAVBAR -->
-    <header class="navbar">
+    <!-- SHARED PUBLIC NAVIGATION -->
+    <header class="site-header">
+
         <a href="index.html" class="brand">
-            <span class="brand-icon">C</span>
-            <span>CEMS<span class="brand-dot">.</span></span>
+            <img src="assets/image/logo.png.png" alt="CampusConnect Logo">
+
+            <div class="brand-text">
+                <h1>Campus Connect</h1>
+                <p>College Events Management System</p>
+            </div>
         </a>
 
-        <button class="menu-toggle" id="menuToggle"
-                aria-label="Open navigation menu"
-                aria-expanded="false"
-                aria-controls="navLinks">
+        <!-- DESKTOP NAVIGATION -->
+        <nav class="desktop-nav" aria-label="Main navigation">
+            <a href="index.html">Home</a>
+            <a href="event.html">Explore Events</a>
+            <a href="event.html">Categories</a>
+            <a href="about.html">About Us</a>
+            <a href="contact.html" class="active nav-active" aria-current="page">Contact</a>
+
+            <a href="login.html" class="nav-login">Login/Register</a>
+            <!-- <a href="register.html" class="nav-register">Create Account</a> -->
+        </nav>
+
+        <!-- MOBILE MENU BUTTON -->
+        <button class="menu-toggle" id="menuToggle" type="button"
+            aria-label="Open navigation menu"
+            aria-expanded="false" aria-controls="mobileMenu">
             <span></span>
             <span></span>
             <span></span>
         </button>
 
-        <nav class="nav-links" id="navLinks">
-            <a href="index.html">Home</a>
-            <a href="event.html">Explore Events</a>
-            <a href="about.html">About Us</a>
-            <a href="contact.html" class="active">Contact Us</a>
-            <a href="login.html" class="nav-login">Login</a>
-            <a href="login.html" class="nav-register">
-                Get Started <span>↗</span>
-            </a>
-        </nav>
     </header>
+
+    <!-- MOBILE MENU OVERLAY -->
+    <div class="menu-overlay" id="menuOverlay" aria-hidden="true"></div>
+
+    <!-- MOBILE DRAWER -->
+    <aside class="mobile-menu" id="mobileMenu" aria-hidden="true"
+        aria-label="Mobile navigation">
+
+        <div class="menu-heading">
+            <div class="mobile-brand">
+                <img src="assets/image/logo.png.png" alt="CampusConnect Logo">
+                <div>
+                    <h2>CampusConnect</h2>
+                    <p>College Events Management System</p>
+                </div>
+            </div>
+
+            <button class="menu-close" id="menuClose" type="button"
+                aria-label="Close navigation menu">
+                &times;
+            </button>
+        </div>
+
+        <nav class="menu-links" aria-label="Mobile navigation">
+
+            <a href="index.html">
+                <span class="menu-icon">⌂</span>
+                <span class="menu-link-text">
+                    <strong>Home</strong>
+                    <small>Main homepage</small>
+                </span>
+                <span class="menu-arrow">›</span>
+            </a>
+
+            <a href="event.html">
+                <span class="menu-icon">▦</span>
+                <span class="menu-link-text">
+                    <strong>Explore Events</strong>
+                    <small>Browse and filter events</small>
+                </span>
+                <span class="menu-arrow">›</span>
+            </a>
+
+            <a href="event.html">
+                <span class="menu-icon">▤</span>
+                <span class="menu-link-text">
+                    <strong>Event Categories</strong>
+                    <small>Technical, cultural, sports and more</small>
+                </span>
+                <span class="menu-arrow">›</span>
+            </a>
+
+            <a href="about.html">
+                <span class="menu-icon">ⓘ</span>
+                <span class="menu-link-text">
+                    <strong>About Us</strong>
+                    <small>About the platform</small>
+                </span>
+                <span class="menu-arrow">›</span>
+            </a>
+
+            <a href="contact.html" class="active nav-active" aria-current="page">
+                <span class="menu-icon">✉</span>
+                <span class="menu-link-text">
+                    <strong>Contact Us</strong>
+                    <small>Contact college event support</small>
+                </span>
+                <span class="menu-arrow">›</span>
+            </a>
+
+        </nav>
+
+        <!-- ACCOUNT LINKS -->
+        <div class="account-links">
+
+            <p id="mobileWelcome" class="mobile-welcome" hidden></p>
+
+            <a href="login.html" id="mobileLogin" class="nav-login">
+                ↪ &nbsp; Login/Register
+            </a>
+
+            <!-- <a href="register.html" id="mobileRegister" class="nav-register">
+                ♙ &nbsp; Create Account
+            </a> -->
+
+            <a href="#" id="mobileDashboard" class="nav-dashboard" hidden>
+                Dashboard
+            </a>
+
+            <button type="button" id="mobileLogout"
+                class="nav-logout" data-auth-logout hidden>
+                Logout
+            </button>
+
+        </div>
+
+        <a href="event.html#eventList" class="menu-cta">
+            Explore Events
+        </a>
+
+    </aside>
 
 
     <main>
@@ -120,6 +220,7 @@
                     </div>
 
                     <h2>Your Voice<br>Matters to Us.</h2>
+
                     <p>
                         Every suggestion helps us create a better
                         campus event experience.
@@ -156,9 +257,12 @@
 
         <!-- CONTACT INFO -->
         <section class="section-container contact-info-section">
+
             <div class="section-heading reveal">
                 <span class="section-label">GET IN TOUCH</span>
+
                 <h2>Choose how to <span class="gradient-text">connect.</span></h2>
+
                 <p>
                     Use the contact form or the relevant information
                     below to get in touch with the CEMS team.
@@ -171,14 +275,13 @@
                     <div class="info-icon purple-bg">✉</div>
                     <span class="info-label">EMAIL</span>
                     <h3>Email Support</h3>
+
                     <p>
                         Have a question or suggestion? Contact us
                         using your team's official email address.
                     </p>
 
-                    <!-- Replace this placeholder with your real email -->
-                    <a href="mailto:your-email@example.com"
-                       class="info-link">
+                    <a href="mailto:your-email@example.com" class="info-link">
                         your-email@example.com <span>↗</span>
                     </a>
                 </article>
@@ -187,6 +290,7 @@
                     <div class="info-icon blue-bg">⌖</div>
                     <span class="info-label">LOCATION</span>
                     <h3>College Campus</h3>
+
                     <p>
                         For college-related event questions,
                         contact the appropriate college event
@@ -202,6 +306,7 @@
                     <div class="info-icon pink-bg">☏</div>
                     <span class="info-label">FEEDBACK</span>
                     <h3>Share Your Feedback</h3>
+
                     <p>
                         Tell us what works well and what you would
                         like to see improved on the CEMS platform.
@@ -231,6 +336,7 @@
                 </p>
 
                 <div class="reason-list">
+
                     <div class="reason-item">
                         <span class="reason-check">✓</span>
                         <div>
@@ -254,6 +360,7 @@
                             <p>Share ideas to improve the experience.</p>
                         </div>
                     </div>
+
                 </div>
 
                 <div class="privacy-note">
@@ -267,6 +374,7 @@
 
 
             <div class="form-card reveal">
+
                 <div class="form-card-heading">
                     <div>
                         <span class="form-mini-label">CONTACT FORM</span>
@@ -278,38 +386,33 @@
                 <form id="contactForm" novalidate>
 
                     <div class="form-row">
+
                         <div class="form-group">
                             <label for="fullName">Full Name <span>*</span></label>
-                            <input
-                                type="text"
-                                id="fullName"
-                                name="fullName"
+
+                            <input type="text" id="fullName" name="fullName"
                                 placeholder="Enter your name"
-                                autocomplete="name"
-                                maxlength="80"
-                                required
-                            >
+                                autocomplete="name" maxlength="80" required>
+
                             <small class="field-error" id="nameError"></small>
                         </div>
 
                         <div class="form-group">
                             <label for="email">Email Address <span>*</span></label>
-                            <input
-                                type="email"
-                                id="email"
-                                name="email"
+
+                            <input type="email" id="email" name="email"
                                 placeholder="you@example.com"
-                                autocomplete="email"
-                                maxlength="254"
-                                required
-                            >
+                                autocomplete="email" maxlength="254" required>
+
                             <small class="field-error" id="emailError"></small>
                         </div>
+
                     </div>
 
 
                     <div class="form-group">
                         <label for="subject">Subject <span>*</span></label>
+
                         <select id="subject" name="subject" required>
                             <option value="">Select a subject</option>
                             <option value="General Enquiry">General Enquiry</option>
@@ -319,24 +422,22 @@
                             <option value="Suggestion">Suggestion</option>
                             <option value="Other">Other</option>
                         </select>
+
                         <small class="field-error" id="subjectError"></small>
                     </div>
 
 
                     <div class="form-group">
                         <label for="message">Your Message <span>*</span></label>
-                        <textarea
-                            id="message"
-                            name="message"
-                            rows="6"
-                            minlength="10"
-                            maxlength="2000"
+
+                        <textarea id="message" name="message" rows="6"
+                            minlength="10" maxlength="2000"
                             placeholder="Write your message here..."
-                            required
-                        ></textarea>
+                            required></textarea>
 
                         <div class="textarea-footer">
                             <small class="field-error" id="messageError"></small>
+
                             <small class="character-count">
                                 <span id="charCount">0</span>/2000
                             </small>
@@ -344,7 +445,7 @@
                     </div>
 
 
-                    <!-- CLOUDFLARE TURNSTILE CAPTCHA -->
+                    <!-- FIVE-DIGIT IMAGE CAPTCHA -->
                     <div class="captcha-container">
                         <div id="contact-captcha"></div>
                     </div>
@@ -355,11 +456,12 @@
                     </button>
 
                     <p class="form-disclaimer">
-                        Frontend demo: your message is not sent or stored.
+                        Your message will be securely submitted to the
+                        CampusConnect team.
                     </p>
 
                     <div class="form-feedback" id="formFeedback"
-                         role="status" aria-live="polite" hidden></div>
+                        role="status" aria-live="polite" hidden></div>
 
                 </form>
             </div>
@@ -368,10 +470,14 @@
 
         <!-- FAQ -->
         <section class="faq-section">
+
             <div class="section-container">
+
                 <div class="section-heading reveal">
                     <span class="section-label">QUICK ANSWERS</span>
+
                     <h2>Frequently asked <span class="gradient-text">questions.</span></h2>
+
                     <p>
                         Find answers to a few common questions
                         about the CEMS platform.
@@ -381,68 +487,69 @@
                 <div class="faq-list">
 
                     <article class="faq-item reveal">
-                        <button class="faq-question"
-                                type="button"
-                                aria-expanded="false">
+                        <button class="faq-question" type="button" aria-expanded="false">
                             <span>What is CEMS?</span>
                             <span class="faq-toggle">+</span>
                         </button>
+
                         <div class="faq-answer" hidden>
                             <p>
                                 CEMS stands for College Events Management
-                                System. It is a platform concept intended
-                                to help students discover and explore
-                                college events in one place.
+                                System. It is a platform designed to help
+                                students discover and explore college
+                                events in one place.
                             </p>
                         </div>
                     </article>
 
+
                     <article class="faq-item reveal">
-                        <button class="faq-question"
-                                type="button"
-                                aria-expanded="false">
+                        <button class="faq-question" type="button" aria-expanded="false">
                             <span>How can I find upcoming events?</span>
                             <span class="faq-toggle">+</span>
                         </button>
+
                         <div class="faq-answer" hidden>
                             <p>
                                 Open the Explore Events page to browse
                                 available event listings and use the
-                                filters provided by the frontend.
+                                available search and filtering options
+                                to find events that interest you.
                             </p>
                         </div>
                     </article>
 
+
                     <article class="faq-item reveal">
-                        <button class="faq-question"
-                                type="button"
-                                aria-expanded="false">
+                        <button class="faq-question" type="button" aria-expanded="false">
                             <span>Can I send feedback through this page?</span>
                             <span class="faq-toggle">+</span>
                         </button>
+
                         <div class="faq-answer" hidden>
                             <p>
-                                You can enter and validate a message in
-                                the current frontend demo. Sending or
-                                storing it requires a backend or a
-                                connected form service.
+                                Yes. You can submit questions, suggestions,
+                                and feedback using the contact form.
+                                Your message is sent to the CampusConnect
+                                backend for processing.
                             </p>
                         </div>
                     </article>
 
+
                     <article class="faq-item reveal">
-                        <button class="faq-question"
-                                type="button"
-                                aria-expanded="false">
+                        <button class="faq-question" type="button" aria-expanded="false">
                             <span>How do I report a problem?</span>
                             <span class="faq-toggle">+</span>
                         </button>
+
                         <div class="faq-answer" hidden>
                             <p>
                                 Select Technical Support in the contact
-                                form and describe the issue. Once a
-                                sending service is connected, this
-                                form can be used to submit the report.
+                                form and describe the issue clearly.
+                                Complete the CAPTCHA verification and
+                                submit your message to the CampusConnect
+                                team.
                             </p>
                         </div>
                     </article>
@@ -454,9 +561,12 @@
 
         <!-- BOTTOM CTA -->
         <section class="section-container bottom-cta reveal">
+
             <div class="cta-content">
                 <span class="section-label">READY TO EXPLORE?</span>
+
                 <h2>Your next campus experience <span class="gradient-text">starts here.</span></h2>
+
                 <p>
                     Discover events, explore opportunities,
                     and make the most of college life.
@@ -466,6 +576,7 @@
                     Explore Events <span>↗</span>
                 </a>
             </div>
+
         </section>
 
     </main>
@@ -473,7 +584,9 @@
 
     <!-- FOOTER -->
     <footer class="footer">
+
         <div class="footer-main">
+
             <div class="footer-brand">
                 <a href="index.html" class="brand">
                     <span class="brand-icon">C</span>
@@ -486,6 +599,7 @@
                 </p>
             </div>
 
+
             <div class="footer-links">
                 <h4>Quick Links</h4>
                 <a href="index.html">Home</a>
@@ -494,18 +608,27 @@
                 <a href="contact.html">Contact Us</a>
             </div>
 
+
             <div class="footer-links">
                 <h4>Account</h4>
                 <a href="login.html">Login</a>
-                <a href="login.html">Create Account</a>
+                <a href="register.html">Create Account</a>
             </div>
+
         </div>
 
+
         <div class="footer-bottom">
-            <p>© <span id="currentYear"></span> CEMS. College Events Management System.</p>
+            <p>
+                © <span id="currentYear"></span>
+                CEMS. College Events Management System.
+            </p>
+
             <a href="#top" id="backToTop">Back to top ↑</a>
         </div>
+
     </footer>
 
 </body>
 </html>
+```

@@ -1,18 +1,21 @@
-
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>About Us | CEMS</title>
-    <meta name="description" content="Learn about CEMS, the College Events Management System designed to make discovering and managing college events easier.">
+    <meta name="description"
+        content="Learn about CEMS, the College Events Management System designed to make discovering and managing college events easier.">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="assets/css/about.css">
+    <link rel="stylesheet" href="assets/css/public-header.css">
+
     <script src="assets/js/config.js" defer></script>
     <script src="assets/js/auth-header.js" defer></script>
     <script src="assets/js/about.js" defer></script>
@@ -20,30 +23,138 @@
 
 <body>
 
-    <!-- NAVBAR -->
-    <header class="navbar">
+
+
+    <!-- SHARED PUBLIC NAVIGATION -->
+    <header class="site-header">
+
         <a href="index.html" class="brand">
-            <span class="brand-icon">C</span>
-            <span>CEMS<span class="brand-dot">.</span></span>
+            <img src="assets/image/logo.png.png" alt="CampusConnect Logo">
+
+            <div class="brand-text">
+                <h1>Campus Connect</h1>
+                <p>College Events Management System</p>
+            </div>
         </a>
 
-        <button class="menu-toggle" id="menuToggle"
-                aria-label="Open navigation menu"
-                aria-expanded="false"
-                aria-controls="navLinks">
+        <nav class="desktop-nav" aria-label="Main navigation">
+            <a href="index.html">Home</a>
+            <a href="event.html">Explore Events</a>
+            <a href="event.html">Categories</a>
+            <a href="about.html" class="active nav-active" aria-current="page">About Us</a>
+            <a href="contact.html">Contact</a>
+            <a href="login.html" class="nav-login">Login/Register</a>
+            <!-- <a href="register.html" class="nav-register">Create Account</a> -->
+        </nav>
+
+        <!-- MOBILE MENU BUTTON -->
+        <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation menu"
+            aria-expanded="false" aria-controls="mobileMenu">
             <span></span>
             <span></span>
             <span></span>
         </button>
 
-        <nav class="nav-links" id="navLinks">
-            <a href="index.html">Home</a>
-            <a href="event.html">Explore Events</a>
-            <a href="about.html" class="active">About Us</a>
-            <a href="login.html" class="nav-login">Login</a>
-            <a href="login.html" class="nav-register">Get Started <span>↗</span></a>
-        </nav>
     </header>
+
+    <!-- MOBILE MENU OVERLAY -->
+    <div class="menu-overlay" id="menuOverlay"></div>
+
+    <!-- MOBILE DRAWER -->
+    <aside class="mobile-menu" id="mobileMenu" aria-hidden="true" aria-label="Mobile navigation">
+
+        <div class="menu-heading">
+            <div class="mobile-brand">
+                <img src="assets/image/logo.png.png" alt="CampusConnect Logo">
+                <div>
+                    <h2>CampusConnect</h2>
+                    <p>College Events Management System</p>
+                </div>
+            </div>
+
+            <button class="menu-close" id="menuClose" type="button" aria-label="Close navigation menu">
+                &times;
+            </button>
+        </div>
+
+        <nav class="menu-links" aria-label="Mobile navigation">
+
+            <a href="index.html">
+                <span class="menu-icon">⌂</span>
+                <span class="menu-link-text">
+                    <strong>Home</strong>
+                    <small>Main homepage</small>
+                </span>
+                <span class="menu-arrow">›</span>
+            </a>
+
+            <a href="event.html">
+                <span class="menu-icon">▦</span>
+                <span class="menu-link-text">
+                    <strong>Explore Events</strong>
+                    <small>Browse and filter events</small>
+                </span>
+                <span class="menu-arrow">›</span>
+            </a>
+
+            <a href="event.html#eventList">
+                <span class="menu-icon">▤</span>
+                <span class="menu-link-text">
+                    <strong>Event Categories</strong>
+                    <small>Technical, cultural, sports and more</small>
+                </span>
+                <span class="menu-arrow">›</span>
+            </a>
+
+            <a href="about.html" class="nav-active" aria-current="page">
+                <span class="menu-icon">ⓘ</span>
+                <span class="menu-link-text">
+                    <strong>About Us</strong>
+                    <small>About the platform</small>
+                </span>
+                <span class="menu-arrow">›</span>
+            </a>
+
+            <a href="contact.html">
+                <span class="menu-icon">✉</span>
+                <span class="menu-link-text">
+                    <strong>Contact Us</strong>
+                    <small>Contact college event support</small>
+                </span>
+                <span class="menu-arrow">›</span>
+            </a>
+
+        </nav>
+
+        <!-- ACCOUNT LINKS -->
+        <div class="account-links">
+
+            <p id="mobileWelcome" class="mobile-welcome" hidden></p>
+
+            <a href="login.html" id="mobileLogin" class="nav-login">
+                ↪ &nbsp; Login/Register
+            </a>
+
+            <!-- <a href="register.html" id="mobileRegister" class="nav-register">
+                ♙ &nbsp; Create Account
+            </a> -->
+
+            <a href="#" id="mobileDashboard" class="nav-dashboard" hidden>
+                Dashboard
+            </a>
+
+            <button type="button" id="mobileLogout" class="nav-logout" data-auth-logout hidden>
+                Logout
+            </button>
+
+        </div>
+
+        <a href="event.html#eventList" class="menu-cta">
+            Explore Events
+        </a>
+
+    </aside>
+
 
 
     <main>
@@ -482,4 +593,5 @@
     </footer>
 
 </body>
+
 </html>

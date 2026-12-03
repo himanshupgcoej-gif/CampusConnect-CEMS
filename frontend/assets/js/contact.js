@@ -1,76 +1,12 @@
 
 /* ========================================
    CEMS CONTACT PAGE JAVASCRIPT
+   Image CAPTCHA Integration
 ======================================== */
 
 
 /* ========================================
-   1. MOBILE NAVIGATION
-======================================== */
-
-const menuToggle = document.getElementById("menuToggle");
-const navLinks = document.getElementById("navLinks");
-
-function closeMenu() {
-    if (!menuToggle || !navLinks) return;
-
-    menuToggle.setAttribute("aria-expanded", "false");
-    menuToggle.setAttribute("aria-label", "Open navigation menu");
-    navLinks.classList.remove("open");
-    document.body.classList.remove("menu-open");
-}
-
-function openMenu() {
-    if (!menuToggle || !navLinks) return;
-
-    menuToggle.setAttribute("aria-expanded", "true");
-    menuToggle.setAttribute("aria-label", "Close navigation menu");
-    navLinks.classList.add("open");
-    document.body.classList.add("menu-open");
-}
-
-if (menuToggle && navLinks) {
-    menuToggle.addEventListener("click", () => {
-        const isOpen =
-            menuToggle.getAttribute("aria-expanded") === "true";
-
-        if (isOpen) {
-            closeMenu();
-        } else {
-            openMenu();
-        }
-    });
-
-    navLinks.querySelectorAll("a").forEach(link => {
-        link.addEventListener("click", closeMenu);
-    });
-
-    document.addEventListener("keydown", event => {
-        if (event.key === "Escape") {
-            closeMenu();
-        }
-    });
-
-    document.addEventListener("click", event => {
-        if (
-            menuToggle.getAttribute("aria-expanded") === "true" &&
-            !navLinks.contains(event.target) &&
-            !menuToggle.contains(event.target)
-        ) {
-            closeMenu();
-        }
-    });
-
-    window.addEventListener("resize", () => {
-        if (window.innerWidth > 760) {
-            closeMenu();
-        }
-    });
-}
-
-
-/* ========================================
-   2. FOOTER YEAR
+   1. FOOTER YEAR
 ======================================== */
 
 const currentYear = document.getElementById("currentYear");
@@ -81,7 +17,7 @@ if (currentYear) {
 
 
 /* ========================================
-   3. CONTACT FORM ELEMENTS
+   2. CONTACT FORM ELEMENTS
 ======================================== */
 
 const contactForm = document.getElementById("contactForm");
@@ -103,117 +39,236 @@ const submitBtn = document.getElementById("submitBtn");
 
 
 /* ========================================
-   4. CLOUDFLARE TURNSTILE CONFIGURATION
+   3. API CONFIGURATION
 ======================================== */
 
-// Same Site Key used on the Login and Registration pages.
-const TURNSTILE_SITE_KEY = "0x4AAAAAAGZqB9M5n-HebOuY";
-
-// CAPTCHA widget ID
-let contactCaptchaWidgetId = null;
+const API_BASE_URL = (
+    window.CEMS_API_BASE_URL || ""
+).replace(/\/+$/, "");
 
 
-/* Initialize Contact CAPTCHA */
+/* ========================================
+   4. NUMBER IMAGE CAPTCHA
+======================================== */
 
-function initializeContactCaptcha() {
+const captchaContainer =
+    document.getElementById("contact-captcha");
 
-    const captchaContainer =
-        document.getElementById("contact-captcha");
+let contactCaptcha = {
+    id: null,
+    loading: false
+};
 
-    if (!captchaContainer) return;
+let captchaImage = null;
+let captchaInput = null;
+let captchaRefreshButton = null;
+let captchaStatus = null;
 
-    // Wait until Cloudflare Turnstile is loaded.
-    if (!window.turnstile) return;
 
-    // Prevent duplicate widget rendering.
-    if (contactCaptchaWidgetId !== null) return;
+/* CREATE CAPTCHA INTERFACE */
+
+function setupContactCaptcha() {
+
+    if (!captchaContainer) {
+        console.error("Contact CAPTCHA container not found.");
+        return;
+    }
+
+    captchaContainer.replaceChildren();
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "number-captcha";
+
+    // Image and refresh button
+    const imageRow = document.createElement("div");
+    imageRow.className = "captcha-image-row";
+
+    captchaImage = document.createElement("img");
+    captchaImage.className = "captcha-image";
+    captchaImage.alt = "Five-digit security verification image";
+
+    captchaRefreshButton = document.createElement("button");
+    captchaRefreshButton.type = "button";
+    captchaRefreshButton.className = "captcha-refresh";
+    captchaRefreshButton.textContent = "↻";
+    captchaRefreshButton.title = "Refresh CAPTCHA";
+    captchaRefreshButton.setAttribute(
+        "aria-label",
+        "Refresh CAPTCHA image"
+    );
+
+    imageRow.appendChild(captchaImage);
+    imageRow.appendChild(captchaRefreshButton);
+
+    // Answer label
+    const label = document.createElement("label");
+    label.htmlFor = "contactCaptchaAnswer";
+    label.textContent = "Enter the five digits shown above";
+
+    // Answer input
+    captchaInput = document.createElement("input");
+    captchaInput.type = "text";
+    captchaInput.id = "contactCaptchaAnswer";
+    captchaInput.name = "captcha_answer";
+    captchaInput.placeholder = "Enter 5 digits";
+    captchaInput.inputMode = "numeric";
+    captchaInput.autocomplete = "off";
+    captchaInput.maxLength = 5;
+    captchaInput.pattern = "[0-9]{5}";
+    captchaInput.required = true;
+    captchaInput.disabled = true;
+
+    // Status message
+    captchaStatus = document.createElement("small");
+    captchaStatus.className = "captcha-status";
+    captchaStatus.setAttribute("aria-live", "polite");
+
+    wrapper.appendChild(imageRow);
+    wrapper.appendChild(label);
+    wrapper.appendChild(captchaInput);
+    wrapper.appendChild(captchaStatus);
+
+    captchaContainer.appendChild(wrapper);
+
+    // Refresh CAPTCHA
+    captchaRefreshButton.addEventListener("click", () => {
+        refreshContactCaptcha();
+    });
+
+    // Allow only numeric characters
+    captchaInput.addEventListener("input", () => {
+
+        captchaInput.value = captchaInput.value
+            .replace(/\D/g, "")
+            .slice(0, 5);
+
+        hideFormFeedback();
+    });
+
+    // Load initial CAPTCHA
+    refreshContactCaptcha();
+}
+
+
+/* FETCH NEW CAPTCHA FROM BACKEND */
+
+async function refreshContactCaptcha() {
+
+    if (contactCaptcha.loading) return;
+
+    if (!API_BASE_URL) {
+
+        if (captchaStatus) {
+            captchaStatus.textContent =
+                "API configuration is missing.";
+        }
+
+        return;
+    }
+
+    contactCaptcha.loading = true;
+    contactCaptcha.id = null;
+
+    if (captchaInput) {
+        captchaInput.value = "";
+        captchaInput.disabled = true;
+    }
+
+    if (captchaRefreshButton) {
+        captchaRefreshButton.disabled = true;
+    }
+
+    if (captchaStatus) {
+        captchaStatus.textContent = "Loading CAPTCHA...";
+    }
+
+    if (captchaImage) {
+        captchaImage.removeAttribute("src");
+    }
 
     try {
 
-        contactCaptchaWidgetId = window.turnstile.render(
-            "#contact-captcha",
+        const response = await fetch(
+            `${API_BASE_URL}/auth/captcha`,
             {
-                sitekey: TURNSTILE_SITE_KEY,
-                theme: "light",
-
-                callback: function () {
-                    console.log("Contact CAPTCHA completed.");
-                },
-
-                "expired-callback": function () {
-                    showFormFeedback(
-                        "CAPTCHA expired. Please complete verification again.",
-                        "error"
-                    );
-                },
-
-                "error-callback": function () {
-                    showFormFeedback(
-                        "Unable to load CAPTCHA verification. Please refresh the page and try again.",
-                        "error"
-                    );
-                }
+                method: "GET",
+                cache: "no-store"
             }
         );
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+
+            throw new Error(
+                result.message || "Unable to load CAPTCHA."
+            );
+        }
+
+        if (
+            !result.captcha_id ||
+            !result.captcha_image
+        ) {
+            throw new Error("Invalid CAPTCHA response.");
+        }
+
+        contactCaptcha.id = result.captcha_id;
+
+        captchaImage.src = result.captcha_image;
+
+        captchaImage.onload = () => {
+            if (captchaInput) {
+                captchaInput.disabled = false;
+            }
+
+            if (captchaStatus) {
+                captchaStatus.textContent =
+                    "Enter all five digits.";
+            }
+        };
+
+        captchaImage.onerror = () => {
+
+            contactCaptcha.id = null;
+
+            if (captchaStatus) {
+                captchaStatus.textContent =
+                    "Unable to display CAPTCHA. Please refresh.";
+            }
+
+            if (captchaInput) {
+                captchaInput.disabled = true;
+            }
+        };
 
     } catch (error) {
 
         console.error(
-            "Contact CAPTCHA initialization failed:",
+            "Contact CAPTCHA loading error:",
             error
         );
 
-        showFormFeedback(
-            "CAPTCHA could not be initialized. Please refresh the page.",
-            "error"
-        );
+        contactCaptcha.id = null;
+
+        if (captchaStatus) {
+            captchaStatus.textContent =
+                "CAPTCHA loading failed. Please try refreshing.";
+        }
+
+    } finally {
+
+        contactCaptcha.loading = false;
+
+        if (captchaRefreshButton) {
+            captchaRefreshButton.disabled = false;
+        }
     }
 }
 
 
-/* Get CAPTCHA Response Token */
+/* INITIALIZE CAPTCHA */
 
-function getContactCaptchaToken() {
-
-    if (
-        !window.turnstile ||
-        contactCaptchaWidgetId === null
-    ) {
-        return null;
-    }
-
-    const token = window.turnstile.getResponse(
-        contactCaptchaWidgetId
-    );
-
-    return token || null;
-}
-
-
-/* Reset CAPTCHA */
-
-function resetContactCaptcha() {
-
-    if (
-        window.turnstile &&
-        contactCaptchaWidgetId !== null
-    ) {
-        window.turnstile.reset(contactCaptchaWidgetId);
-    }
-}
-
-
-/* Listen for Cloudflare API Loading */
-
-document.addEventListener(
-    "turnstile-ready",
-    initializeContactCaptcha
-);
-
-// Handle case where Turnstile loaded before contact.js.
-if (window.turnstile) {
-    initializeContactCaptcha();
-}
+setupContactCaptcha();
 
 
 /* ========================================
@@ -236,6 +291,7 @@ function showFieldError(input, errorElement, message) {
 
 
 function clearFieldError(input, errorElement) {
+
     showFieldError(input, errorElement, "");
 }
 
@@ -445,7 +501,7 @@ if (messageInput && charCount) {
 
 
 /* ========================================
-   8. VALIDATE FIELDS AS USER TYPES
+   8. LIVE FIELD VALIDATION
 ======================================== */
 
 if (fullNameInput) {
@@ -502,7 +558,7 @@ if (subjectInput) {
 
 
 /* ========================================
-   9. CONTACT FORM SUBMISSION + CAPTCHA
+   9. CONTACT FORM SUBMISSION
 ======================================== */
 
 if (contactForm) {
@@ -513,7 +569,7 @@ if (contactForm) {
 
         hideFormFeedback();
 
-        // STEP 1: Validate all fields.
+        // STEP 1: Validate form fields
 
         const isNameValid = validateName();
         const isEmailValid = validateEmail();
@@ -543,49 +599,42 @@ if (contactForm) {
             return;
         }
 
-        // STEP 2: Check Turnstile availability.
+
+        // STEP 2: Check CAPTCHA availability
 
         if (
-            !window.turnstile ||
-            contactCaptchaWidgetId === null
+            !contactCaptcha.id ||
+            !captchaInput ||
+            captchaInput.disabled
         ) {
 
             showFormFeedback(
-                "CAPTCHA is not available. Please refresh the page and try again.",
+                "CAPTCHA is not ready. Please refresh and try again.",
                 "error"
             );
 
             return;
         }
 
-        // STEP 3: Get CAPTCHA token.
 
-        const captchaToken = getContactCaptchaToken();
+        // STEP 3: Validate CAPTCHA answer
 
-        if (!captchaToken) {
+        const captchaAnswer = captchaInput.value.trim();
+
+        if (!/^\d{5}$/.test(captchaAnswer)) {
 
             showFormFeedback(
-                "Please complete the CAPTCHA verification before submitting your message.",
+                "Please enter all five CAPTCHA digits.",
                 "error"
             );
 
-            const captchaContainer =
-                document.getElementById("contact-captcha");
-
-            if (captchaContainer) {
-                captchaContainer.scrollIntoView({
-                    behavior: "smooth",
-                    block: "center"
-                });
-            }
+            captchaInput.focus();
 
             return;
         }
 
-        // STEP 4: Prepare API request.
 
-        const API_BASE_URL =
-            window.CEMS_API_BASE_URL;
+        // STEP 4: Check API configuration
 
         if (!API_BASE_URL) {
 
@@ -597,31 +646,46 @@ if (contactForm) {
             return;
         }
 
+
+        // STEP 5: Prepare request data
+
         const formData = {
+
             full_name: fullNameInput.value.trim(),
+
             email: emailInput.value.trim(),
+
             subject: subjectInput.value.trim(),
+
             message: messageInput.value.trim(),
-            captcha_token: captchaToken
+
+            captcha_id: contactCaptcha.id,
+
+            captcha_answer: captchaAnswer
+
         };
 
-        // STEP 5: Prevent duplicate submissions.
+
+        // STEP 6: Disable duplicate submissions
 
         const originalButtonHTML = submitBtn
             ? submitBtn.innerHTML
             : "";
 
         if (submitBtn) {
+
             submitBtn.disabled = true;
+
             submitBtn.textContent = "Sending...";
         }
 
+
         try {
 
-            // STEP 6: Send data to Flask backend.
+            // STEP 7: Submit to Flask backend
 
             const response = await fetch(
-                `${API_BASE_URL.replace(/\/+$/, "")}/contact`,
+                `${API_BASE_URL}/contact`,
                 {
                     method: "POST",
 
@@ -643,7 +707,8 @@ if (contactForm) {
                 );
             }
 
-            // STEP 7: Display success only after database save.
+
+            // STEP 8: Successful submission
 
             contactForm.reset();
 
@@ -677,14 +742,15 @@ if (contactForm) {
 
         } finally {
 
-            // STEP 8: Reset CAPTCHA because tokens are single-use.
+            // CAPTCHA challenges are single-use.
+            // Always request a fresh challenge after submission.
 
-            resetContactCaptcha();
-
-            // Restore submit button.
+            await refreshContactCaptcha();
 
             if (submitBtn) {
+
                 submitBtn.disabled = false;
+
                 submitBtn.innerHTML = originalButtonHTML;
             }
         }
@@ -713,8 +779,7 @@ faqItems.forEach(item => {
         const isExpanded =
             question.getAttribute("aria-expanded") === "true";
 
-
-        // Close other FAQ answers.
+        // Close other FAQ answers
 
         faqItems.forEach(otherItem => {
 
@@ -735,8 +800,7 @@ faqItems.forEach(item => {
             }
         });
 
-
-        // Toggle selected answer.
+        // Toggle selected answer
 
         if (!isExpanded) {
 
@@ -796,7 +860,6 @@ if (
         }
     );
 
-
     revealElements.forEach(element => {
         revealObserver.observe(element);
     });
@@ -824,3 +887,10 @@ if (backToTop) {
     });
 
 }
+
+
+/* ========================================
+   CONTACT PAGE INITIALIZATION
+======================================== */
+
+console.log("CampusConnect Contact Page Initialized.");

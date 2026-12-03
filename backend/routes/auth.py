@@ -6,12 +6,14 @@ from functools import wraps
 
 import psycopg2
 import re
-import os
-import json
+import hashlib
+import hmac
+import secrets
+import uuid
+import io
+import base64
 
-from urllib.parse import urlencode
-from urllib.request import Request as URLRequest, urlopen
-from urllib.error import URLError
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 from database import get_connection
 
@@ -27,112 +29,343 @@ TOKEN_MAX_AGE = 86400  # 24 hours
 
 ALLOWED_ROLES = ("Student", "Organizer", "Admin")
 
-TURNSTILE_VERIFY_URL = (
-    "https://challenges.cloudflare.com/turnstile/v0/siteverify"
-)
+CAPTCHA_EXPIRY_MINUTES = 5
 
 
 # =====================================================
-# CLOUDFLARE TURNSTILE CAPTCHA VERIFICATION
+# NUMBER IMAGE CAPTCHA - IMAGE GENERATION
 # =====================================================
 
-def verify_turnstile(data):
 
-    secret_key = os.getenv("TURNSTILE_SECRET_KEY")
+def generate_captcha_image(captcha_text):
 
-    if not secret_key:
-        current_app.logger.error(
-            "TURNSTILE_SECRET_KEY is not configured."
+    width = 300
+    height = 95
+
+    image = Image.new(
+        "RGB",
+        (width, height),
+        "#f0edfa"
+    )
+
+    draw = ImageDraw.Draw(image)
+
+    # Load a large bold font
+    font = None
+
+    font_paths = [
+        "DejaVuSans-Bold.ttf",
+        "C:/Windows/Fonts/arialbd.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+        "/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf"
+    ]
+
+    for font_path in font_paths:
+        try:
+            font = ImageFont.truetype(font_path, 58)
+            break
+        except OSError:
+            continue
+
+    if font is None:
+        font = ImageFont.load_default()
+
+    # Add subtle background noise
+    for _ in range(35):
+
+        x = secrets.randbelow(width)
+        y = secrets.randbelow(height)
+
+        draw.point(
+            (x, y),
+            fill="#c9c0df"
         )
 
-        return False, (jsonify({
-            "success": False,
-            "message": "CAPTCHA verification is currently unavailable."
-        }), 503)
+    # Draw five large, clearly visible digits
+    digit_width = width // 5
 
-    token = (
-        data.get("captcha_token")
-        or data.get("cf-turnstile-response")
+    for index, digit in enumerate(captcha_text):
+
+        bbox = draw.textbbox(
+            (0, 0),
+            digit,
+            font=font
+        )
+
+        text_width = bbox[2] - bbox[0]
+        text_height = bbox[3] - bbox[1]
+
+        x = (
+            index * digit_width
+            + (digit_width - text_width) // 2
+        )
+
+        y = (
+            (height - text_height) // 2
+            - bbox[1]
+        )
+
+        draw.text(
+            (x, y),
+            digit,
+            font=font,
+            fill="#241443",
+            stroke_width=1,
+            stroke_fill="#241443"
+        )
+
+    # Convert image into Base64
+    image_buffer = io.BytesIO()
+
+    image.save(
+        image_buffer,
+        format="PNG"
     )
 
-    if not isinstance(token, str) or not token.strip():
-        return False, (jsonify({
+    image_base64 = base64.b64encode(
+        image_buffer.getvalue()
+    ).decode("utf-8")
+
+    return image_base64
+
+
+
+# =====================================================
+# CAPTCHA ANSWER HASH GENERATION
+# =====================================================
+
+def generate_captcha_hash(captcha_id, answer):
+
+    secret = current_app.config["SECRET_KEY"]
+
+    if isinstance(secret, bytes):
+        secret_bytes = secret
+    else:
+        secret_bytes = str(secret).encode("utf-8")
+
+    message = f"{captcha_id}:{answer}".encode("utf-8")
+
+    return hmac.new(
+        secret_bytes,
+        message,
+        hashlib.sha256
+    ).hexdigest()
+
+
+# =====================================================
+# GENERATE CAPTCHA API
+# GET /api/auth/captcha
+# =====================================================
+
+@auth_bp.route("/captcha", methods=["GET"])
+def generate_captcha():
+
+    conn = get_connection()
+
+    if conn is None:
+        return jsonify({
             "success": False,
-            "message": "Please complete the CAPTCHA verification."
-        }), 400)
-
-    token = token.strip()
-
-    if len(token) > 2048:
-        return False, (jsonify({
-            "success": False,
-            "message": "Invalid CAPTCHA token."
-        }), 400)
-
-    payload = urlencode({
-        "secret": secret_key,
-        "response": token
-    }).encode("utf-8")
-
-    captcha_request = URLRequest(
-        TURNSTILE_VERIFY_URL,
-        data=payload,
-        headers={
-            "Content-Type": "application/x-www-form-urlencoded"
-        },
-        method="POST"
-    )
+            "message": "Database connection failed."
+        }), 500
 
     try:
 
-        with urlopen(captcha_request, timeout=10) as response:
-            result = json.loads(
-                response.read().decode("utf-8")
-            )
+        cursor = conn.cursor()
 
-        if (
-            isinstance(result, dict)
-            and result.get("success") is True
-        ):
-            return True, None
+        # Remove expired CAPTCHA challenges
+        cursor.execute("""
+            DELETE FROM public.captcha_challenges
+            WHERE expires_at < NOW()
+        """)
 
-        error_codes = (
-            result.get("error-codes", [])
-            if isinstance(result, dict)
-            else []
+        # Generate exactly five random digits
+        captcha_text = "".join(
+            str(secrets.randbelow(10))
+            for _ in range(5)
         )
 
-        current_app.logger.warning(
-            "Turnstile verification failed: %s",
-            error_codes
+        captcha_id = str(uuid.uuid4())
+
+        # Generate secure answer hash
+        answer_hash = generate_captcha_hash(
+            captcha_id,
+            captcha_text
         )
 
-        return False, (jsonify({
-            "success": False,
-            "message": (
-                "CAPTCHA verification failed or expired. "
-                "Please try again."
-            )
-        }), 400)
+        # Generate CAPTCHA image
+        captcha_image = generate_captcha_image(
+            captcha_text
+        )
 
-    except (
-        URLError,
-        TimeoutError,
-        OSError,
-        ValueError
-    ) as e:
+        # Store CAPTCHA challenge in database
+        cursor.execute("""
+            INSERT INTO public.captcha_challenges
+                (
+                    challenge_id,
+                    answer_hash,
+                    expires_at
+                )
+            VALUES (
+                %s,
+                %s,
+                NOW() + INTERVAL '5 minutes'
+            )
+        """, (
+            captcha_id,
+            answer_hash
+        ))
+
+        conn.commit()
+
+        return jsonify({
+
+            "success": True,
+
+            "captcha_id": captcha_id,
+
+            "captcha_image": (
+                "data:image/png;base64," + captcha_image
+            ),
+
+            "expires_in": 300
+
+        }), 200
+
+    except Exception as e:
+
+        conn.rollback()
 
         current_app.logger.error(
-            "Turnstile verification service error: %s", e
+            "CAPTCHA generation error: %s", e
+        )
+
+        return jsonify({
+            "success": False,
+            "message": "Unable to generate CAPTCHA."
+        }), 500
+
+    finally:
+        conn.close()
+
+
+# =====================================================
+# VERIFY NUMBER IMAGE CAPTCHA
+# =====================================================
+
+def verify_number_captcha(data):
+
+    captcha_id = data.get("captcha_id")
+    captcha_answer = data.get("captcha_answer")
+
+    if not isinstance(captcha_id, str):
+
+        return False, (jsonify({
+            "success": False,
+            "message": "Please complete the CAPTCHA."
+        }), 400)
+
+    if not isinstance(captcha_answer, str):
+
+        return False, (jsonify({
+            "success": False,
+            "message": "Please enter the CAPTCHA numbers."
+        }), 400)
+
+    captcha_answer = captcha_answer.strip()
+
+    if not re.fullmatch(r"\d{5}", captcha_answer):
+
+        return False, (jsonify({
+            "success": False,
+            "message": "Please enter exactly 5 digits."
+        }), 400)
+
+    try:
+
+        captcha_id = str(uuid.UUID(captcha_id))
+
+    except (ValueError, AttributeError):
+
+        return False, (jsonify({
+            "success": False,
+            "message": "Invalid CAPTCHA. Refresh and try again."
+        }), 400)
+
+    conn = get_connection()
+
+    if conn is None:
+
+        return False, (jsonify({
+            "success": False,
+            "message": "CAPTCHA service is unavailable."
+        }), 503)
+
+    try:
+
+        cursor = conn.cursor()
+
+        # Atomically consume the CAPTCHA.
+        # Expired and previously used challenges are rejected.
+        cursor.execute("""
+            UPDATE public.captcha_challenges
+
+            SET used_at = NOW()
+
+            WHERE challenge_id = %s
+              AND used_at IS NULL
+              AND expires_at > NOW()
+
+            RETURNING answer_hash
+        """, (captcha_id,))
+
+        result = cursor.fetchone()
+
+        conn.commit()
+
+        if not result:
+
+            return False, (jsonify({
+                "success": False,
+                "message": (
+                    "CAPTCHA expired or already used. "
+                    "Please refresh and try again."
+                )
+            }), 400)
+
+        expected_hash = generate_captcha_hash(
+            captcha_id,
+            captcha_answer
+        )
+
+        if not hmac.compare_digest(
+            result[0],
+            expected_hash
+        ):
+
+            return False, (jsonify({
+                "success": False,
+                "message": (
+                    "Incorrect CAPTCHA. Please try again."
+                )
+            }), 400)
+
+        return True, None
+
+    except Exception as e:
+
+        conn.rollback()
+
+        current_app.logger.error(
+            "CAPTCHA verification error: %s", e
         )
 
         return False, (jsonify({
             "success": False,
-            "message": (
-                "Unable to verify CAPTCHA right now. "
-                "Please try again."
-            )
+            "message": "CAPTCHA verification failed."
         }), 503)
+
+    finally:
+        conn.close()
 
 
 # =====================================================
@@ -226,6 +459,7 @@ def auth_required(func):
         auth_header = request.headers.get("Authorization", "")
 
         if not auth_header.startswith("Bearer "):
+
             return jsonify({
                 "success": False,
                 "message": "Authentication token is required."
@@ -234,6 +468,7 @@ def auth_required(func):
         token = auth_header.split(" ", 1)[1].strip()
 
         if not token:
+
             return jsonify({
                 "success": False,
                 "message": "Invalid authentication token."
@@ -268,6 +503,7 @@ def auth_required(func):
             }), 401
 
         if user_id is None:
+
             return jsonify({
                 "success": False,
                 "message": "Invalid authentication token."
@@ -276,6 +512,7 @@ def auth_required(func):
         conn = get_connection()
 
         if conn is None:
+
             return jsonify({
                 "success": False,
                 "message": "Database connection failed."
@@ -324,6 +561,7 @@ def auth_required(func):
                 }), 403
 
             g.current_user = {
+
                 "user_id": user[0],
                 "full_name": user[1],
                 "email": user[2],
@@ -333,6 +571,7 @@ def auth_required(func):
                 "organization_name": user[8],
                 "designation": user[9],
                 "approval_status": approval_status
+
             }
 
         except psycopg2.Error as e:
@@ -395,13 +634,14 @@ def register():
     data = request.get_json(silent=True)
 
     if not isinstance(data, dict):
+
         return jsonify({
             "success": False,
             "message": "Please provide valid JSON data."
         }), 400
 
-    # Verify CAPTCHA before processing registration.
-    captcha_valid, captcha_error = verify_turnstile(data)
+    # Verify CAPTCHA
+    captcha_valid, captcha_error = verify_number_captcha(data)
 
     if not captcha_valid:
         return captcha_error
@@ -438,6 +678,7 @@ def register():
         }), 400
 
     if not isinstance(prn, str):
+
         return jsonify({
             "success": False,
             "message": "Student PRN is required."
@@ -446,6 +687,7 @@ def register():
     prn = prn.strip()
 
     if not re.fullmatch(r"[A-Za-z0-9/-]{1,30}", prn):
+
         return jsonify({
             "success": False,
             "message": "Please enter a valid PRN."
@@ -480,6 +722,7 @@ def register():
     conn = get_connection()
 
     if conn is None:
+
         return jsonify({
             "success": False,
             "message": "Database connection failed."
@@ -580,13 +823,14 @@ def organizer_register():
     data = request.get_json(silent=True)
 
     if not isinstance(data, dict):
+
         return jsonify({
             "success": False,
             "message": "Please provide valid JSON data."
         }), 400
 
-    # Verify CAPTCHA before processing registration.
-    captcha_valid, captcha_error = verify_turnstile(data)
+    # Verify CAPTCHA
+    captcha_valid, captcha_error = verify_number_captcha(data)
 
     if not captcha_valid:
         return captcha_error
@@ -664,6 +908,7 @@ def organizer_register():
     conn = get_connection()
 
     if conn is None:
+
         return jsonify({
             "success": False,
             "message": "Database connection failed."
@@ -762,13 +1007,14 @@ def login():
     data = request.get_json(silent=True)
 
     if not isinstance(data, dict):
+
         return jsonify({
             "success": False,
             "message": "Please provide valid JSON data."
         }), 400
 
-    # Verify CAPTCHA before processing login.
-    captcha_valid, captcha_error = verify_turnstile(data)
+    # Verify CAPTCHA
+    captcha_valid, captcha_error = verify_number_captcha(data)
 
     if not captcha_valid:
         return captcha_error
@@ -777,6 +1023,7 @@ def login():
     password = data.get("password")
 
     if not isinstance(email, str) or not isinstance(password, str):
+
         return jsonify({
             "success": False,
             "message": "Email and password are required."
@@ -785,6 +1032,7 @@ def login():
     email = email.strip().lower()
 
     if not email or len(email) > 150 or not password:
+
         return jsonify({
             "success": False,
             "message": "Invalid email or password."
@@ -793,6 +1041,7 @@ def login():
     conn = get_connection()
 
     if conn is None:
+
         return jsonify({
             "success": False,
             "message": "Database connection failed."
@@ -822,12 +1071,14 @@ def login():
         user = cursor.fetchone()
 
         if not user:
+
             return jsonify({
                 "success": False,
                 "message": "Invalid email or password."
             }), 401
 
         if not user[5]:
+
             return jsonify({
                 "success": False,
                 "message": (
@@ -836,12 +1087,14 @@ def login():
             }), 403
 
         if user[4] not in ALLOWED_ROLES:
+
             return jsonify({
                 "success": False,
                 "message": "Invalid account role."
             }), 403
 
         if not check_password_hash(user[3], password):
+
             return jsonify({
                 "success": False,
                 "message": "Invalid email or password."
@@ -852,11 +1105,13 @@ def login():
         if user[4] == "Organizer" and approval_status != "Approved":
 
             if approval_status == "Pending":
+
                 message = (
                     "Your Organizer registration is pending Admin approval."
                 )
 
             else:
+
                 message = (
                     "Your Organizer registration was rejected. "
                     "Please contact the administrator."

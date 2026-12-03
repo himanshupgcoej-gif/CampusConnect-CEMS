@@ -1,0 +1,1126 @@
+
+/* =========================================
+   CAMPUSCONNECT - SHARED PUBLIC HEADER
+   Common desktop navbar and mobile drawer
+========================================= */
+
+:root {
+    --header-primary: #7652d6;
+    --header-primary-dark: #6240bd;
+    --header-primary-light: #f0edfa;
+    --header-heading: #18233d;
+    --header-text: #475569;
+    --header-muted: #718096;
+    --header-border: #e5e0f0;
+}
+
+/* =========================================
+   1. COMMON HEADER
+========================================= */
+
+.site-header {
+    width: 100%;
+    min-height: 76px;
+    padding: 10px 5%;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+
+    position: relative;
+    z-index: 1001;
+
+    background: #ffffff;
+    border-bottom: 1px solid var(--header-border);
+    box-shadow: 0 3px 15px rgba(45, 35, 75, 0.05);
+}
+
+/* =========================================
+   2. BRAND / PRODUCT LOGO
+========================================= */
+
+.site-header .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    min-width: 0;
+    flex-shrink: 0;
+
+    color: var(--header-heading);
+    text-decoration: none;
+}
+
+.site-header .brand img {
+    display: block;
+    width: 48px;
+    height: 48px;
+
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.site-header .brand-text {
+    min-width: 0;
+}
+
+.site-header .brand-text h1 {
+    margin: 0;
+
+    color: var(--header-heading);
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.site-header .brand-text p {
+    margin: 4px 0 0;
+
+    color: var(--header-muted);
+    font-size: 11px;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+
+/* =========================================
+   3. DESKTOP NAVIGATION
+========================================= */
+
+.site-header .desktop-nav {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 5px;
+
+    margin-left: auto;
+}
+
+.site-header .desktop-nav > a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 11px 13px;
+
+    border: 1px solid transparent;
+    border-radius: 9px;
+
+    color: var(--header-text);
+    background: transparent;
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+
+    transition: all 0.25s ease;
+}
+
+.site-header .desktop-nav > a:hover {
+    color: var(--header-primary);
+    background: var(--header-primary-light);
+}
+
+/* Active page */
+
+.site-header .desktop-nav > a.nav-active,
+.site-header .desktop-nav > a.active {
+    color: var(--header-primary);
+    background: var(--header-primary-light);
+}
+
+/* =========================================
+   4. DESKTOP LOGIN / REGISTER
+========================================= */
+
+.site-header .desktop-nav > a.nav-login,
+.site-header .desktop-nav > a.nav-register {
+    margin-left: 5px;
+    padding: 11px 17px;
+
+    border: 1px solid transparent;
+    border-radius: 9px;
+
+    background: linear-gradient(135deg, #7652d6, #398bd8);
+    color: #ffffff;
+
+    font-size: 13px;
+    font-weight: 700;
+
+    box-shadow: 0 4px 10px rgba(118, 82, 214, 0.16);
+}
+
+.site-header .desktop-nav > a.nav-login:hover,
+.site-header .desktop-nav > a.nav-register:hover {
+    background: linear-gradient(135deg, #6541c5, #2879c5);
+    color: #ffffff;
+
+    transform: translateY(-2px);
+}
+
+/* =========================================
+   5. DESKTOP DASHBOARD BUTTON
+========================================= */
+
+.site-header .desktop-nav .nav-dashboard {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    margin-left: 5px;
+    padding: 11px 17px;
+
+    border: 1px solid transparent;
+    border-radius: 9px;
+
+    background: linear-gradient(135deg, #7652d6, #398bd8);
+    color: #ffffff;
+
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+
+    transition: all 0.25s ease;
+}
+
+.site-header .desktop-nav .nav-dashboard:hover {
+    background: linear-gradient(135deg, #6541c5, #2879c5);
+    color: #ffffff;
+    transform: translateY(-2px);
+}
+
+/* =========================================
+   6. DESKTOP LOGOUT BUTTON
+========================================= */
+
+.site-header .desktop-nav .nav-logout {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    margin-left: 5px;
+    padding: 10px 17px;
+
+    border: 1px solid rgba(239, 68, 68, 0.25);
+    border-radius: 9px;
+
+    background: rgba(239, 68, 68, 0.08);
+    color: #dc4040;
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.site-header .desktop-nav .nav-logout:hover {
+    background: #dc4040;
+    border-color: #dc4040;
+    color: #ffffff;
+    transform: translateY(-2px);
+}
+
+/* =========================================
+   7. MOBILE HAMBURGER
+========================================= */
+
+.site-header .menu-toggle {
+    display: none;
+
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    flex-shrink: 0;
+
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 6px;
+
+    padding: 8px;
+
+    border: 1px solid var(--header-border);
+    border-radius: 10px;
+
+    background: #f7f6fc;
+    cursor: pointer;
+
+    transition: background 0.2s ease;
+}
+
+.site-header .menu-toggle:hover {
+    background: var(--header-primary-light);
+}
+
+.site-header .menu-toggle span {
+    display: block;
+
+    width: 23px;
+    height: 3px;
+
+    border-radius: 5px;
+    background: var(--header-primary);
+
+    transition: transform 0.3s ease, opacity 0.3s ease;
+}
+
+.site-header .menu-toggle.active span:nth-child(1) {
+    transform: translateY(9px) rotate(45deg);
+}
+
+.site-header .menu-toggle.active span:nth-child(2) {
+    opacity: 0;
+}
+
+.site-header .menu-toggle.active span:nth-child(3) {
+    transform: translateY(-9px) rotate(-45deg);
+}
+
+/* =========================================
+   8. MOBILE MENU OVERLAY
+========================================= */
+
+.menu-overlay {
+    position: fixed;
+    inset: 0;
+
+    z-index: 1002;
+
+    background: rgba(24, 35, 61, 0.38);
+    backdrop-filter: blur(3px);
+
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.menu-overlay.visible,
+.menu-overlay.active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+/* =========================================
+   9. MOBILE DRAWER
+========================================= */
+
+.mobile-menu {
+    position: fixed;
+    top: 0;
+    right: 0;
+
+    width: min(380px, 90%);
+    height: 100vh;
+    height: 100dvh;
+
+    padding: 0 20px 25px;
+    overflow-x: hidden;
+    overflow-y: auto;
+
+    z-index: 1003;
+
+    background: #ffffff;
+    color: var(--header-heading);
+
+    border-left: 1px solid var(--header-border);
+    box-shadow: -8px 0 30px rgba(30, 25, 55, 0.12);
+
+    transform: translateX(100%);
+    visibility: hidden;
+    pointer-events: none;
+
+    transition: transform 0.3s ease, visibility 0.3s ease;
+}
+
+.mobile-menu.open,
+.mobile-menu.active {
+    transform: translateX(0);
+    visibility: visible;
+    pointer-events: auto;
+}
+
+/* =========================================
+   10. MOBILE DRAWER BRAND
+========================================= */
+
+.mobile-menu .menu-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    margin: 0 -20px 15px;
+    padding: 20px;
+
+    background: #f3efff;
+    border-bottom: 1px solid var(--header-border);
+}
+
+.mobile-menu .mobile-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.mobile-menu .mobile-brand img {
+    display: block;
+
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+
+    object-fit: contain;
+}
+
+.mobile-menu .mobile-brand h2 {
+    margin: 0;
+
+    color: var(--header-heading);
+    font-size: 19px;
+    font-weight: 800;
+    line-height: 1.3;
+}
+
+.mobile-menu .mobile-brand p {
+    margin: 4px 0 0;
+
+    color: var(--header-muted);
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+.mobile-menu .menu-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+
+    border: 0;
+    border-radius: 9px;
+
+    background: var(--header-primary-light);
+    color: var(--header-primary);
+
+    font-family: inherit;
+    font-size: 28px;
+    cursor: pointer;
+
+    transition: background 0.2s ease;
+}
+
+.mobile-menu .menu-close:hover {
+    background: #e5dcff;
+}
+
+/* =========================================
+   11. MOBILE NAVIGATION LINKS
+========================================= */
+
+.mobile-menu .menu-links {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+
+    margin-top: 15px;
+}
+
+.mobile-menu .menu-links > a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    padding: 15px 13px;
+
+    border: 1px solid transparent;
+    border-radius: 10px;
+
+    color: var(--header-heading);
+    background: transparent;
+
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+
+    transition: all 0.2s ease;
+}
+
+.mobile-menu .menu-links > a:hover {
+    border-color: var(--header-border);
+    background: var(--header-primary-light);
+    color: var(--header-primary);
+}
+
+.mobile-menu .menu-links > a.nav-active,
+.mobile-menu .menu-links > a.active {
+    border-color: #e0d7f5;
+    background: var(--header-primary-light);
+    color: var(--header-primary);
+}
+
+/* =========================================
+   12. MOBILE ACCOUNT SECTION
+========================================= */
+
+.mobile-menu .account-links {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+
+    margin-top: 20px;
+    padding: 18px 0;
+
+    border-top: 1px solid var(--header-border);
+}
+
+.mobile-menu .mobile-welcome {
+    margin: 0 0 5px;
+    padding: 10px 12px;
+
+    border-radius: 9px;
+    background: var(--header-primary-light);
+    color: var(--header-primary);
+
+    font-size: 14px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+/* Login and Create Account */
+
+.mobile-menu .account-links > a.nav-login,
+.mobile-menu .account-links > a.nav-register {
+    display: block;
+    width: 100%;
+
+    padding: 13px 15px;
+
+    border: 1px solid #dcd4f1;
+    border-radius: 10px;
+
+    background: #f7f5fd;
+    color: var(--header-primary);
+
+    font-size: 15px;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+
+    transition: all 0.2s ease;
+}
+
+.mobile-menu .account-links > a.nav-login:hover,
+.mobile-menu .account-links > a.nav-register:hover {
+    background: #eee8ff;
+    border-color: #cbbcf0;
+}
+
+/* Dashboard */
+
+.mobile-menu .account-links > a.nav-dashboard {
+    display: block;
+    width: 100%;
+
+    padding: 13px 15px;
+
+    border: 1px solid transparent;
+    border-radius: 10px;
+
+    background: linear-gradient(135deg, #7652d6, #398bd8);
+    color: #ffffff;
+
+    font-size: 15px;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+
+    transition: all 0.2s ease;
+}
+
+.mobile-menu .account-links > a.nav-dashboard:hover {
+    background: linear-gradient(135deg, #6541c5, #2879c5);
+}
+
+/* Logout */
+
+.mobile-menu .account-links > .nav-logout {
+    display: block;
+    width: 100%;
+
+    padding: 13px 15px;
+
+    border: 1px solid #f0caca;
+    border-radius: 10px;
+
+    background: #fff1f1;
+    color: #d64545;
+
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    text-align: center;
+
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.mobile-menu .account-links > .nav-logout:hover {
+    background: #ffe2e2;
+    border-color: #e9aaaa;
+    color: #bd3030;
+}
+
+.mobile-menu .account-links > .nav-logout:focus-visible {
+    outline: 2px solid var(--header-primary);
+    outline-offset: 3px;
+}
+
+/* =========================================
+   13. MOBILE DRAWER CTA
+========================================= */
+
+.mobile-menu > .menu-cta {
+    display: block;
+    width: 100%;
+
+    margin-top: 12px;
+    padding: 15px;
+
+    border: 0;
+    border-radius: 10px;
+
+    background: linear-gradient(135deg, #7652d6, #398bd8);
+    color: #ffffff;
+
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+
+    box-shadow: 0 5px 13px rgba(118, 82, 214, 0.18);
+    transition: all 0.2s ease;
+}
+
+.mobile-menu > .menu-cta:hover {
+    background: linear-gradient(135deg, #6541c5, #2879c5);
+    transform: translateY(-2px);
+}
+
+/* =========================================
+   14. HIDDEN ELEMENTS
+========================================= */
+
+.site-header [hidden],
+.mobile-menu [hidden] {
+    display: none !important;
+}
+
+/* =========================================
+   15. MOBILE RESPONSIVE
+========================================= */
+
+@media (max-width: 1050px) {
+    .site-header {
+        min-height: 72px;
+        padding: 10px 20px;
+    }
+
+    .site-header .desktop-nav {
+        display: none !important;
+    }
+
+    .site-header .menu-toggle {
+        display: flex !important;
+    }
+}
+
+/* Desktop: hide mobile navigation controls */
+
+@media (min-width: 1051px) {
+    .site-header .menu-toggle,
+    .mobile-menu,
+    .menu-overlay {
+        display: none !important;
+    }
+}
+
+/* Small phones */
+
+@media (max-width: 380px) {
+    .site-header {
+        padding: 9px 12px;
+        gap: 8px;
+    }
+
+    .site-header .brand {
+        gap: 8px;
+    }
+
+    .site-header .brand img {
+        width: 42px;
+        height: 42px;
+    }
+
+    .site-header .brand-text h1 {
+        font-size: 17px;
+    }
+
+    .site-header .brand-text p {
+        font-size: 9px;
+    }
+}
+
+/* =========================================
+   16. ACCESSIBILITY
+========================================= */
+
+.site-header a:focus-visible,
+.site-header button:focus-visible,
+.mobile-menu a:focus-visible,
+.mobile-menu button:focus-visible {
+    outline: 2px solid var(--header-primary);
+    outline-offset: 3px;
+}
+
+/* Prevent background scrolling when drawer is open */
+
+body.menu-open {
+    overflow: hidden;
+}
+
+/* Reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+    .site-header *,
+    .mobile-menu *,
+    .menu-overlay {
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* Compact desktop Login and Create Account buttons */
+@media (min-width: 1051px) {
+    .site-header .desktop-nav .nav-login,
+    .site-header .desktop-nav .nav-register {
+        padding: 9px 16px;
+        min-width: auto;
+        width: auto;
+        font-size: 14px;
+        white-space: nowrap;
+    }
+
+    .site-header .desktop-nav {
+        gap: 18px;
+    }
+}
+
+/* Consistent logo image across all public pages */
+.site-header .brand img,
+.mobile-menu .mobile-brand img {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+    border-radius: 0 !important;
+    background: transparent;
+    padding: 0;
+    box-shadow: none;
+}
+
+
+/* Standardize header height across all public pages */
+.site-header {
+    min-height: 76px !important;
+    height: 76px;
+    padding: 8px 5% !important;
+    box-sizing: border-box;
+}
+
+.site-header .brand img {
+    width: 46px;
+    height: 46px;
+}
+
+.site-header .brand-text h1 {
+    margin: 0;
+    line-height: 1.2;
+}
+
+.site-header .brand-text p {
+    margin: 2px 0 0;
+    line-height: 1.2;
+}
+
+/* Consistent branding typography across public pages */
+.site-header .brand-text {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.site-header .brand-text h1 {
+    font-family: "Poppins", sans-serif !important;
+    font-size: 21px !important;
+    font-weight: 700 !important;
+    line-height: 1.2 !important;
+    letter-spacing: -0.4px;
+    color: #7652d6;
+    margin: 0 !important;
+}
+
+.site-header .brand-text p {
+    font-family: "Poppins", sans-serif !important;
+    font-size: 11px !important;
+    font-weight: 500 !important;
+    line-height: 1.3 !important;
+    letter-spacing: 0.2px;
+    color: #77718a;
+    margin: 3px 0 0 !important;
+}
+
+/* Consistent brand typography on smaller screens */
+@media (max-width: 650px) {
+    .site-header .brand-text h1 {
+        font-size: 18px !important;
+    }
+
+    .site-header .brand-text p {
+        font-size: 10px !important;
+    }
+}
+
+/* =========================================
+   COMMON BRANDING TYPOGRAPHY
+========================================= */
+
+.site-header .brand-text,
+.site-header .brand-text h1,
+.site-header .brand-text p {
+    font-family: "Poppins", sans-serif !important;
+}
+
+.site-header .brand-text h1 {
+    font-size: 21px !important;
+    font-weight: 700 !important;
+    line-height: 1.2 !important;
+    letter-spacing: -0.4px !important;
+    color: #7652d6 !important;
+    margin: 0 !important;
+}
+
+.site-header .brand-text p {
+    display: block !important;
+    font-size: 11px !important;
+    font-weight: 500 !important;
+    line-height: 1.3 !important;
+    letter-spacing: 0.2px !important;
+    color: #77718a !important;
+    margin: 3px 0 0 !important;
+    text-transform: none !important;
+}
+
+@media (max-width: 650px) {
+    .site-header .brand-text h1 {
+        font-size: 18px !important;
+    }
+
+    .site-header .brand-text p {
+        font-size: 10px !important;
+    }
+}
+
+/* =========================================
+   COMMON DESKTOP NAVIGATION BUTTON SIZING
+========================================= */
+
+@media (min-width: 1051px) {
+
+    .site-header .desktop-nav > a,
+    .site-header .desktop-nav > button {
+        box-sizing: border-box !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+
+        height: 40px !important;
+        min-height: 40px !important;
+
+        padding: 0 14px !important;
+        margin: 0 !important;
+
+        font-family: "Poppins", sans-serif !important;
+        font-size: 14px !important;
+        font-weight: 500 !important;
+        line-height: 1 !important;
+
+        white-space: nowrap;
+        border-radius: 8px;
+    }
+
+    /* Login and Create Account */
+    .site-header .desktop-nav .nav-login,
+    .site-header .desktop-nav .nav-register {
+        padding: 0 16px !important;
+        font-weight: 600 !important;
+    }
+
+    /* Consistent spacing */
+    .site-header .desktop-nav {
+        display: flex !important;
+        align-items: center !important;
+        gap: 16px !important;
+    }
+}
+
+/* =========================================
+   COMMON DRAWER LINK CONTENT
+========================================= */
+
+.mobile-menu .menu-links > a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 68px;
+}
+
+.mobile-menu .menu-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+
+    border-radius: 10px;
+    background: #f0edfa;
+    color: #7652d6;
+
+    font-size: 21px;
+}
+
+.mobile-menu .menu-link-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.mobile-menu .menu-link-text strong {
+    color: #18233d;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.mobile-menu .menu-link-text small {
+    color: #718096;
+    font-size: 11px;
+    font-weight: 400;
+}
+
+.mobile-menu .menu-arrow {
+    color: #9a8bbd;
+    font-size: 23px;
+    font-weight: 400;
+}
+
+.mobile-menu .menu-links > a:hover .menu-icon,
+.mobile-menu .menu-links > a.nav-active .menu-icon {
+    background: #e5dcff;
+    color: #6240bd;
+}
+
+
+/* =========================================
+   FIX: MOBILE MENU ICON VISIBILITY
+   Shared fix for all public pages
+========================================= */
+
+@media (max-width: 1050px) {
+
+    .site-header .menu-toggle {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        flex-direction: column !important;
+        gap: 6px !important;
+
+        width: 44px !important;
+        height: 44px !important;
+        min-width: 44px !important;
+        min-height: 44px !important;
+
+        padding: 8px !important;
+        background: #f7f6fc !important;
+        border: 1px solid #e5e0f0 !important;
+        border-radius: 10px !important;
+
+        opacity: 1 !important;
+        visibility: visible !important;
+        overflow: visible !important;
+        cursor: pointer;
+    }
+
+    .site-header .menu-toggle span {
+        display: block !important;
+
+        width: 23px !important;
+        min-width: 23px !important;
+        height: 3px !important;
+        min-height: 3px !important;
+
+        margin: 0 !important;
+        padding: 0 !important;
+
+        background: #7652d6 !important;
+        border: 0 !important;
+        border-radius: 5px !important;
+
+        opacity: 1 !important;
+        visibility: visible !important;
+
+        transform: none;
+    }
+
+    .site-header .menu-toggle:hover {
+        background: #f0edfa !important;
+    }
+
+    .site-header .menu-toggle:focus-visible {
+        outline: 2px solid #7652d6 !important;
+        outline-offset: 3px;
+    }
+
+    /* Preserve the animated close icon */
+    .site-header .menu-toggle.active span:nth-child(1) {
+        transform: translateY(9px) rotate(45deg) !important;
+    }
+
+    .site-header .menu-toggle.active span:nth-child(2) {
+        opacity: 0 !important;
+    }
+
+    .site-header .menu-toggle.active span:nth-child(3) {
+        transform: translateY(-9px) rotate(-45deg) !important;
+    }
+}
+
+
+/* Mobile drawer viewport and scrolling correction */
+@media (max-width: 1050px) {
+
+    .mobile-menu {
+        box-sizing: border-box;
+        max-width: 100vw;
+        height: 100vh;
+        height: 100dvh;
+        overflow-x: hidden;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding-bottom: 25px;
+    }
+
+    .mobile-menu .menu-heading {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+    }
+
+    .mobile-menu .account-links,
+    .mobile-menu .menu-cta {
+        width: 100%;
+        box-sizing: border-box;
+    }
+}
+
+
+
+/* =========================================
+   FINAL FIX: ABOUT PAGE MOBILE MENU BUTTON
+========================================= */
+
+@media (max-width: 1050px) {
+
+    body > .site-header {
+        position: relative;
+        z-index: 1001;
+        width: 100%;
+        height: 76px;
+        min-height: 76px;
+        overflow: visible;
+        box-sizing: border-box;
+    }
+
+    body > .site-header > .menu-toggle {
+        display: flex !important;
+        position: relative;
+        z-index: 1005;
+
+        visibility: visible !important;
+        opacity: 1 !important;
+
+        width: 44px !important;
+        height: 44px !important;
+        min-width: 44px !important;
+        flex: 0 0 44px !important;
+
+        align-items: center !important;
+        justify-content: center !important;
+        flex-direction: column !important;
+        gap: 6px !important;
+
+        padding: 8px !important;
+        margin: 0 !important;
+
+        background: #f7f6fc !important;
+        border: 1px solid #e5e0f0 !important;
+        border-radius: 10px !important;
+    }
+
+    body > .site-header > .menu-toggle > span {
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+
+        width: 23px !important;
+        height: 3px !important;
+        min-height: 3px !important;
+
+        background-color: #7652d6 !important;
+        border-radius: 5px !important;
+    }
+
+    body > .site-header > .menu-toggle.active > span:nth-child(1) {
+        transform: translateY(9px) rotate(45deg) !important;
+    }
+
+    body > .site-header > .menu-toggle.active > span:nth-child(2) {
+        opacity: 0 !important;
+    }
+
+    body > .site-header > .menu-toggle.active > span:nth-child(3) {
+        transform: translateY(-9px) rotate(-45deg) !important;
+    }
+}
+
+/* Anything the script hides must stay hidden, whatever display rule is set */
+.site-header .desktop-nav a[hidden],
+.site-header .desktop-nav button[hidden],
+.site-header .desktop-nav [style*="display: none"],
+.mobile-menu .account-links a[hidden],
+.mobile-menu .account-links button[hidden],
+.mobile-menu .account-links p[hidden],
+.mobile-menu .account-links [style*="display: none"] {
+    display: none !important;
+}

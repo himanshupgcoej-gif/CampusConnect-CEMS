@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
@@ -12,6 +11,7 @@
         content="CampusConnect helps colleges promote events, manage registrations, and connect their campus communities.">
 
     <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/public-header.css">
 </head>
 
 <body>
@@ -46,7 +46,7 @@
                 Explore Events
             </a>
 
-            <a href="event.html?category">
+            <a href="event.html">
                 Categories
             </a>
 
@@ -59,20 +59,19 @@
             </a>
 
             <a href="login.html" class="nav-login">
-                Login / Register
+                Login/Register
             </a>
+
+            <!-- <a href="register.html" class="nav-register">
+                Create Account
+            </a> -->
 
         </nav>
 
 
         <!-- MOBILE HAMBURGER BUTTON -->
-        <button
-            class="menu-toggle"
-            id="menuToggle"
-            type="button"
-            aria-label="Open navigation menu"
-            aria-expanded="false"
-            aria-controls="mobileMenu">
+        <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation menu"
+            aria-expanded="false" aria-controls="mobileMenu">
 
             <span></span>
             <span></span>
@@ -89,9 +88,7 @@
 
     <main>
 
-        <!-- =====================================
-             HERO SECTION
-        ====================================== -->
+        <!-- HERO SECTION -->
 
         <section class="hero-section">
 
@@ -156,28 +153,23 @@
 
                 <div class="event-filters" aria-label="Filter events">
 
-                    <button type="button" class="filter-btn active"
-                        data-filter="all" aria-pressed="true">
+                    <button type="button" class="filter-btn active" data-filter="all" aria-pressed="true">
                         All Events
                     </button>
 
-                    <button type="button" class="filter-btn"
-                        data-filter="technical" aria-pressed="false">
+                    <button type="button" class="filter-btn" data-filter="technical" aria-pressed="false">
                         Technical
                     </button>
 
-                    <button type="button" class="filter-btn"
-                        data-filter="cultural" aria-pressed="false">
+                    <button type="button" class="filter-btn" data-filter="cultural" aria-pressed="false">
                         Cultural
                     </button>
 
-                    <button type="button" class="filter-btn"
-                        data-filter="sports" aria-pressed="false">
+                    <button type="button" class="filter-btn" data-filter="sports" aria-pressed="false">
                         Sports
                     </button>
 
-                    <button type="button" class="filter-btn"
-                        data-filter="workshop" aria-pressed="false">
+                    <button type="button" class="filter-btn" data-filter="workshop" aria-pressed="false">
                         Workshops
                     </button>
 
@@ -194,9 +186,7 @@
 
                         <div class="event-visual technical-visual">
 
-                            <span class="event-category">
-                                TECHNICAL
-                            </span>
+                            <span class="event-category">TECHNICAL</span>
 
                             <span class="event-symbol" aria-hidden="true">
                                 &lt;/&gt;
@@ -208,7 +198,6 @@
                             </div>
 
                         </div>
-
 
                         <div class="event-info">
 
@@ -242,10 +231,7 @@
 
                             </div>
 
-                            <button
-                                type="button"
-                                class="details-btn"
-                                aria-expanded="false">
+                            <button type="button" class="details-btn" aria-expanded="false">
 
                                 <span class="details-label">
                                     View Details
@@ -266,9 +252,7 @@
 
                         <div class="event-visual cultural-visual">
 
-                            <span class="event-category">
-                                CULTURAL
-                            </span>
+                            <span class="event-category">CULTURAL</span>
 
                             <span class="event-symbol" aria-hidden="true">
                                 ♫
@@ -280,7 +264,6 @@
                             </div>
 
                         </div>
-
 
                         <div class="event-info">
 
@@ -314,10 +297,7 @@
 
                             </div>
 
-                            <button
-                                type="button"
-                                class="details-btn"
-                                aria-expanded="false">
+                            <button type="button" class="details-btn" aria-expanded="false">
 
                                 <span class="details-label">
                                     View Details
@@ -338,9 +318,7 @@
 
                         <div class="event-visual sports-visual">
 
-                            <span class="event-category">
-                                SPORTS
-                            </span>
+                            <span class="event-category">SPORTS</span>
 
                             <span class="event-symbol" aria-hidden="true">
                                 ⚽
@@ -352,7 +330,6 @@
                             </div>
 
                         </div>
-
 
                         <div class="event-info">
 
@@ -386,10 +363,7 @@
 
                             </div>
 
-                            <button
-                                type="button"
-                                class="details-btn"
-                                aria-expanded="false">
+                            <button type="button" class="details-btn" aria-expanded="false">
 
                                 <span class="details-label">
                                     View Details
@@ -410,9 +384,7 @@
 
                         <div class="event-visual workshop-visual">
 
-                            <span class="event-category">
-                                WORKSHOP
-                            </span>
+                            <span class="event-category">WORKSHOP</span>
 
                             <span class="event-symbol" aria-hidden="true">
                                 ✦
@@ -424,7 +396,6 @@
                             </div>
 
                         </div>
-
 
                         <div class="event-info">
 
@@ -458,10 +429,7 @@
 
                             </div>
 
-                            <button
-                                type="button"
-                                class="details-btn"
-                                aria-expanded="false">
+                            <button type="button" class="details-btn" aria-expanded="false">
 
                                 <span class="details-label">
                                     View Details
@@ -523,33 +491,23 @@
                 </div>
 
 
-                <!-- CATEGORY CARDS -->
-
                 <div class="categories-grid">
 
                     <!-- TECHNICAL -->
 
-                    <a href="event.html?category=technical"
-                        class="category-card" data-category="technical">
+                    <a href="event.html?category=technical" class="category-card" data-category="technical">
 
-                        <div class="category-icon technical-icon"
-                            aria-hidden="true">
+                        <div class="category-icon technical-icon" aria-hidden="true">
 
                             <svg viewBox="0 0 24 24" fill="none">
-                                <rect x="3" y="4" width="18" height="13"
-                                    rx="2" stroke="currentColor"
+                                <rect x="3" y="4" width="18" height="13" rx="2" stroke="currentColor"
                                     stroke-width="1.7" />
 
-                                <path d="M8 21h8M12 17v4M9 9l-2 2 2 2m6-4 2 2-2 2m-2-5-2 6"
-                                    stroke="currentColor"
-                                    stroke-width="1.7"
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round" />
+                                <path d="M8 21h8M12 17v4M9 9l-2 2 2 2m6-4 2 2-2 2m-2-5-2 6" stroke="currentColor"
+                                    stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
                             </svg>
 
                         </div>
-
-                        
 
                         <h3>Technical</h3>
 
@@ -567,31 +525,20 @@
 
                     <!-- CULTURAL -->
 
-                    <a href="event.html?category=cultural"
-                        class="category-card" data-category="cultural">
+                    <a href="event.html?category=cultural" class="category-card" data-category="cultural">
 
-                        <div class="category-icon cultural-icon"
-                            aria-hidden="true">
+                        <div class="category-icon cultural-icon" aria-hidden="true">
 
                             <svg viewBox="0 0 24 24" fill="none">
-                                <path d="M9 18V5l12-2v13"
-                                    stroke="currentColor"
-                                    stroke-width="1.7"
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round" />
+                                <path d="M9 18V5l12-2v13" stroke="currentColor" stroke-width="1.7"
+                                    stroke-linecap="round" stroke-linejoin="round" />
 
-                                <circle cx="6" cy="18" r="3"
-                                    stroke="currentColor"
-                                    stroke-width="1.7" />
+                                <circle cx="6" cy="18" r="3" stroke="currentColor" stroke-width="1.7" />
 
-                                <circle cx="18" cy="16" r="3"
-                                    stroke="currentColor"
-                                    stroke-width="1.7" />
+                                <circle cx="18" cy="16" r="3" stroke="currentColor" stroke-width="1.7" />
                             </svg>
 
                         </div>
-
-                        
 
                         <h3>Cultural</h3>
 
@@ -609,27 +556,19 @@
 
                     <!-- SPORTS -->
 
-                    <a href="event.html?category=sports"
-                        class="category-card" data-category="sports">
+                    <a href="event.html?category=sports" class="category-card" data-category="sports">
 
-                        <div class="category-icon sports-icon"
-                            aria-hidden="true">
+                        <div class="category-icon sports-icon" aria-hidden="true">
 
                             <svg viewBox="0 0 24 24" fill="none">
-                                <circle cx="12" cy="12" r="9"
-                                    stroke="currentColor"
-                                    stroke-width="1.7" />
+                                <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7" />
 
                                 <path d="m12 7 4 3-1.5 5h-5L8 10l4-3Zm0 0V3m4 7 4-1M14.5 15l2.5 4M9.5 15 7 19m1-9-4-1"
-                                    stroke="currentColor"
-                                    stroke-width="1.5"
-                                    stroke-linecap="round"
+                                    stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
                                     stroke-linejoin="round" />
                             </svg>
 
                         </div>
-
-                        
 
                         <h3>Sports</h3>
 
@@ -647,27 +586,19 @@
 
                     <!-- WORKSHOPS -->
 
-                    <a href="event.html?category=workshop"
-                        class="category-card" data-category="workshop">
+                    <a href="event.html?category=workshop" class="category-card" data-category="workshop">
 
-                        <div class="category-icon workshop-icon"
-                            aria-hidden="true">
+                        <div class="category-icon workshop-icon" aria-hidden="true">
 
                             <svg viewBox="0 0 24 24" fill="none">
                                 <path d="M12 3 14.5 8.5 20 11l-5.5 2.5L12 19l-2.5-5.5L4 11l5.5-2.5L12 3Z"
-                                    stroke="currentColor"
-                                    stroke-width="1.7"
-                                    stroke-linejoin="round" />
+                                    stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
 
                                 <path d="m19 15 1.2 2.8L23 19l-2.8 1.2L19 23l-1.2-2.8L15 19l2.8-1.2L19 15Z"
-                                    stroke="currentColor"
-                                    stroke-width="1.4"
-                                    stroke-linejoin="round" />
+                                    stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
                             </svg>
 
                         </div>
-
-                        
 
                         <h3>Workshops</h3>
 
@@ -685,26 +616,19 @@
 
                     <!-- SEMINARS -->
 
-                    <a href="event.html?category=seminar"
-                        class="category-card" data-category="seminar">
+                    <a href="event.html?category=seminar" class="category-card" data-category="seminar">
 
-                        <div class="category-icon seminar-icon"
-                            aria-hidden="true">
+                        <div class="category-icon seminar-icon" aria-hidden="true">
 
                             <svg viewBox="0 0 24 24" fill="none">
-                                <rect x="3" y="4" width="18" height="14"
-                                    rx="2" stroke="currentColor"
+                                <rect x="3" y="4" width="18" height="14" rx="2" stroke="currentColor"
                                     stroke-width="1.7" />
 
-                                <path d="M7 9h10M7 12h7M8 21h8m-4-3v3"
-                                    stroke="currentColor"
-                                    stroke-width="1.7"
+                                <path d="M7 9h10M7 12h7M8 21h8m-4-3v3" stroke="currentColor" stroke-width="1.7"
                                     stroke-linecap="round" />
                             </svg>
 
                         </div>
-
-                        
 
                         <h3>Seminars</h3>
 
@@ -722,31 +646,19 @@
 
                     <!-- OTHER EVENTS -->
 
-                    <a href="event.html?category=other"
-                        class="category-card" data-category="other">
+                    <a href="event.html?category=other" class="category-card" data-category="other">
 
-                        <div class="category-icon other-icon"
-                            aria-hidden="true">
+                        <div class="category-icon other-icon" aria-hidden="true">
 
                             <svg viewBox="0 0 24 24" fill="none">
-                                <circle cx="12" cy="12" r="9"
-                                    stroke="currentColor"
-                                    stroke-width="1.7" />
+                                <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7" />
 
-                                <path d="M12 7v5l3 2"
-                                    stroke="currentColor"
-                                    stroke-width="1.7"
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round" />
+                                <path d="M12 7v5l3 2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
 
-                                <circle cx="18.5" cy="5.5" r="2.5"
-                                    stroke="currentColor"
-                                    stroke-width="1.5" />
+                                <circle cx="18.5" cy="5.5" r="2.5" stroke="currentColor" stroke-width="1.5" />
                             </svg>
 
                         </div>
-
-                        
 
                         <h3>Other Events</h3>
 
@@ -763,8 +675,6 @@
 
                 </div>
 
-
-                <!-- CATEGORY FOOTER -->
 
                 <div class="categories-footer">
 
@@ -812,14 +722,9 @@
 
                 <div class="testimonials-slider">
 
-                    <button
-                        class="testimonial-arrow"
-                        id="testimonial-prev"
-                        type="button"
+                    <button class="testimonial-arrow" id="testimonial-prev" type="button"
                         aria-label="Previous testimonial">
-
                         &#10094;
-
                     </button>
 
 
@@ -846,13 +751,8 @@
                         </div>
 
 
-                        <div
-                            class="testimonial-stars"
-                            id="testimonial-stars"
-                            aria-label="5 out of 5 stars">
-
+                        <div class="testimonial-stars" id="testimonial-stars" aria-label="5 out of 5 stars">
                             ★★★★★
-
                         </div>
 
 
@@ -880,14 +780,8 @@
                     </div>
 
 
-                    <button
-                        class="testimonial-arrow"
-                        id="testimonial-next"
-                        type="button"
-                        aria-label="Next testimonial">
-
+                    <button class="testimonial-arrow" id="testimonial-next" type="button" aria-label="Next testimonial">
                         &#10095;
-
                     </button>
 
                 </div>
@@ -895,20 +789,11 @@
 
                 <div class="testimonial-navigation">
 
-                    <div
-                        class="testimonial-dots"
-                        id="testimonial-dots"
-                        aria-label="Choose a testimonial">
-
+                    <div class="testimonial-dots" id="testimonial-dots" aria-label="Choose a testimonial">
                     </div>
 
-                    <p
-                        class="testimonial-counter"
-                        id="testimonial-counter"
-                        aria-live="polite">
-
+                    <p class="testimonial-counter" id="testimonial-counter" aria-live="polite">
                         1 / 4
-
                     </p>
 
                 </div>
@@ -922,10 +807,7 @@
                         Your experience could inspire another student.
                     </p>
 
-                    <a
-                        href="feedback.html"
-                        class="testimonial-share-btn"
-                        id="testimonial-share-btn">
+                    <a href="feedback.html" class="testimonial-share-btn" id="testimonial-share-btn">
 
                         Share Your Experience
                         <span aria-hidden="true">→</span>
@@ -945,42 +827,33 @@
          MOBILE MENU OVERLAY
     ========================================== -->
 
-    <div
-        class="menu-overlay"
-        id="menuOverlay"
-        aria-hidden="true">
-
-    </div>
+    <div class="menu-overlay" id="menuOverlay" aria-hidden="true"></div>
 
 
     <!-- =========================================
          MOBILE NAVIGATION DRAWER
     ========================================== -->
 
-    <aside
-        class="mobile-menu"
-        id="mobileMenu"
-        aria-hidden="true"
-        aria-label="Mobile navigation">
+    <aside class="mobile-menu" id="mobileMenu" aria-hidden="true" aria-label="Mobile navigation">
 
 
         <!-- MENU HEADING -->
 
         <div class="menu-heading">
 
-            <div>
-                <h2>College Events</h2>
-                <p>Management System</p>
+            <div class="mobile-brand">
+
+                <img src="assets/image/logo.png.png" alt="CampusConnect Logo">
+
+                <div>
+                    <h2>CampusConnect</h2>
+                    <p>College Events Management System</p>
+                </div>
+
             </div>
 
-            <button
-                class="menu-close"
-                id="menuClose"
-                type="button"
-                aria-label="Close navigation menu">
-
+            <button class="menu-close" id="menuClose" type="button" aria-label="Close navigation menu">
                 &times;
-
             </button>
 
         </div>
@@ -990,7 +863,7 @@
 
         <nav class="menu-links" aria-label="Mobile navigation">
 
-            <a href="index.html">
+            <a href="index.html" class="active" aria-current="page">
 
                 <span class="menu-icon">⌂</span>
 
@@ -1018,7 +891,7 @@
             </a>
 
 
-            <a href="event.html?category">
+            <a href="event.html">
 
                 <span class="menu-icon">▤</span>
 
@@ -1066,21 +939,27 @@
 
         <div class="account-links">
 
-            <a href="login.html">
-                ↪ &nbsp; Login
+            <p id="mobileWelcome" class="mobile-welcome" hidden></p>
+
+            <a href="login.html" id="mobileLogin" class="nav-login">
+                ↪ &nbsp; Login/Register
             </a>
 
-            <a href="login.html">
+            <!-- <a href="register.html" id="mobileRegister" class="nav-register">
                 ♙ &nbsp; Create Account
+            </a> -->
+
+            <a href="#" id="mobileDashboard" class="nav-dashboard" hidden>
+                Dashboard
             </a>
+
+            <button type="button" id="mobileLogout" class="nav-logout" data-auth-logout hidden>
+                Logout
+            </button>
 
         </div>
-
-
-        <!-- MENU CTA -->
-
-        <a href="event.html" class="menu-cta">
-            Explore Upcoming Events →
+        <a href="event.html#eventList" class="menu-cta">
+            Explore Events
         </a>
 
     </aside>
@@ -1119,36 +998,17 @@
 
                 <div class="footer-socials">
 
-                    <a
-                        href="https://www.instagram.com/gcoej_shutterbugs_?srtk=c2kyNXhpc2t3dHhs"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label="Instagram">
-
+                    <a href="https://www.instagram.com/gcoej_shutterbugs_?srtk=c2kyNXhpc2t3dHhs" target="_blank"
+                        rel="noopener noreferrer" aria-label="Instagram">
                         IG
-
                     </a>
 
-
-                    <a
-                        href="https://www.linkedin.com/"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label="LinkedIn">
-
+                    <a href="https://www.linkedin.com/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
                         in
-
                     </a>
 
-
-                    <a
-                        href="https://www.youtube.com/"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label="YouTube">
-
+                    <a href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" aria-label="YouTube">
                         YT
-
                     </a>
 
                 </div>
@@ -1247,12 +1107,7 @@
             </div>
 
 
-            <button
-                type="button"
-                class="back-to-top"
-                id="back-to-top"
-                aria-label="Back to top"
-                title="Back to top">
+            <button type="button" class="back-to-top" id="back-to-top" aria-label="Back to top" title="Back to top">
 
                 <span aria-hidden="true">
                     &#8593;

@@ -57,7 +57,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     }
 
-    // HAMBURGER BUTTON
+    // OPEN MENU BUTTON
     menuToggle.addEventListener("click", () => {
 
         if (mobileMenu.classList.contains("open")) {
@@ -362,44 +362,80 @@ document.addEventListener("DOMContentLoaded", () => {
 
         }
 
-        // VIEW DETAILS BUTTON
+
+        /* =========================================
+           ENTIRE EVENT CARD CLICK FUNCTIONALITY
+           Click anywhere on the card to show/hide
+           event details.
+        ========================================= */
+
         const detailsButton = card.querySelector(".details-btn");
 
-        if (detailsButton) {
+        if (detailsButton && extraDetails) {
 
             const label = detailsButton.querySelector(".details-label");
 
+            // INITIAL STATE
             detailsButton.setAttribute("aria-expanded", "false");
+
+            extraDetails.hidden = true;
+
+            card.classList.remove("details-open");
 
             if (label) {
                 label.textContent = "View Details";
             }
 
-            detailsButton.addEventListener("click", () => {
 
-                const details = card.querySelector(".event-extra");
-
-                if (!details) return;
+            // TOGGLE EVENT DETAILS
+            function toggleEventDetails() {
 
                 const isExpanded =
                     detailsButton.getAttribute("aria-expanded") === "true";
 
-                details.hidden = isExpanded;
+                // Show or hide details
+                extraDetails.hidden = isExpanded;
 
+                // Update accessibility state
                 detailsButton.setAttribute(
                     "aria-expanded",
                     String(!isExpanded)
                 );
 
+                // Update button label
                 if (label) {
+
                     label.textContent = isExpanded
                         ? "View Details"
                         : "Hide Details";
+
                 }
+
+                // Update card appearance
+                card.classList.toggle("details-open", !isExpanded);
+
+            }
+
+
+            // CLICK ANYWHERE ON THE EVENT CARD
+            card.addEventListener("click", (clickEvent) => {
+
+                // Ignore clicks on unrelated interactive elements.
+                // The View Details button is intentionally not excluded.
+                if (
+                    clickEvent.target.closest(
+                        "a, input, select, textarea"
+                    )
+                ) {
+                    return;
+                }
+
+                toggleEventDetails();
 
             });
 
         }
+
 
         // OPTIONAL EVENT IMAGE
         // Existing category-themed CSS visuals remain the fallback.
@@ -559,7 +595,6 @@ document.addEventListener("DOMContentLoaded", () => {
     loadUpcomingEvents();
 
 });
-
 
 
 /* =========================================
@@ -907,5 +942,3 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 });
-
-

@@ -2216,3 +2216,1017 @@ body {
     color: #ffffff !important;
     background: linear-gradient(135deg, #7c3aed, #5b35c5);
 }
+
+
+/* =========================================
+   CAMPUSCONNECT ABOUT PAGE
+   MOBILE RESPONSIVE OPTIMIZATION
+   Append at the END of about.css
+========================================= */
+
+/* Prevent grid and flex children from overflowing */
+.about-hero,
+.hero-content,
+.hero-visual,
+.project-section,
+.project-copy,
+.project-visual,
+.section-heading,
+.cta-content,
+.footer-main {
+    min-width: 0;
+}
+
+img {
+    max-width: 100%;
+}
+
+/* =========================================
+   TABLET AND MOBILE
+========================================= */
+
+@media (max-width: 760px) {
+
+    /* General spacing */
+    .section-container,
+    .about-hero {
+        width: calc(100% - 40px);
+    }
+
+    .section-heading {
+        margin-bottom: 32px;
+    }
+
+    .section-heading h2,
+    .project-copy h2 {
+        font-size: clamp(1.85rem, 6vw, 2.5rem);
+        line-height: 1.22;
+        letter-spacing: -1px;
+    }
+
+    .section-heading > p {
+        font-size: 0.9rem;
+        line-height: 1.7;
+    }
+
+    /* Hero */
+    .about-hero {
+        min-height: auto;
+        padding-top: 55px;
+        padding-bottom: 50px;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 35px;
+    }
+
+    .eyebrow {
+        margin-bottom: 18px;
+        font-size: 0.67rem;
+    }
+
+    .about-hero h1 {
+        font-size: clamp(2.35rem, 8vw, 3.5rem);
+        line-height: 1.12;
+        letter-spacing: -1.7px;
+        overflow-wrap: break-word;
+    }
+
+    .hero-content > p {
+        max-width: 100%;
+        margin: 18px 0 23px;
+        font-size: 0.93rem;
+        line-height: 1.75;
+    }
+
+    .hero-note {
+        font-size: 0.8rem;
+    }
+
+    /* Hero buttons */
+    .hero-buttons {
+        gap: 11px;
+    }
+
+    .btn {
+        min-height: 46px;
+        padding: 11px 17px;
+        font-size: 0.86rem;
+    }
+
+    /* Hero illustration */
+    .hero-visual {
+        width: 100%;
+        min-height: 390px;
+        margin: 0 auto;
+        overflow: visible;
+    }
+
+    .visual-main-card {
+        width: min(340px, calc(100% - 44px));
+        padding: 22px;
+    }
+
+    .visual-main-card h2 {
+        font-size: 1.65rem;
+    }
+
+    .visual-symbol {
+        width: 62px;
+        height: 62px;
+        margin: 27px 0 18px;
+        font-size: 2rem;
+    }
+
+    .orbit-one {
+        width: min(340px, 95%);
+        height: 290px;
+    }
+
+    .orbit-two {
+        width: min(290px, 85%);
+        height: 350px;
+    }
+
+    .float-top {
+        top: 12px;
+        right: 0;
+    }
+
+    .float-bottom {
+        bottom: 12px;
+        left: 0;
+    }
+
+    .floating-card {
+        gap: 8px;
+        padding: 10px 12px;
+    }
+
+    /* Highlights */
+    .highlights {
+        grid-template-columns: 1fr;
+    }
+
+    .highlight-item {
+        padding: 19px;
+        gap: 13px;
+    }
+
+    .highlight-item + .highlight-item {
+        border-left: none;
+        border-top: 1px solid var(--border);
+    }
+
+    /* Project section */
+    .project-section {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 32px;
+        padding-top: 75px;
+        padding-bottom: 75px;
+    }
+
+    .project-illustration {
+        min-height: 330px;
+    }
+
+    .illustration-content {
+        padding: 20px;
+    }
+
+    .illustration-content h3 {
+        font-size: clamp(1.8rem, 7vw, 2.4rem);
+    }
+
+    .circle-a {
+        width: 230px;
+        height: 230px;
+    }
+
+    .circle-b {
+        width: 290px;
+        height: 290px;
+    }
+
+    .chip-one {
+        top: 18px;
+        left: 12px;
+    }
+
+    .chip-two {
+        bottom: 18px;
+        right: 12px;
+    }
+
+    /* Mission and vision */
+    .purpose-section,
+    .how-section {
+        padding: 70px 0;
+    }
+
+    .purpose-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+    }
+
+    .purpose-card {
+        min-height: auto;
+        padding: 25px;
+    }
+
+    .purpose-card p {
+        font-size: 0.86rem;
+        line-height: 1.7;
+    }
+
+    /* Features */
+    .features-section,
+    .audience-section {
+        padding-top: 75px;
+        padding-bottom: 75px;
+    }
+
+    .features-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 13px;
+    }
+
+    .feature-card {
+        min-height: 225px;
+        padding: 19px;
+    }
+
+    .feature-card p {
+        font-size: 0.81rem;
+        line-height: 1.65;
+    }
+
+    /* Steps */
+    .steps-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    .step-card {
+        min-height: auto;
+        padding: 22px;
+    }
+
+    .step-connector {
+        display: none;
+    }
+
+    /* Audience */
+    .audience-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+    }
+
+    .audience-card {
+        padding: 23px;
+    }
+
+    /* CTA */
+    .cta-section {
+        width: calc(100% - 40px);
+        margin-bottom: 65px;
+        padding: 45px 22px;
+    }
+
+    .cta-content h2 {
+        font-size: clamp(1.85rem, 6vw, 2.5rem);
+        letter-spacing: -1px;
+    }
+
+    .cta-content > p {
+        font-size: 0.88rem;
+        line-height: 1.7;
+    }
+
+    /* Footer */
+    .footer {
+        padding: 45px 20px 0;
+    }
+
+    .footer-main {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 30px 20px;
+    }
+
+    .footer-brand {
+        grid-column: 1 / -1;
+    }
+
+    .footer-bottom {
+        min-height: auto;
+        padding: 18px 0;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 9px;
+        line-height: 1.6;
+    }
+}
+
+/* =========================================
+   SMALL PHONES
+   320px - 420px
+========================================= */
+
+@media (max-width: 420px) {
+
+    .section-container,
+    .about-hero {
+        width: calc(100% - 32px);
+    }
+
+    .about-hero {
+        padding-top: 42px;
+        padding-bottom: 40px;
+        gap: 28px;
+    }
+
+    .about-hero h1 {
+        font-size: clamp(2.15rem, 9vw, 2.65rem);
+        letter-spacing: -1.3px;
+    }
+
+    .hero-content > p {
+        font-size: 0.88rem;
+    }
+
+    /* Full-width hero buttons */
+    .hero-buttons {
+        flex-direction: column;
+        align-items: stretch;
+        width: 100%;
+    }
+
+    .hero-buttons .btn {
+        width: 100%;
+    }
+
+    /* Illustration */
+    .hero-visual {
+        min-height: 350px;
+    }
+
+    .visual-main-card {
+        width: calc(100% - 38px);
+        padding: 18px;
+        border-radius: 19px;
+    }
+
+    .visual-main-card h2 {
+        font-size: 1.5rem;
+    }
+
+    .visual-main-card > p {
+        font-size: 0.76rem;
+    }
+
+    .visual-tags {
+        gap: 5px;
+    }
+
+    .visual-tags span {
+        padding: 5px 8px;
+        font-size: 0.65rem;
+    }
+
+    .visual-card-bottom small {
+        font-size: 0.61rem;
+    }
+
+    .floating-card {
+        padding: 8px;
+        border-radius: 11px;
+    }
+
+    .floating-icon {
+        width: 30px;
+        height: 30px;
+    }
+
+    .floating-card strong {
+        font-size: 0.69rem;
+    }
+
+    .floating-card small {
+        font-size: 0.59rem;
+    }
+
+    .orbit-one {
+        width: 95%;
+        height: 260px;
+    }
+
+    .orbit-two {
+        width: 85%;
+        height: 320px;
+    }
+
+    /* Project illustration */
+    .project-illustration {
+        min-height: 300px;
+    }
+
+    .illustration-content {
+        padding: 16px;
+    }
+
+    .illustration-content h3 {
+        font-size: 1.8rem;
+    }
+
+    .illustration-chip {
+        max-width: 48%;
+        padding: 7px 8px;
+        font-size: 0.61rem;
+    }
+
+    /* Highlights */
+    .highlight-item {
+        padding: 16px;
+    }
+
+    .highlight-icon {
+        width: 42px;
+        height: 42px;
+        font-size: 1.3rem;
+    }
+
+    /* Feature cards */
+    .features-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    .feature-card {
+        min-height: auto;
+        padding: 22px;
+    }
+
+    .feature-icon {
+        margin-bottom: 15px;
+    }
+
+    /* Section spacing */
+    .project-section {
+        padding-top: 60px;
+        padding-bottom: 60px;
+    }
+
+    .purpose-section,
+    .how-section {
+        padding: 60px 0;
+    }
+
+    .features-section,
+    .audience-section {
+        padding-top: 60px;
+        padding-bottom: 60px;
+    }
+
+    .section-heading h2,
+    .project-copy h2 {
+        font-size: 1.85rem;
+    }
+
+    /* CTA */
+    .cta-section {
+        width: calc(100% - 32px);
+        padding: 38px 18px;
+        margin-bottom: 50px;
+        border-radius: 19px;
+    }
+
+    .cta-content h2 {
+        font-size: 1.85rem;
+    }
+
+    /* Footer */
+    .footer {
+        padding-inline: 16px;
+    }
+
+    .footer-main {
+        gap: 26px 13px;
+    }
+
+    .footer-brand p {
+        font-size: 0.81rem;
+    }
+
+    .footer-links h4 {
+        font-size: 0.85rem;
+    }
+
+    .footer-links a {
+        font-size: 0.78rem;
+    }
+
+    .footer-bottom {
+        font-size: 0.72rem;
+    }
+}
+
+/* =========================================
+   VERY SMALL PHONES
+   320px - 360px
+========================================= */
+
+@media (max-width: 360px) {
+
+    .section-container,
+    .about-hero {
+        width: calc(100% - 28px);
+    }
+
+    .about-hero h1 {
+        font-size: 2.1rem;
+    }
+
+    .eyebrow {
+        font-size: 0.61rem;
+        letter-spacing: 1px;
+    }
+
+    .hero-visual {
+        min-height: 330px;
+    }
+
+    .visual-main-card {
+        width: calc(100% - 30px);
+        padding: 16px;
+    }
+
+    .floating-card {
+        gap: 6px;
+        padding: 7px;
+    }
+
+    .floating-card small {
+        font-size: 0.55rem;
+    }
+
+    .project-illustration {
+        min-height: 280px;
+    }
+
+    .illustration-chip {
+        font-size: 0.56rem;
+    }
+
+    .purpose-card,
+    .audience-card {
+        padding: 20px;
+    }
+
+    .cta-section {
+        width: calc(100% - 28px);
+    }
+}
+
+/* =========================================
+   MOBILE OVERFLOW SAFETY
+========================================= */
+
+@media (max-width: 760px) {
+
+    .about-hero,
+    .project-section,
+    .purpose-section,
+    .features-section,
+    .how-section,
+    .audience-section,
+    .cta-section {
+        max-width: 100%;
+    }
+
+    .section-heading,
+    .project-copy,
+    .feature-card,
+    .purpose-card,
+    .step-card,
+    .audience-card {
+        overflow-wrap: break-word;
+    }
+
+    .reveal {
+        transform: translateY(15px);
+    }
+}
+
+
+/* =========================================
+   CAMPUSCONNECT ABOUT PAGE
+   MOBILE LAYOUT CORRECTIONS
+========================================= */
+
+/* Prevent horizontal page shifting */
+html,
+body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip;
+}
+
+@media (max-width: 760px) {
+
+    /* Main page width */
+    main {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: clip;
+    }
+
+    .section-container,
+    .about-hero {
+        width: calc(100% - 36px);
+        max-width: 100%;
+        margin-left: auto;
+        margin-right: auto;
+        box-sizing: border-box;
+    }
+
+    /* Prevent grid and flex children from forcing overflow */
+    .about-hero *,
+    .section-container *,
+    .purpose-section *,
+    .how-section * {
+        min-width: 0;
+        box-sizing: border-box;
+    }
+
+    /* HERO SECTION */
+    .about-hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 28px;
+        min-height: auto;
+        padding: 38px 0 30px;
+        overflow: hidden;
+    }
+
+    .hero-content {
+        width: 100%;
+        max-width: 100%;
+        margin: 0;
+    }
+
+    .hero-content h1 {
+        font-size: clamp(2.1rem, 8vw, 3rem);
+        line-height: 1.15;
+        letter-spacing: -1.2px;
+        overflow-wrap: break-word;
+    }
+
+    .hero-content > p {
+        font-size: 14px;
+        line-height: 1.75;
+    }
+
+    .hero-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .hero-buttons .btn {
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+
+    .hero-note {
+        flex-wrap: wrap;
+        font-size: 13px;
+    }
+
+    /* HERO VISUAL */
+    .hero-visual {
+        position: relative;
+        width: 100%;
+        max-width: 440px;
+        min-height: 355px;
+        margin: 0 auto;
+        overflow: hidden;
+    }
+
+    .visual-orbit {
+        max-width: 90%;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+
+    .orbit-one {
+        width: 330px;
+        height: 280px;
+    }
+
+    .orbit-two {
+        width: 285px;
+        height: 330px;
+    }
+
+    .visual-main-card {
+        width: calc(100% - 36px);
+        max-width: 340px;
+        margin: 25px auto 0;
+        padding: 20px;
+        position: relative;
+        z-index: 2;
+    }
+
+    .visual-main-card h2 {
+        font-size: 1.5rem;
+    }
+
+    .floating-card {
+        max-width: 175px;
+        padding: 9px 11px;
+        gap: 8px;
+        z-index: 3;
+    }
+
+    .float-top {
+        top: 0;
+        right: 0;
+    }
+
+    .float-bottom {
+        bottom: 0;
+        left: 0;
+    }
+
+    /* HIGHLIGHTS */
+    .highlights {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 14px;
+        padding-top: 20px;
+        padding-bottom: 35px;
+    }
+
+    .highlight-item {
+        width: 100%;
+        padding: 17px;
+    }
+
+    /* ABOUT PROJECT */
+    .project-section {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 30px;
+        padding-top: 45px;
+        padding-bottom: 45px;
+    }
+
+    .project-visual,
+    .project-copy {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .project-illustration {
+        width: 100%;
+        max-width: 440px;
+        min-height: 300px;
+        margin: 0 auto;
+        overflow: hidden;
+    }
+
+    .illustration-content {
+        max-width: 100%;
+        padding: 20px;
+    }
+
+    .illustration-chip {
+        max-width: 46%;
+        white-space: normal;
+        overflow-wrap: break-word;
+    }
+
+    /* PURPOSE CARDS */
+    .purpose-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 18px;
+    }
+
+    .purpose-card {
+        width: 100%;
+        min-height: auto;
+    }
+
+    /* FEATURES */
+    .features-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+    }
+
+    .feature-card {
+        width: 100%;
+        min-height: auto;
+        padding: 20px;
+    }
+
+    /* HOW IT WORKS */
+    .steps-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 15px;
+    }
+
+    .step-connector {
+        display: none;
+    }
+
+    .step-card {
+        width: 100%;
+    }
+
+    /* AUDIENCE */
+    .audience-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+    }
+
+    .audience-card {
+        width: 100%;
+    }
+
+    /* SECTION HEADINGS */
+    .section-heading {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .section-heading h2 {
+        font-size: clamp(1.7rem, 7vw, 2.3rem);
+        line-height: 1.25;
+        overflow-wrap: break-word;
+    }
+
+    /* CALL TO ACTION */
+    .cta-section {
+        width: calc(100% - 36px);
+        padding: 35px 20px;
+        overflow: hidden;
+    }
+
+    .cta-content {
+        width: 100%;
+    }
+
+    .cta-content h2 {
+        font-size: clamp(1.8rem, 7vw, 2.5rem);
+        line-height: 1.2;
+    }
+
+    /* FOOTER */
+    .footer {
+        width: 100%;
+        max-width: 100%;
+        padding-left: 18px;
+        padding-right: 18px;
+        box-sizing: border-box;
+    }
+
+    .footer-main {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 25px 18px;
+    }
+
+    .footer-brand {
+        grid-column: 1 / -1;
+    }
+
+    .footer-bottom {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+}
+
+/* =========================================
+   SMALL MOBILE SCREENS
+========================================= */
+
+@media (max-width: 420px) {
+
+    .section-container,
+    .about-hero,
+    .cta-section {
+        width: calc(100% - 28px);
+    }
+
+    .about-hero {
+        padding-top: 30px;
+        gap: 22px;
+    }
+
+    .hero-content h1 {
+        font-size: clamp(2rem, 9vw, 2.5rem);
+    }
+
+    .hero-visual {
+        min-height: 325px;
+    }
+
+    .visual-main-card {
+        width: calc(100% - 28px);
+        padding: 17px;
+    }
+
+    .visual-main-card h2 {
+        font-size: 1.35rem;
+    }
+
+    .floating-card {
+        max-width: 155px;
+        padding: 8px;
+    }
+
+    .floating-card strong {
+        font-size: 11px;
+    }
+
+    .floating-card small {
+        font-size: 9px;
+    }
+
+    .features-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .feature-card {
+        padding: 21px;
+    }
+
+    .project-illustration {
+        min-height: 270px;
+    }
+
+    .illustration-chip {
+        font-size: 10px;
+        padding: 7px 8px;
+    }
+
+    .footer-main {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .footer-brand {
+        grid-column: auto;
+    }
+}
+
+/* =========================================
+   EXTRA SMALL SCREENS
+========================================= */
+
+@media (max-width: 360px) {
+
+    .section-container,
+    .about-hero,
+    .cta-section {
+        width: calc(100% - 24px);
+    }
+
+    .hero-content h1 {
+        font-size: 2rem;
+    }
+
+    .hero-visual {
+        min-height: 305px;
+    }
+
+    .visual-main-card {
+        padding: 14px;
+    }
+
+    .floating-card {
+        max-width: 140px;
+    }
+
+    .floating-card small {
+        display: none;
+    }
+
+    .hero-buttons {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .hero-buttons .btn {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+
+
+/* =========================================
+   ABOUT PAGE - PARAGRAPH JUSTIFICATION
+========================================= */
+
+body p {
+    text-align: justify;
+    text-justify: inter-word;
+    line-height: 1.7;
+}
