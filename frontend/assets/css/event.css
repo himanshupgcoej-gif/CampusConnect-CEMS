@@ -2604,3 +2604,26 @@ select:focus-visible {
 .mobile-brand p {
     margin: 4px 0 0;
 }
+
+
+
+/* =========================================
+   EVENT DATE BADGE - LIGHT THEME FIX
+========================================= */
+
+.event-date {
+    background: #ffffff;
+    border: 1px solid #ded5f5;
+    box-shadow: 0 3px 10px rgba(42, 30, 75, 0.12);
+}
+
+.event-date strong {
+    color: #18233d;
+    font-weight: 800;
+}
+
+.event-date span {
+    color: #7652d6;
+    font-weight: 800;
+}
+
